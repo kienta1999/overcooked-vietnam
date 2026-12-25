@@ -3,7 +3,13 @@
   "duration": 180,
   "interval": 22,
   "weights": {
-    "pho_bo": 1
+    "pho_khong": 1,
+    "pho_bo_khong_rau": 1,
+    "pho_bo": 2
+  },
+  "starts": {
+    "pho_bo_khong_rau": 45,
+    "pho_bo": 90
   },
   "dishes": {},
   "events": [],

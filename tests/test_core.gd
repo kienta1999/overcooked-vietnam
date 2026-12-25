@@ -18,7 +18,7 @@ func _permutations(list: Array) -> Array:
 
 
 func test_every_recipe_builds_in_any_order() -> void:
-	assert_eq(book.recipes.size(), 6, "five dishes and the roll")
+	assert_eq(book.recipes.size(), 36, "33 dish versions and three rolls")
 	for id: String in book.recipes:
 		var vessel: String = book.vessel_of(id)
 		for order: Array in _permutations(book.parts_of(id)):
@@ -47,6 +47,35 @@ func test_bad_parts_are_refused() -> void:
 	assert_eq(book.match_recipe("bowl", bowl), "", "incomplete")
 
 
+func test_no_two_recipes_are_the_same() -> void:
+	var seen: Dictionary = {}
+	for id: String in book.recipes:
+		var parts: Array[String] = book.parts_of(id)
+		parts.sort()
+		var key: String = "%s|%s" % [book.vessel_of(id), ",".join(parts)]
+		assert_false(seen.has(key), "%s equals %s" % [id, seen.get(key)])
+		seen[key] = id
+
+
+func test_only_the_exact_set_matches() -> void:
+	var parts: Array[String] = ["banh_pho:whole:cooked", "nuoc_pho"]
+	assert_eq(book.match_recipe("bowl", parts), "pho_khong")
+	assert_true(book.can_add("bowl", parts, "thit_bo:chopped:raw"), "a finished dish can grow")
+	parts.append("thit_bo:chopped:raw")
+	assert_eq(book.match_recipe("bowl", parts), "pho_bo_khong_rau")
+	parts.append("hanh:chopped:raw")
+	assert_eq(book.match_recipe("bowl", parts), "pho_bo")
+
+
+func test_only_useful_states() -> void:
+	for key: String in ["trung:chopped:raw", "trung:whole:cooked", "trung:whole:raw",
+			"ga:whole:cooked", "ga:chopped:raw", "ga:chopped:cooked", "banh_pho:whole:raw"]:
+		assert_true(book.is_useful(key), key)
+	for key: String in ["trung:chopped:cooked", "trung:whole:burnt", "banh_pho:chopped:raw",
+			"sau_rieng:chopped:cooked", "nem_lui:chopped:raw"]:
+		assert_false(book.is_useful(key), key)
+
+
 func test_item_keys() -> void:
 	var item := ItemState.new(&"thit_bo")
 	assert_eq(item.key(), "thit_bo:whole:raw")
@@ -57,8 +86,9 @@ func test_item_keys() -> void:
 
 
 func test_cook_then_burn_on_time() -> void:
-	for kind: String in ["boil", "grill"]:
-		var item := ItemState.new(&"banh_pho" if kind == "boil" else &"banh_mi")
+	for pair: Array in [["boil", &"banh_pho"], ["grill", &"banh_mi"], ["fry", &"thit_bam"], ["steam", &"bot_gao"]]:
+		var kind: String = pair[0]
+		var item := ItemState.new(pair[1])
 		var timer: CookTimer = CookTimer.for_kind(item, kind)
 		var cook: int = int(GameData.num(kind + "_time"))
 		var burn: int = int(GameData.num(kind + "_burn"))
@@ -122,7 +152,7 @@ func test_first_order_refill_and_cap() -> void:
 	assert_eq(q.orders.size(), 0, "nothing before second 2")
 	q.tick(1.0 / 60.0)
 	assert_eq(q.orders.size(), 1)
-	assert_true(q.try_serve("pho_bo"))
+	assert_true(q.try_serve("pho_khong"))
 	for i: int in 59:
 		q.tick(1.0 / 60.0)
 	assert_eq(q.orders.size(), 0)
@@ -146,7 +176,7 @@ func test_player_count_scaling() -> void:
 		var q: OrderQueue = _queue("pho_sang", players, 1)
 		for i: int in 21:
 			q.tick(0.1)
-		assert_almost_eq(q.orders[0].time_total, 117.0 if players == 1 else 90.0, 0.001)
+		assert_almost_eq(q.orders[0].time_total, 91.0 if players == 1 else 70.0, 0.001)
 
 
 func test_expiry_penalty_and_no_negative_money() -> void:
@@ -156,10 +186,10 @@ func test_expiry_penalty_and_no_negative_money() -> void:
 	q.order_expired.connect(func(o: Order) -> void: score.add_expired(q.book.price(o.recipe_id)))
 	score.money = 60
 	watch_signals(q)
-	for i: int in 930:
+	for i: int in 730:
 		q.tick(0.1)
 	assert_signal_emit_count(q, "order_expired", 1)
-	assert_eq(score.money, 35, "half of 50 taken")
+	assert_eq(score.money, 45, "half of 30 taken")
 	score.add_expired(55)
 	score.add_expired(55)
 	assert_eq(score.money, 0)
@@ -175,7 +205,7 @@ func test_serving_pays_the_most_urgent() -> void:
 	q.orders.reverse()
 	var paid: Array[int] = []
 	q.order_served.connect(func(o: Order, _p: int, _t: int) -> void: paid.append(o.uid))
-	assert_true(q.try_serve("pho_bo"))
+	assert_true(q.try_serve("pho_khong"))
 	assert_eq(paid, [older] as Array[int])
 	assert_false(q.try_serve("bun_bo"), "not ordered")
 
@@ -190,23 +220,49 @@ func test_tip_boundaries() -> void:
 
 
 func test_star_table_for_two_players() -> void:
+	# Par by hand: one order per interval, worth the weighted price of what has joined by then.
 	var table: Dictionary = {
-		"pho_sang": [120, 210, 330],
-		"xe_banh_mi": [90, 160, 255],
-		"cho_dem": [145, 250, 395],
-		"pho_den_long": [150, 265, 420],
-		"mua_mua": [150, 265, 420],
+		"pho_sang": [85, 150, 235],
+		"xe_banh_mi": [70, 125, 195],
+		"cho_dem": [125, 220, 345],
+		"pho_den_long": [130, 225, 355],
+		"mua_mua": [135, 235, 370],
+		"ha_noi": [130, 225, 355],
+		"hue": [135, 235, 370],
+		"da_nang": [130, 225, 355],
+		"hoi_an": [135, 240, 375],
+		"sai_gon": [150, 265, 415],
 	}
-	assert_eq(LevelConfig.all_ids().size(), 5)
+	assert_eq(LevelConfig.all_ids().size(), 10)
 	for id: String in LevelConfig.all_ids():
 		var expected: Array[int] = []
 		expected.assign(table[id])
 		assert_eq(ScoreKeeper.star_thresholds(LevelConfig.load_level(id), 2), expected, id)
 
 
+func test_fuller_dishes_join_later() -> void:
+	# Nothing served yet: only the dishes that are open from the start, however late it is.
+	for id: String in _sequence(_queue("pho_sang", 2, 5), 600):
+		assert_eq(id, "pho_khong")
+	var q: OrderQueue = _queue("pho_sang", 2, 5)
+	var at: Dictionary = {}
+	var clock: Array[float] = [0.0]
+	q.order_added.connect(func(o: Order) -> void:
+		if not at.has(o.recipe_id):
+			at[o.recipe_id] = clock[0])
+	for i: int in 6000:
+		clock[0] = (i + 1) * 0.1
+		q.tick(0.1)
+		if not q.orders.is_empty():
+			q.try_serve(q.orders[0].recipe_id)
+	assert_eq(at.size(), 3, "every version is ordered in the end")
+	assert_gte(float(at.pho_bo_khong_rau), 45.0 - 0.001)
+	assert_gte(float(at.pho_bo), 90.0 - 0.001)
+
+
 func test_stars() -> void:
 	var score := ScoreKeeper.new()
 	score.setup(LevelConfig.load_level("pho_sang"), 2)
-	for pair: Array in [[0, 0], [119, 0], [120, 1], [210, 2], [329, 2], [330, 3]]:
+	for pair: Array in [[0, 0], [84, 0], [85, 1], [150, 2], [234, 2], [235, 3]]:
 		score.money = pair[0]
 		assert_eq(score.stars(), pair[1], "money %d" % pair[0])

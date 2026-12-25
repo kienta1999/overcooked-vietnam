@@ -3,9 +3,19 @@
   "duration": 240,
   "interval": 20,
   "weights": {
-    "com_tam": 3,
+    "com_tam_suon": 1,
+    "hu_tieu_khong_tom": 1,
+    "ca_phe_den": 1,
+    "com_tam_suon_trung": 2,
+    "ca_phe_sua_da": 2,
     "hu_tieu": 3,
-    "ca_phe_sua_da": 2
+    "com_tam": 3
+  },
+  "starts": {
+    "com_tam_suon_trung": 50,
+    "ca_phe_sua_da": 50,
+    "hu_tieu": 90,
+    "com_tam": 90
   },
   "dishes": {
     "bowl": 4,

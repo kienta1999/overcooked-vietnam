@@ -2,9 +2,8 @@ class_name LevelValidator extends RefCounted
 ## Checks that a level layout can actually be played.
 
 const FLOOR_CHARS: String = ".~1234"
-const STATION_CHARS: String = "TCPGFHKRBDLVUWX"
+const STATION_CHARS: String = "TCPGSEAFHJYNQOIZKRBDLVUWX"
 const VESSEL_STACK: Dictionary = {"bowl": "B", "plate": "D", "cup": "L"}
-const PART_STATION: Dictionary = {"nuoc_pho": "F", "nuoc_hue": "H", "ca_phe": "K", "goi_cuon": "R"}
 
 
 static func is_floor(c: String) -> bool:
@@ -41,6 +40,7 @@ static func validate(level: LevelConfig, book: RecipeBook = null) -> Array[Strin
 	if not errors.is_empty():
 		return errors
 	_check_reachable(level, spawns, errors)
+	_check_starts(level, errors)
 	_check_needs(level, book, codes, errors)
 	return errors
 
@@ -83,6 +83,18 @@ static func _check_reachable(level: LevelConfig, spawns: Dictionary, errors: Arr
 				errors.append("station '%s' at %d,%d cannot be reached" % [c, col, row])
 
 
+static func _check_starts(level: LevelConfig, errors: Array[String]) -> void:
+	for id: String in level.starts:
+		if not level.weights.has(id):
+			errors.append("start for %s, which has no weight" % id)
+		elif level.start_of(id) < 0.0 or level.start_of(id) >= level.duration:
+			errors.append("start of %s is outside the level" % id)
+	for id: String in level.weights:
+		if level.start_of(id) <= 0.0:
+			return
+	errors.append("nothing can be ordered at the start")
+
+
 static func _check_needs(level: LevelConfig, book: RecipeBook, codes: Dictionary, errors: Array[String]) -> void:
 	var need: Dictionary = {"V": "serve window", "X": "trash", "T": "counter"}
 	if not level.dishes.is_empty():
@@ -97,18 +109,26 @@ static func _check_needs(level: LevelConfig, book: RecipeBook, codes: Dictionary
 		if not level.dishes.is_empty() and int(level.dishes.get(vessel, 0)) <= 0:
 			errors.append("no %s in dishes for %s" % [vessel, id])
 		var parts: Array[String] = book.parts_of(id)
-		if parts.has("goi_cuon"):
-			parts.append_array(book.parts_of("goi_cuon"))
+		for part: String in parts.duplicate():
+			if book.is_roll(part):
+				need["R"] = part
+				parts.append_array(book.parts_of(part))
 		for part: String in parts:
-			if PART_STATION.has(part):
-				need[PART_STATION[part]] = part
+			if book.is_roll(part):
+				continue
+			if part == "ca_phe":
+				need["K"] = part
+				continue
+			if GameData.stock_code(part) != "":
+				need[GameData.stock_code(part)] = part
 				continue
 			var item: ItemState = ItemState.from_key(part)
 			need[String(GameData.items()[String(item.id)].code)] = "crate %s" % item.id
 			if item.chopped:
-				need["C"] = "cutting board"
+				var whisked: bool = GameData.prep_kind(item.id) == "whisk"
+				need[GameData.PREPS[GameData.prep_kind(item.id)]] = "whisk stand" if whisked else "cutting board"
 			if item.heat == ItemState.Heat.COOKED:
-				need["P" if GameData.heat_kind(item.id) == "boil" else "G"] = "heater for %s" % item.id
+				need[GameData.heater_code(item.id)] = "heater for %s" % item.id
 	for code: String in need:
 		if not codes.has(code):
 			errors.append("missing '%s' (%s)" % [code, need[code]])

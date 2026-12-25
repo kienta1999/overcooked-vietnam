@@ -20,7 +20,7 @@ func _init(p_item: ItemState, p_cook: float, p_burn: float, p_warn: float) -> vo
 	warn_time = p_warn
 
 
-## Timer for "boil" or "grill" with the numbers from balance.json.
+## Timer for a heater kind with the numbers from balance.json.
 static func for_kind(p_item: ItemState, kind: String) -> CookTimer:
 	return CookTimer.new(p_item, GameData.num(kind + "_time"), GameData.num(kind + "_burn"), GameData.num(kind + "_warn"))
 

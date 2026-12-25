@@ -3,8 +3,16 @@
   "duration": 180,
   "interval": 14,
   "weights": {
-    "banh_mi_thit": 3,
-    "ca_phe_sua_da": 2
+    "ca_phe_den": 1,
+    "banh_mi_pate": 1,
+    "banh_mi_cha": 2,
+    "ca_phe_sua_da": 2,
+    "banh_mi_thit": 3
+  },
+  "starts": {
+    "banh_mi_cha": 45,
+    "ca_phe_sua_da": 45,
+    "banh_mi_thit": 80
   },
   "dishes": {},
   "events": [],

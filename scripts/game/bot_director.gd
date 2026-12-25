@@ -3,8 +3,6 @@ class_name BotDirector extends RefCounted
 ## the kitchen, which station each one should use next. It only reads state; all
 ## changes happen through BotInput.
 
-const HEATER_CODE: Dictionary = {"boil": "P", "grill": "G"}
-const LIQUIDS: Dictionary = {"nuoc_pho": "F", "nuoc_hue": "H"}
 const STACK_CODE: Dictionary = {"bowl": "B", "plate": "D", "cup": "L"}
 
 var session: GameSession
@@ -140,14 +138,16 @@ func _new_job() -> BotJob:
 	job.order_uid = picked.uid
 	job.vessel = session.book.vessel_of(picked.recipe_id)
 	job.parts = session.book.parts_of(picked.recipe_id)
-	if job.parts.has("goi_cuon"):
-		job.roll_parts = session.book.parts_of("goi_cuon")
-	# A finished or half finished dish left on a counter may serve this order.
+	for part: String in job.parts:
+		if session.book.is_roll(part):
+			job.roll_id = part
+			job.roll_parts = session.book.parts_of(part)
+	# A finished or half finished dish left on a counter may serve this order: take the fullest.
 	for s: Station in session.stations:
 		var dish: DishState = s.held as DishState
 		if s.code == "T" and dish != null and not dish.dirty and dish.vessel == job.vessel and not _owned(dish) and _fits(job, dish):
-			job.dish = dish
-			break
+			if job.dish == null or dish.parts.size() > job.dish.parts.size():
+				job.dish = dish
 	return job
 
 
@@ -168,10 +168,11 @@ func _with_item(job: BotJob, bot: Player, item: ItemState) -> Array:
 		job.items.erase(item.id)
 		return _grab(_free(job, bot, "X", "", true))
 	var target: ItemState = ItemState.from_key(wanted)
-	if target.chopped and not item.chopped:
-		return _grab(_claim(job, bot, "chop_%s" % item.id, "C"))
+	# Heat first: something to be cooked and chopped boils while other work goes on.
 	if target.heat == ItemState.Heat.COOKED and item.heat == ItemState.Heat.RAW:
-		return _grab(_claim(job, bot, "heat_%s" % item.id, HEATER_CODE[GameData.heat_kind(item.id)]))
+		return _grab(_claim(job, bot, "heat_%s" % item.id, GameData.heater_code(item.id)))
+	if target.chopped and not item.chopped:
+		return _grab(_claim(job, bot, "chop_%s" % item.id, GameData.PREPS[GameData.prep_kind(item.id)]))
 	if job.roll_parts.has(wanted):
 		return _grab(_claim(job, bot, "roll", "R"))
 	var holder: Station = null if job.dish == null else _station_of(job.dish)
@@ -204,9 +205,9 @@ func _with_dish(brain: BotBrain, job: BotJob, bot: Player, dish: DishState) -> A
 		if counter != null and bot.target == counter:
 			brain.job = null
 		return _grab(counter)
-	var liquid: String = _missing_liquid(job)
-	if liquid != "" and _only_missing(job, liquid):
-		return _grab(_free(job, bot, LIQUIDS[liquid], "", true))
+	var scoop: String = _last_scoop(job)
+	if scoop != "":
+		return _grab(_free(job, bot, GameData.stock_code(scoop), "", true))
 	if job.parts.has("ca_phe") and not dish.parts.has("ca_phe"):
 		return _grab(_claim(job, bot, "phin", "K"))
 	return _grab(_claim(job, bot, "spot", "T"))
@@ -235,7 +236,7 @@ func _empty_handed(job: BotJob, bot: Player) -> Array:
 			continue
 		if job.roll_parts.has(part) and _claim(job, bot, "roll", "R") == null:
 			continue
-		if _claim(job, bot, "heat_%s" % wish.id, HEATER_CODE[GameData.heat_kind(wish.id)]) != null:
+		if _claim(job, bot, "heat_%s" % wish.id, GameData.heater_code(wish.id)) != null:
 			return _crate(bot, wish.id)
 	# 3. Chop.
 	for id: StringName in job.items:
@@ -245,15 +246,18 @@ func _empty_handed(job: BotJob, bot: Player) -> Array:
 			return _grab(at) if item.chopped else [at, true]
 	for part: String in all_parts:
 		var wish: ItemState = ItemState.from_key(part)
-		if wish.chopped and not _satisfied(job, part) and _claim(job, bot, "chop_%s" % wish.id, "C") != null:
+		if not wish.chopped or wish.heat == ItemState.Heat.COOKED or _satisfied(job, part):
+			continue
+		if _claim(job, bot, "chop_%s" % wish.id, GameData.PREPS[GameData.prep_kind(wish.id)]) != null:
 			return _crate(bot, wish.id)
 	# 4. The rolling mat.
 	var mat: RollStation = job.claims.get("roll") as RollStation
 	if mat != null:
-		if mat.is_ready_to_roll():
+		# Not before every part this version wants: a smaller roll would match too early.
+		if mat.held is DishState and session.book.match_recipe("roll", (mat.held as DishState).parts) == job.roll_id:
 			return [mat, true]
 		if mat.held is ItemState:
-			job.items[&"goi_cuon"] = mat.held
+			job.items[StringName(job.roll_id)] = mat.held
 			return _grab(mat)
 	# 5. Plain ingredients.
 	for part: String in all_parts:
@@ -265,9 +269,8 @@ func _empty_handed(job: BotJob, bot: Player) -> Array:
 				return _crate(bot, wish.id)
 		elif holder != null:
 			return _crate(bot, wish.id)
-	# 6. Only the broth or the coffee is left.
-	var liquid: String = _missing_liquid(job)
-	if liquid != "" and _only_missing(job, liquid):
+	# 6. Only the scoops or the coffee are left.
+	if _last_scoop(job) != "":
 		return _grab(holder)
 	if holder != null and job.parts.has("ca_phe") and not job.dish.parts.has("ca_phe") and not holder is PhinStation:
 		return _grab(holder)
@@ -312,8 +315,8 @@ func _queued(back: ReturnStation, vessel: String) -> bool:
 
 ## Ingredient key this job wants for an id, or "" when it no longer needs one.
 func _wanted_key(job: BotJob, id: StringName) -> String:
-	if id == &"goi_cuon":
-		return "goi_cuon" if job.parts.has("goi_cuon") and not job.dish_has("goi_cuon") else ""
+	if job.roll_id != "" and id == StringName(job.roll_id):
+		return "" if job.dish_has(job.roll_id) else job.roll_id
 	for part: String in job.roll_parts + job.parts:
 		if ItemState.from_key(part).id == id and not _placed(job, part):
 			return part
@@ -326,7 +329,7 @@ func _placed(job: BotJob, part: String) -> bool:
 		return true
 	if not job.roll_parts.has(part):
 		return false
-	if job.dish_has("goi_cuon") or job.items.has(&"goi_cuon"):
+	if job.dish_has(job.roll_id) or job.items.has(StringName(job.roll_id)):
 		return true
 	var mat: Station = job.claims.get("roll") as Station
 	if mat == null:
@@ -341,18 +344,17 @@ func _satisfied(job: BotJob, part: String) -> bool:
 	return _placed(job, part) or job.items.has(ItemState.from_key(part).id)
 
 
-func _missing_liquid(job: BotJob) -> String:
+## The next stock to ladle once nothing but stocks is missing, else "".
+func _last_scoop(job: BotJob) -> String:
+	var next: String = ""
 	for part: String in job.parts:
-		if LIQUIDS.has(part) and not job.dish_has(part):
-			return part
-	return ""
-
-
-func _only_missing(job: BotJob, wanted: String) -> bool:
-	for part: String in job.parts:
-		if part != wanted and not job.dish_has(part):
-			return false
-	return true
+		if job.dish_has(part):
+			continue
+		if GameData.stock_code(part) == "":
+			return ""
+		if next == "":
+			next = part
+	return next
 
 
 func _fits(job: BotJob, dish: DishState) -> bool:
@@ -383,7 +385,8 @@ func _release(job: BotJob, bot: Player) -> void:
 			else:
 				done = _placed(job, part)
 		elif purpose == "roll":
-			done = job.dish_has("goi_cuon") or (job.items.has(&"goi_cuon") and s.held != job.items[&"goi_cuon"])
+			var rolled := StringName(job.roll_id)
+			done = job.dish_has(job.roll_id) or (job.items.has(rolled) and s.held != job.items[rolled])
 		elif purpose == "phin":
 			done = job.dish_has("ca_phe") and s.held != job.dish
 		elif purpose == "sink":

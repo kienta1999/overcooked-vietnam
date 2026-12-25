@@ -3,11 +3,21 @@
   "duration": 240,
   "interval": 20,
   "weights": {
-    "pho_bo": 2,
+    "pho_bo_khong_rau": 1,
+    "banh_mi_cha": 1,
+    "ca_phe_den": 1,
     "bun_bo": 2,
-    "banh_mi_thit": 2,
     "goi_cuon_tom": 2,
+    "pho_bo": 2,
+    "banh_mi_thit": 2,
     "ca_phe_sua_da": 2
+  },
+  "starts": {
+    "bun_bo": 40,
+    "goi_cuon_tom": 40,
+    "pho_bo": 80,
+    "banh_mi_thit": 80,
+    "ca_phe_sua_da": 80
   },
   "dishes": {
     "bowl": 4,

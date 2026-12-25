@@ -3,8 +3,14 @@
   "duration": 210,
   "interval": 22,
   "weights": {
-    "com_ga": 1,
-    "banh_xeo": 1
+    "com_ga_khong_rau": 1,
+    "banh_xeo_chay": 1,
+    "banh_xeo": 2,
+    "com_ga": 2
+  },
+  "starts": {
+    "banh_xeo": 50,
+    "com_ga": 80
   },
   "dishes": {
     "plate": 4

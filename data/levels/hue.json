@@ -3,8 +3,14 @@
   "duration": 210,
   "interval": 22,
   "weights": {
-    "nem_lui": 1,
-    "bun_bo": 1
+    "nem_lui_khong_rau": 1,
+    "bun_bo_cha": 1,
+    "nem_lui": 2,
+    "bun_bo": 2
+  },
+  "starts": {
+    "nem_lui": 50,
+    "bun_bo": 80
   },
   "dishes": {
     "bowl": 3,
@@ -13,7 +19,7 @@
   "events": [],
   "layout": [
     "#ngcTCCTltrX#",
-    "P.....T.....G",
+    "P...........G",
     "P.1...T...2.G",
     "H.....T.....Z",
     "P.3.......4.V",

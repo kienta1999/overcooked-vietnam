@@ -27,15 +27,22 @@ func add_expired(price: int) -> void:
 	money = maxi(0, money - floori(price * GameData.num("expire_penalty")))
 
 
+## Par is one order per interval, each worth the weighted average of what is open
+## by the time it arrives (see `starts` in the level).
 static func star_thresholds(level: LevelConfig, player_count: int) -> Array[int]:
 	var book := RecipeBook.load_default()
-	var count: int = floori((level.duration - GameData.num("star_margin")) / OrderQueue.interval_for(level, player_count) + 0.000001)
-	var weight_total: float = 0.0
-	var price_total: float = 0.0
-	for id: String in level.weights:
-		weight_total += float(level.weights[id])
-		price_total += float(level.weights[id]) * book.price(id)
-	var par: float = count * price_total / weight_total
+	var interval: float = OrderQueue.interval_for(level, player_count)
+	var count: int = floori((level.duration - GameData.num("star_margin")) / interval + 0.000001)
+	var par: float = 0.0
+	for i: int in count:
+		var at: float = GameData.num("first_order_at") + i * interval
+		var weight_total: float = 0.0
+		var price_total: float = 0.0
+		for id: String in level.weights:
+			if level.start_of(id) <= at + 0.000001:
+				weight_total += float(level.weights[id])
+				price_total += float(level.weights[id]) * book.price(id)
+		par += price_total / weight_total
 	var out: Array[int] = []
 	for r: float in GameData.balance().star_ratio:
 		out.append(roundi(par * r / 5.0 + 0.000001) * 5)
