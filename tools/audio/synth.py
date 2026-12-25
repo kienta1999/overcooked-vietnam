@@ -332,6 +332,43 @@ def s_boat_dock(v):
                (.1, creak, .18), (.06, fade(water(.5, 250, 1800, 3), .04, .3), .22), (.16, wood(125, .14), .45))
 
 
+@own_rng(2107)
+def s_throw(v):
+    """A short airy whoosh rising as the arm comes through, with a tiny pop at the release."""
+    d = 0.24
+    x = t(d)
+    low = noise(d, 300 + 60 * v, 1600)
+    high = noise(d, 1400, 4500 + 500 * v)
+    turn = x / d
+    air = (low * (1 - turn) + high * turn) * np.sin(np.pi * turn ** .7) ** 2
+    pop = sine(glide(430 + 50 * v, 820 + 70 * v, .035), .035) * env(.035, .003, 70)
+    return mix((0, air, .9), (.02, pop, .35))
+
+
+@own_rng(2108)
+def s_catch(v):
+    """Something soft slapping into two palms."""
+    return mix((0, noise(.07, 500, 2800 + 500 * v) * env(.07, .001, 65), .9),
+               (0, sine(glide(280 + 30 * v, 150, .09), .09) * env(.09, .002, 36), .8),
+               (.014, noise(.04, 900, 3500) * env(.04, .001, 90), .45))
+
+
+@own_rng(2109)
+def s_land(v):
+    """A small dull thud on the floor, with a little grit."""
+    return mix((0, sine(glide(150 + 18 * v, 62, .14), .14) * env(.14, .002, 27), 1.0),
+               (0, noise(.09, 120, 900) * env(.09, .001, 45), .55),
+               (.02, noise(.08, 1800, 4500) * env(.08, .004, 50), .1))
+
+
+@own_rng(2110)
+def s_splash_in(v):
+    """Plop: the note of a drop going under, then a few bubbles and spray."""
+    plop = sine(glide(210 + 30 * v, 620 + 60 * v, .11), .11) * env(.11, .008, 20)
+    spray = noise(.22, 1200, 5000) * env(.22, .012, 17)
+    return mix((0, spray, .3), (.015, plop, 1.0), (.1, fade(bubbles(.24, 6, 320, 800), .01, .06), .35))
+
+
 SFX = {  # name: (function, variants, peak)
     "chop": (s_chop, 3, .7), "chop_done": (s_chop_done, 1, .6), "boil": (s_boil, 1, .45),
     "sizzle": (s_sizzle, 1, .4), "cook_done": (s_cook_done, 1, .65), "burn_warning": (s_burn_warning, 1, .55),
@@ -346,6 +383,7 @@ SFX = {  # name: (function, variants, peak)
     "train_horn": (s_train_horn, 1, .72), "train_pass": (s_train_pass, 1, .72),
     "scooter_horn": (s_scooter_horn, 1, .55), "scooter_pass": (s_scooter_pass, 2, .5),
     "hit": (s_hit, 3, .72), "boat_dock": (s_boat_dock, 2, .5),
+    "throw": (s_throw, 3, .5), "catch": (s_catch, 2, .55), "land": (s_land, 3, .55), "splash_in": (s_splash_in, 2, .55),
 }
 
 
