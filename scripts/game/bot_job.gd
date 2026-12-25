@@ -7,6 +7,8 @@ var vessel: String = ""
 ## Parts the dish needs, and the parts that go on the rolling mat first.
 var parts: Array[String] = []
 var roll_parts: Array[String] = []
+## The part of `parts` that comes off the mat, "" when the dish needs no roll.
+var roll_id: String = ""
 var dish: DishState = null
 ## Loose ingredients this job fetched, by ingredient id.
 var items: Dictionary = {}

@@ -34,6 +34,24 @@ func parts_of(id: String) -> Array[String]:
 	return out
 
 
+## True when the dish is made on the rolling mat.
+func is_roll(id: String) -> bool:
+	return vessel_of(id) == "roll"
+
+
+## True when some recipe wants this ingredient, either as it is or after more work.
+## Chopped never goes back, and heat only moves on from raw.
+func is_useful(key: String) -> bool:
+	var have: ItemState = ItemState.from_key(key)
+	for id: String in recipes:
+		for part: String in parts_of(id):
+			var want: ItemState = ItemState.from_key(part)
+			if want.id == have.id and (want.chopped or not have.chopped) \
+					and (have.heat == ItemState.Heat.RAW or want.heat == have.heat):
+				return true
+	return false
+
+
 ## True when parts plus the new one still fit inside at least one recipe of this vessel.
 func can_add(vessel: String, parts: Array[String], part: String) -> bool:
 	if parts.has(part):

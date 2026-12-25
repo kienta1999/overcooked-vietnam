@@ -1,5 +1,5 @@
 class_name HeaterStation extends Station
-## P (boil) and G (grill): cooks by itself, then burns. Stops during a blackout.
+## P boil, G grill, S fry, E steam: cooks by itself, then burns. Stops during a blackout.
 
 const WARN_SFX_EVERY: float = 0.8
 const PUFF_EVERY: float = 0.6
@@ -14,7 +14,9 @@ var _active: bool = false
 
 func can_accept(thing: RefCounted) -> bool:
 	var item: ItemState = thing as ItemState
-	return item != null and item.heat == ItemState.Heat.RAW and GameData.heat_kind(item.id) == kind
+	if item == null or item.heat != ItemState.Heat.RAW or GameData.heat_kind(item.id) != kind:
+		return false
+	return session.book.is_useful("%s:%s:cooked" % [item.id, "chopped" if item.chopped else "whole"])
 
 
 func tick(delta: float) -> void:
@@ -54,7 +56,7 @@ func _held_changed() -> void:
 		timer = CookTimer.for_kind(item, kind)
 		timer.cooked.connect(_on_cooked)
 		timer.burnt.connect(_on_burnt)
-		session.sound(&"boil" if kind == "boil" else &"sizzle", position)
+		session.sound(&"boil" if kind == "boil" or kind == "steam" else &"sizzle", position)
 	_set_model_active(timer != null and not session.blackout)
 	_show()
 

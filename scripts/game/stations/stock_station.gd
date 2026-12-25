@@ -1,5 +1,5 @@
 class_name StockStation extends Station
-## F and H: endless broth, ladled straight into a bowl in hand.
+## Endless broth, rice or sauce, ladled straight into a vessel in hand.
 
 var liquid: String = "nuoc_pho"
 

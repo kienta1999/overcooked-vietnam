@@ -1,6 +1,6 @@
 class_name RollStation extends Station
-## R: collect the four roll parts, then hold interact. `held` is a DishState with
-## vessel "roll" until it is rolled, then an ItemState goi_cuon.
+## R: collect the parts of a roll recipe, then hold interact. `held` is a DishState with
+## vessel "roll" until it is rolled, then an ItemState named after the recipe.
 
 var _roll_time: float = GameData.num("roll_time")
 var _rolled: float = 0.0
@@ -8,7 +8,7 @@ var _rolled: float = 0.0
 
 func is_ready_to_roll() -> bool:
 	var mat: DishState = held as DishState
-	return mat != null and session.book.match_recipe("roll", mat.parts) == "goi_cuon"
+	return mat != null and session.book.match_recipe("roll", mat.parts) != ""
 
 
 func on_grab(player: Player) -> bool:
@@ -46,7 +46,8 @@ func on_interact(_player: Player, delta: float) -> StringName:
 		return &""
 	_rolled = minf(_rolled + delta / _roll_time, 1.0)
 	if _rolled >= 0.9999:
-		set_held(ItemState.new(&"goi_cuon"))
+		var mat: DishState = held as DishState
+		set_held(ItemState.new(StringName(session.book.match_recipe("roll", mat.parts))))
 		session.sound(&"roll_done", position)
 	_show()
 	return &"roll"

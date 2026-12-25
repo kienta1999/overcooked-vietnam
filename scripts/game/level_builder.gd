@@ -58,19 +58,22 @@ static func _add_wall(session: GameSession, pos: Vector3, size: Vector3) -> void
 
 
 static func _make_station(c: String) -> Station:
+	if GameData.HEATERS.has(c):
+		var heater := HeaterStation.new()
+		heater.kind = GameData.HEATERS[c]
+		return heater
+	if GameData.STOCKS.has(c):
+		var stock := StockStation.new()
+		stock.liquid = GameData.STOCKS[c]
+		return stock
+	var prep: Variant = GameData.PREPS.find_key(c)
+	if prep != null:
+		var board := BoardStation.new()
+		board.kind = prep
+		return board
 	match c:
 		"T":
 			return CounterStation.new()
-		"C":
-			return BoardStation.new()
-		"P", "G":
-			var heater := HeaterStation.new()
-			heater.kind = "boil" if c == "P" else "grill"
-			return heater
-		"F", "H":
-			var stock := StockStation.new()
-			stock.liquid = "nuoc_pho" if c == "F" else "nuoc_hue"
-			return stock
 		"K":
 			return PhinStation.new()
 		"R":
