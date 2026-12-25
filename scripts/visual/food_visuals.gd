@@ -159,6 +159,63 @@ static func _take(left: Array[String], id: String) -> String:
 
 
 static func _bowl(left: Array[String], out: Array) -> void:
+	var cham: bool = _take(left, "nuoc_cham") != ""
+	var quang: bool = _take(left, "nuoc_quang") != ""
+	var hutieu: bool = _take(left, "nuoc_hu_tieu") != ""
+	var patty: bool = _take(left, "thit_nuong") != ""
+	var herbs: bool = _take(left, "rau") != ""
+	var mi: bool = _take(left, "soi_mi") != ""
+	var thin: bool = _take(left, "hu_tieu_kho") != ""
+	var mince: bool = _take(left, "thit_bam") != ""
+	var shrimp: bool = _take(left, "tom") != ""
+	if cham or patty or (herbs and not (quang or mi or shrimp)):
+		_bun_cha(cham, patty, _take(left, "bun") != "", herbs, out)
+	elif quang or hutieu or mi or thin or mince or shrimp:
+		_noodle_soup(quang, hutieu, mi, thin, mince, shrimp, herbs, _take(left, "hanh") != "", out)
+	else:
+		_pho_bun_bo(left, out)
+
+
+static func _bun_cha(sauce: bool, patty: bool, bun: bool, herbs: bool, out: Array) -> void:
+	if sauce:
+		out.append(_at("fill_broth_cham"))
+	if bun:
+		out.append(_at("fill_bun_side"))
+	if patty:
+		out.append(_at("fill_patty", Vector3(0, 0.0 if sauce else -0.055, 0)))
+	if herbs:
+		# alone in the bowl they lie on its floor
+		var alone: bool = not (sauce or patty or bun)
+		out.append(_at("fill_herbs_cham", Vector3(-0.07, -0.11, 0.07) if alone else Vector3.ZERO))
+
+
+static func _noodle_soup(quang: bool, hutieu: bool, mi: bool, thin: bool, mince: bool, shrimp: bool, herbs: bool,
+		scallion: bool, out: Array) -> void:
+	if quang:
+		out.append(_at("fill_broth_quang"))
+	if hutieu:
+		out.append(_at("fill_broth_hutieu"))
+	if mi:
+		out.append(_at("fill_noodle_mi"))
+	if thin:
+		out.append(_at("fill_noodle_hutieu"))
+	# without noodles or broth the toppings drop towards the bowl floor
+	var drop := Vector3(0, 0.0 if mi or thin else (-0.04 if quang or hutieu else -0.11), 0)
+	if mince:
+		out.append(_at("fill_bowl_thit_bam", drop))
+	if shrimp:
+		out.append(_at("fill_shrimp", drop))
+	if herbs:
+		out.append(_at("fill_herbs_quang", drop))
+	if scallion:
+		out.append(_at("fill_hanh_hutieu", drop))
+	if quang and mi and shrimp and herbs:
+		out.append(_at("fill_garnish_quang"))
+	elif hutieu and thin and mince and shrimp and scallion:
+		out.append(_at("fill_garnish_hutieu"))
+
+
+static func _pho_bun_bo(left: Array[String], out: Array) -> void:
 	var pho: bool = _take(left, "nuoc_pho") != ""
 	var hue: bool = _take(left, "nuoc_hue") != ""
 	var broth: bool = pho or hue
@@ -218,8 +275,15 @@ static func _plate(left: Array[String], out: Array) -> void:
 
 
 static func _cup(left: Array[String], out: Array) -> void:
+	var durian: bool = _take(left, "sau_rieng") != ""
+	var jelly: bool = _take(left, "thach") != ""
+	var coconut: bool = _take(left, "nuoc_dua") != ""
+	if durian or jelly or coconut:
+		_che(durian, jelly, coconut, _take(left, "da") != "", out)
+		return
 	var milk: bool = _take(left, "sua_dac") != ""
 	var coffee: bool = _take(left, "ca_phe") != ""
+	var egg: bool = _take(left, "trung") != ""
 	var ice: bool = _take(left, "da") != ""
 	var level: float = 0.032
 	if milk:
@@ -228,13 +292,39 @@ static func _cup(left: Array[String], out: Array) -> void:
 	if coffee:
 		out.append(_at("cup_coffee_over_milk" if milk else "cup_coffee"))
 		level = 0.31 if milk else 0.255
+	if egg:
+		if milk and coffee:
+			out.append(_at("cup_egg_top"))
+		elif coffee:
+			out.append(_at("cup_egg_coffee"))
+		else:
+			out.append(_at("cup_egg_milk" if milk else "cup_egg_low"))
+		level += 0.1
 	if ice:
-		if milk or coffee:
+		if milk or coffee or egg:
 			out.append(_at("cup_ice", Vector3(0, level, 0)))
 		else:
 			out.append(_at("cup_ice_only"))
 	if milk and coffee and ice:
 		out.append(_at("cup_straw"))
+
+
+static func _che(durian: bool, jelly: bool, coconut: bool, ice: bool, out: Array) -> void:
+	if durian:
+		out.append(_at("cup_durian"))
+	if jelly:
+		out.append(_at("cup_thach", Vector3(0, 0.07 if durian else 0.0, 0)))
+	if coconut:
+		out.append(_at("cup_coconut"))
+	var top: float = 0.3 if coconut else (0.29 if jelly else 0.13)
+	# the durian takes the middle of the top, so jelly sinks a little to leave it room
+	if jelly:
+		out.append(_at("cup_thach_top", Vector3(0, top - (0.025 if durian else 0.0), 0)))
+	if durian:
+		out.append(_at("cup_durian_top", Vector3(0, top + (0.025 if jelly else -0.02), 0)))
+	if ice:
+		if durian or jelly or coconut:
+			out.append(_at("cup_che_ice", Vector3(0, top, 0)))
 
 
 static func _roll(left: Array[String], out: Array) -> void:

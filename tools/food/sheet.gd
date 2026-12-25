@@ -1,7 +1,7 @@
 extends Node3D
 ## Contact sheet from the game camera angle.
 ## gd_render --resolution 1920x1080 res://tools/food/sheet.tscn -- <mode> <out.png>
-## modes: items, dishes, steps, dirty
+## modes: items, dishes, steps, dirty, xv_a_items, xv_a_dishes, xv_a_steps
 
 const ITEMS: Array[String] = [
 	"banh_pho:whole:raw", "banh_pho:whole:cooked", "banh_pho:whole:burnt", "bun:whole:raw", "bun:whole:cooked",
@@ -14,15 +14,24 @@ const ITEMS: Array[String] = [
 	"goi_cuon",
 ]
 
+## Versions of a dish side by side, one family a row.
+const XV_A_DISHES: Array[String] = [
+	"pho_khong", "pho_bo_khong_rau", "pho_bo", "", "bun_bo_cha", "bun_bo", "", "",
+	"ca_phe_den", "ca_phe_sua", "ca_phe_sua_da", "ca_phe_trung", "bun_cha_khong_rau", "bun_cha", "mi_quang_khong_tom", "mi_quang",
+	"hu_tieu_khong_tom", "hu_tieu", "che_thach", "che_sau_rieng",
+]
+
 
 func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var mode: String = args[0] if args.size() > 0 else "items"
 	var out: String = args[1] if args.size() > 1 else "/tmp/sheet.png"
 	var cells: Array = _cells(mode)
-	var cols: int = {"items": 8, "dishes": 3, "steps": 8, "dirty": 4}[mode]
+	var cols: int = {"items": 8, "dishes": 3, "steps": 8, "dirty": 4,
+		"xv_a_items": 8, "xv_a_dishes": 4, "xv_a_steps": 8}[mode]
 	var step: Vector2 = {"items": Vector2(0.56, 0.56), "dishes": Vector2(0.68, 0.68), "steps": Vector2(0.62, 0.66),
-		"dirty": Vector2(0.64, 0.64)}[mode]
+		"dirty": Vector2(0.64, 0.64), "xv_a_items": Vector2(0.56, 0.56), "xv_a_dishes": Vector2(0.66, 0.66),
+		"xv_a_steps": Vector2(0.62, 0.66)}[mode]
 	var rows: int = ceili(cells.size() / float(cols))
 	for i: int in cells.size():
 		var n: Node3D = cells[i]
@@ -125,6 +134,32 @@ func _cells(mode: String) -> Array:
 				["cup", ["ca_phe", ice]], ["roll", []], ["roll", ["banh_trang:whole:raw"]], ["roll", [bun, rau]],
 				["roll", ["banh_trang:whole:raw", "tom:whole:cooked"]], ["roll", ["banh_trang:whole:raw", bun, rau]],
 				["roll", ["goi_cuon"]], ["cup", ["ca_phe", milk, ice]],
+			]:
+				out.append(_dish(d[0], d[1]))
+		"xv_a_items":
+			for key: String in preload("res://tools/food/icons.gd").XV_A_KEYS:
+				out.append(Visuals.item(key))
+		"xv_a_dishes":
+			var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/recipes.json"))
+			for id: String in XV_A_DISHES:
+				out.append(Node3D.new() if id == "" else _dish(book[id]["vessel"], book[id]["parts"]))
+		"xv_a_steps":
+			var nb := "bun:whole:cooked"
+			var tn := "thit_nuong:whole:cooked"
+			var mq := "soi_mi:whole:cooked"
+			var ht := "hu_tieu_kho:whole:cooked"
+			var tom := "tom:whole:cooked"
+			var mince := "thit_bam:whole:cooked"
+			var eg := "trung:chopped:raw"
+			var sr := "sau_rieng:chopped:raw"
+			var th := "thach:chopped:raw"
+			for d: Array in [
+				["bowl", ["nuoc_cham"]], ["bowl", [tn]], ["bowl", [rau]], ["bowl", [nb, rau]], ["bowl", [tn, "nuoc_cham"]],
+				["bowl", [mq]], ["bowl", ["nuoc_quang"]], ["bowl", [tom]], ["bowl", [mq, tom]], ["bowl", [tom, rau, "nuoc_quang"]],
+				["bowl", [ht]], ["bowl", ["nuoc_hu_tieu"]], ["bowl", [mince]], ["bowl", [mince, h]], ["bowl", [ht, tom, h]],
+				["bowl", [tom, mince, "nuoc_hu_tieu"]], ["cup", [eg]], ["cup", [eg, milk]], ["cup", [eg, "ca_phe"]],
+				["cup", [sr]], ["cup", [th]], ["cup", ["nuoc_dua"]], ["cup", [sr, th]], ["cup", [sr, "nuoc_dua"]],
+				["cup", [th, ice]], ["cup", [sr, ice]], ["cup", [sr, th, "nuoc_dua"]], ["cup", ["nuoc_dua", ice]],
 			]:
 				out.append(_dish(d[0], d[1]))
 		"dirty":

@@ -12,6 +12,15 @@ const KEYS: Array[String] = [
 	"sua_dac:whole:raw", "da:whole:raw", "nuoc_pho", "nuoc_hue", "ca_phe", "goi_cuon",
 ]
 
+## Xuyen Viet, bowls and glasses.
+const XV_A_KEYS: Array[String] = [
+	"thit_nuong:whole:raw", "thit_nuong:whole:cooked", "thit_nuong:whole:burnt", "trung:whole:raw", "trung:whole:cooked",
+	"trung:whole:burnt", "trung:chopped:raw", "soi_mi:whole:raw", "soi_mi:whole:cooked", "soi_mi:whole:burnt",
+	"hu_tieu_kho:whole:raw", "hu_tieu_kho:whole:cooked", "hu_tieu_kho:whole:burnt", "sau_rieng:whole:raw",
+	"sau_rieng:chopped:raw", "thach:whole:raw", "thach:chopped:raw", "gia:whole:raw", "nuoc_cham", "nuoc_quang",
+	"nuoc_hu_tieu", "nuoc_dua",
+]
+
 
 func _ready() -> void:
 	var out: String = OS.get_cmdline_user_args()[0]
@@ -42,21 +51,25 @@ func _ready() -> void:
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	view.add_child(cam)
 
+	# ICONS="name name ..." renders only those files
+	var only: PackedStringArray = OS.get_environment("ICONS").split(" ", false)
 	var jobs: Dictionary = {}
-	for key: String in KEYS:
+	for key: String in KEYS + XV_A_KEYS:
 		jobs[FoodVisuals.item_file(key)] = Visuals.item(key)
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/recipes.json"))
 	for id: String in book:
-		if book[id]["vessel"] == "roll":
+		if book[id]["vessel"] == "roll" or (not only.is_empty() and not only.has("dish_" + id)):
 			continue
 		var parts: Array[String] = []
 		parts.assign(book[id]["parts"])
 		jobs["dish_" + id] = Visuals.dish(book[id]["vessel"], parts, false)
 
 	for name: String in jobs:
+		if not only.is_empty() and not only.has(name):
+			continue
 		var node: Node3D = jobs[name]
 		view.add_child(node)
-		_frame(cam, node, 58.0 if name.begins_with("dish_p") or name.begins_with("dish_b") else 48.0)
+		_frame(cam, node, 58.0 if name.begins_with("dish_p") or name.begins_with("dish_b") or _bowl_dish(book, name) else 48.0)
 		for f: int in 4:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -65,6 +78,11 @@ func _ready() -> void:
 		node.queue_free()
 	print("icons rendered: ", jobs.size())
 	get_tree().quit()
+
+
+func _bowl_dish(book: Dictionary, name: String) -> bool:
+	var id: String = name.trim_prefix("dish_")
+	return book.has(id) and book[id]["vessel"] == "bowl"
 
 
 ## Aim the orthographic camera so the model fills the frame.
