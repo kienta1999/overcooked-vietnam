@@ -3,6 +3,7 @@ class_name Player extends CharacterBody3D
 
 const RADIUS: float = 0.35
 const HEIGHT: float = 1.4
+const THROW_HEIGHT: float = 0.8
 const COLORS: Array[Color] = [Color("ff5a4e"), Color("3d9bff"), Color("4fd06a"), Color("ffc93c")]
 
 var slot: PlayerSlot
@@ -15,6 +16,12 @@ var facing := Vector3(0, 0, 1)
 var dash_left: float = 0.0
 var dash_cooldown: float = 0.0
 var action: StringName = &""
+## Seconds left lying on the floor after being hit, then left in which nothing can hit again.
+var stun_left: float = 0.0
+var grace_left: float = 0.0
+var hits: int = 0
+var _thrown_from := Vector3.ZERO
+var _thrown_to := Vector3.ZERO
 var _own := Vector3.ZERO
 var _knock := Vector3.ZERO
 var _knock_start := Vector3.ZERO
@@ -35,6 +42,9 @@ var _bump_time: float = GameData.num("bump_time")
 var _wet_factor: float = GameData.num("wet_factor")
 var _reach: float = GameData.num("reach")
 var _reach_cos: float = cos(deg_to_rad(GameData.num("reach_angle")))
+var _stun_time: float = GameData.num("hazard_stun")
+var _grace_time: float = GameData.num("hazard_grace")
+var _throw_speed: float = GameData.num("hazard_throw_speed")
 
 
 func setup(p_session: GameSession, p_slot: PlayerSlot, p_input: PlayerInput) -> void:
@@ -62,6 +72,10 @@ func setup(p_session: GameSession, p_slot: PlayerSlot, p_input: PlayerInput) -> 
 
 
 func tick(delta: float) -> void:
+	if stun_left > 0.0:
+		_lie(delta)
+		return
+	grace_left = maxf(grace_left - delta, 0.0)
 	_move(delta)
 	_update_target()
 	if input.consume_grab() and target != null:
@@ -70,6 +84,42 @@ func tick(delta: float) -> void:
 		else:
 			session.deny(self)
 	_interact(delta)
+
+
+func can_be_hit() -> bool:
+	return stun_left <= 0.0 and grace_left <= 0.0
+
+
+## Hit by something on a lane: thrown to `to`, stunned, and whatever was carried
+## is dropped. Returns it so the session can send a vessel back.
+func knock_out(to: Vector3) -> RefCounted:
+	var lost: RefCounted = held
+	set_held(null)
+	hits += 1
+	stun_left = _stun_time
+	grace_left = _grace_time
+	_thrown_from = position
+	_thrown_to = to
+	dash_left = 0.0
+	_knock_left = 0.0
+	halt()
+	target = null
+	_highlighted = null
+	if visual.has_method(&"play_hit"):
+		visual.call(&"play_hit", _stun_time)
+	return lost
+
+
+func _lie(delta: float) -> void:
+	stun_left -= delta
+	if stun_left <= 0.0001:
+		stun_left = 0.0
+	input.clear()
+	# A hop, since a counter may be in the way.
+	var span: float = maxf(_thrown_from.distance_to(_thrown_to), 0.01)
+	position = Vector3(position.x, 0.0, position.z).move_toward(_thrown_to, _throw_speed * delta)
+	var done: float = 1.0 - Vector2(_thrown_to.x - position.x, _thrown_to.z - position.z).length() / span
+	position.y = sin(clampf(done, 0.0, 1.0) * PI) * THROW_HEIGHT
 
 
 ## Stops moving, used when the level ends.
@@ -83,6 +133,8 @@ func halt() -> void:
 
 
 func bump(push: Vector3) -> void:
+	if stun_left > 0.0:
+		return
 	_knock_start = push
 	_knock_left = _bump_time
 	if slot.device >= 0:

@@ -185,6 +185,10 @@ EVENT_LEAK_WARN,Sắp dột mưa!,Leak coming!
 EVENT_LEAK_ON,"Trời dột, sàn trơn!",Leaking: slippery floor!
 EVENT_DARK_WARN,Điện chập chờn!,Power flickering!
 EVENT_DARK_ON,"Mất điện, bếp đứng!",Blackout: stoves stopped!
+EVENT_TRAIN_WARN,"Tàu tới, tránh đường ray!","Train coming, clear the tracks!"
+EVENT_TRAIN_ON,Tàu đang qua!,Train passing!
+EVENT_SCOOTER_WARN,"Xe máy tới, né ra!","Scooter coming, step aside!"
+EVENT_SCOOTER_ON,Coi chừng xe!,Watch the road!
 TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate
 TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait
 TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở đã chín vào,Take a bowl and add the cooked noodles

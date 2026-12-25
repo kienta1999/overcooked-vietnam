@@ -18,6 +18,8 @@ var queue: OrderQueue
 var score: ScoreKeeper
 var book: RecipeBook
 var events: LevelEvents
+## The lane with the train or scooter, null on other levels.
+var hazards: Hazards = null
 var time_left: float = 0.0
 var players: Array[Player] = []
 var stations: Array[Station] = []
@@ -88,6 +90,11 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 		add_child(p)
 		players.append(p)
 
+	if String(level.hazard.get("id", "")) in ["train", "scooter"]:
+		hazards = Hazards.new()
+		hazards.setup(self)
+		add_child(hazards)
+
 	camera = KitchenCamera.new()
 	camera.setup(level.size())
 	add_child(camera)
@@ -113,6 +120,8 @@ func step(delta: float) -> void:
 		p.input.update(delta)
 		p.tick(delta)
 	events.tick(delta)
+	if hazards != null:
+		hazards.tick(delta)
 	for s: Station in stations:
 		s.tick(delta)
 	_step_returns(delta)

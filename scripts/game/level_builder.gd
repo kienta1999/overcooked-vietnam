@@ -17,6 +17,8 @@ static func build(session: GameSession) -> void:
 			if LevelValidator.is_floor(c):
 				continue
 			_add_wall(session, pos, Vector3(1, 2, 1))
+			if c == LevelValidator.WATER_CHAR:
+				continue
 			if c == "#":
 				var block: Node3D = Visuals.station(c)
 				block.position = pos
@@ -29,6 +31,8 @@ static func build(session: GameSession) -> void:
 			session.add_child(station)
 			session.stations.append(station)
 			session.station_grid[tile] = station
+	if String(level.hazard.get("id", "")) == "boat":
+		_add_boats(session)
 	# Invisible walls around the map.
 	var w: float = size.x
 	var h: float = size.y
@@ -36,6 +40,20 @@ static func build(session: GameSession) -> void:
 	_add_wall(session, Vector3(0, 0, h / 2.0 + 0.5), Vector3(w + 2, 2, 1))
 	_add_wall(session, Vector3(-w / 2.0 - 0.5, 0, 0), Vector3(1, 2, h))
 	_add_wall(session, Vector3(w / 2.0 + 0.5, 0, 0), Vector3(1, 2, h))
+
+
+## One boat per row, starting on opposite banks.
+static func _add_boats(session: GameSession) -> void:
+	var rows: Array = session.level.hazard.rows
+	for i: int in rows.size():
+		var row: int = int(rows[i])
+		var line: String = session.level.layout[row]
+		var boat := BoatStation.new()
+		boat.setup_boat(session, Vector2i(line.find(LevelValidator.WATER_CHAR), row),
+				Vector2i(line.rfind(LevelValidator.WATER_CHAR), row), i % 2, session.level.hazard)
+		session.add_child(boat)
+		session.stations.append(boat)
+		session.station_grid[boat.tile] = boat
 
 
 ## Stations on the side walls turn toward the kitchen.

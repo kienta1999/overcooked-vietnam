@@ -20,13 +20,17 @@ func setup(p_session: GameSession, p_code: String, p_tile: Vector2i) -> void:
 	code = p_code
 	tile = p_tile
 	name = "Station_%d_%d" % [tile.x, tile.y]
-	model = Visuals.station(code)
+	model = _make_model()
 	add_child(model)
 	top = model.find_child("Top", true, false) as Node3D
 	if top == null:
 		top = Marker3D.new()
 		top.position.y = 0.9
 		model.add_child(top)
+
+
+func _make_model() -> Node3D:
+	return Visuals.station(code)
 
 
 static func visual_key(thing: RefCounted) -> String:

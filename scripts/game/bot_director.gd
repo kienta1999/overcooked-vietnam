@@ -11,6 +11,10 @@ var rng := RandomNumberGenerator.new()
 var only: String = ""
 ## Longest time any job went without anything changing, in seconds.
 var longest_stall: float = 0.0
+## Floor tiles over water, one tile wide, and the bank tiles at their ends. Bots
+## take turns on them, or two meeting head on would push forever.
+var bridge: Dictionary = {}
+var mouths: Dictionary = {}
 var _brains: Array[BotBrain] = []
 var _grid := AStarGrid2D.new()
 
@@ -32,11 +36,45 @@ func _setup(p_session: GameSession) -> void:
 		for col: int in session.level.size().x:
 			if not LevelValidator.is_floor(session.level.layout[row][col]):
 				_grid.set_point_solid(Vector2i(col, row))
+	_find_bridges()
 	for p: Player in session.players:
 		if p.input is BotInput:
 			var brain := BotBrain.new(self, p)
 			_brains.append(brain)
 			(p.input as BotInput).brain = brain
+
+
+func _find_bridges() -> void:
+	var layout: PackedStringArray = session.level.layout
+	var water: Dictionary = {}
+	for line: String in layout:
+		for col: int in line.length():
+			if line[col] == LevelValidator.WATER_CHAR:
+				water[col] = true
+	for row: int in layout.size():
+		for col: int in water:
+			if not LevelValidator.is_floor(layout[row][col]):
+				continue
+			bridge[Vector2i(col, row)] = true
+			for side: int in [-1, 1]:
+				if not water.has(col + side):
+					mouths[Vector2i(col + side, row)] = true
+
+
+## Another bot is on, or stepping onto, this bridge row heading the other way.
+func bridge_taken(brain: BotBrain, row: int, dir: int) -> bool:
+	for b: BotBrain in _brains:
+		if b != brain and b.crossing == -dir and b.crossing_row == row:
+			return true
+	return false
+
+
+func others_crossing(brain: BotBrain, dir: int, row: int) -> Array[BotBrain]:
+	var out: Array[BotBrain] = []
+	for b: BotBrain in _brains:
+		if b != brain and b.crossing == dir and b.crossing_row == row:
+			out.append(b)
+	return out
 
 
 ## Breaks the brain <-> director references so both can be freed.
@@ -75,6 +113,10 @@ func approach_tile(from: Vector2i, station: Station, who: Player) -> Vector2i:
 		if length == 0:
 			continue
 		var cost: float = length
+		if session.hazards != null and session.hazards.lane_tiles.has(t):
+			cost += 3.0
+		if bridge.has(t) or mouths.has(t):
+			cost += 3.0
 		for p: Player in session.players:
 			if p != who and session.tile_at(p.position) == t:
 				cost += 4.0
@@ -96,7 +138,9 @@ func next_action(brain: BotBrain, delta: float) -> Array:
 		brain.job = job
 		if job == null:
 			return _tidy(bot)
-	_watch(job, bot, delta)
+	# Waiting for a train to pass is not being stuck.
+	if not brain.waiting:
+		_watch(job, bot, delta)
 	_release(job, bot)
 	if bot.held is ItemState:
 		return _with_item(job, bot, bot.held as ItemState)
@@ -242,6 +286,9 @@ func _empty_handed(job: BotJob, bot: Player) -> Array:
 	for id: StringName in job.items:
 		var item: ItemState = job.items[id]
 		var at: Station = _station_of(item)
+		# A press that landed one tile off left it on a counter: pick it up again.
+		if at != null and at.code == "T":
+			return _grab(at)
 		if at is BoardStation:
 			return _grab(at) if item.chopped else [at, true]
 	for part: String in all_parts:
@@ -415,10 +462,17 @@ func _free(job: BotJob, bot: Player, code: String, purpose: String, shared: bool
 		if s.code != code or (not shared and (s.held != null or _claimed_by_other(job, s))):
 			continue
 		var d: float = s.position.distance_squared_to(bot.position)
+		if session.hazards != null and _across_lane(s.position, bot.position):
+			d += 25.0
 		if d < best_d:
 			best_d = d
 			best = s
 	return best
+
+
+func _across_lane(a: Vector3, b: Vector3) -> bool:
+	var h: Hazards = session.hazards
+	return ((a.x if h.vertical else a.z) - h.center) * ((b.x if h.vertical else b.z) - h.center) < 0.0
 
 
 func _claimed_by_other(job: BotJob, s: Station) -> bool:
