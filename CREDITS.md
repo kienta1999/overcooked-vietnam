@@ -10,3 +10,8 @@
 | assets/ui/app_icon.* | Project (drawn by script) | - | Project's own | 2026-12-25 | Yes (drawing script) |
 | assets/models/food/*.glb | Project (tools/food/build_food.py) | this repository | Project-owned | 2026-12-25 | Yes (procedural model script) |
 | assets/ui/icons/*.png | Project (tools/food/make_icons.sh, rendered from the models above) | this repository | Project-owned | 2026-12-25 | Yes (procedural model script) |
+| assets/models/characters/*.glb (from tools/art/gen_characters.py) | Project (original design) | tools/art/ | Project owned | 2026-12-25 | AI-generated: Yes (procedural model script) |
+| assets/models/stations/*.glb (from tools/art/gen_stations.py) | Project (original design) | tools/art/ | Project owned | 2026-12-25 | AI-generated: Yes (procedural model script) |
+| assets/models/decor/*.glb (from tools/art/gen_env.py) | Project (original design) | tools/art/ | Project owned | 2026-12-25 | AI-generated: Yes (procedural model script) |
+| assets/shaders/world_toon.gdshader | Project | | Project owned | 2026-12-25 | AI-generated: Yes |
+| assets/fonts/world/Baloo2-wght.ttf | Ek Type | https://github.com/google/fonts/tree/main/ofl/baloo2 | SIL OFL 1.1 (assets/fonts/world/OFL.txt) | 2026-12-25 | No |

@@ -13,7 +13,7 @@ const MUSTARD := Color("eeb032")
 const CLAY := Color("d9774a")
 const MUTED := Color("8a6a55")
 
-const PLAYER_COLORS: Array[Color] = [Color("d8432f"), Color("2b74b8"), Color("2f9461"), Color("e9a414")]
+const PLAYER_COLORS: Array[Color] = [Color("d8432f"), Color("2b74b8"), Color("e9a414"), Color("2f9461")]
 
 static var _fonts: Dictionary = {}
 static var _theme: Theme
