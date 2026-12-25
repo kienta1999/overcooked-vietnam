@@ -420,7 +420,7 @@ def glass_in(z):
 
 
 def glass(dirty=False):
-    body, rim, base = rgb("#b4e6f5", 0.2), rgb("#52c3d9", 0.97), rgb("#8fd3e8", 0.7)
+    body, rim, base = rgb("#d8f2ff", 0.115), rgb("#52c3d9", 0.97), rgb("#8fd3e8", 0.7)
     if dirty:
         body = rgb("#cdbf9c", 0.26)
     prof = [(0, 0.004, base), (0.11, 0.0, base), (0.118, 0.008, rgb("#e8f8ff", 0.75)), (0.119, 0.03, base),
