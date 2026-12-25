@@ -61,5 +61,123 @@
       "bun:whole:cooked",
       "rau:whole:raw"
     ]
+  },
+  "bun_cha": {
+    "vessel": "bowl",
+    "price": 50,
+    "patience": 95,
+    "parts": [
+      "bun:whole:cooked",
+      "thit_nuong:whole:cooked",
+      "rau:whole:raw",
+      "nuoc_cham"
+    ]
+  },
+  "banh_cuon": {
+    "vessel": "plate",
+    "price": 45,
+    "patience": 100,
+    "parts": [
+      "cuon_nong",
+      "cha:chopped:raw",
+      "nuoc_cham"
+    ]
+  },
+  "ca_phe_trung": {
+    "vessel": "cup",
+    "price": 35,
+    "patience": 80,
+    "parts": [
+      "ca_phe",
+      "trung:chopped:raw",
+      "sua_dac:whole:raw"
+    ]
+  },
+  "nem_lui": {
+    "vessel": "plate",
+    "price": 45,
+    "patience": 90,
+    "parts": [
+      "nem_lui:whole:cooked",
+      "banh_trang:whole:raw",
+      "rau:whole:raw",
+      "tuong_dau"
+    ]
+  },
+  "mi_quang": {
+    "vessel": "bowl",
+    "price": 55,
+    "patience": 100,
+    "parts": [
+      "soi_mi:whole:cooked",
+      "tom:whole:cooked",
+      "rau:whole:raw",
+      "nuoc_quang"
+    ]
+  },
+  "che_sau_rieng": {
+    "vessel": "cup",
+    "price": 35,
+    "patience": 75,
+    "parts": [
+      "sau_rieng:chopped:raw",
+      "thach:chopped:raw",
+      "da:whole:raw",
+      "nuoc_dua"
+    ]
+  },
+  "com_ga": {
+    "vessel": "plate",
+    "price": 50,
+    "patience": 100,
+    "parts": [
+      "com_nghe",
+      "ga:chopped:cooked",
+      "dua_leo:chopped:raw",
+      "rau:whole:raw"
+    ]
+  },
+  "banh_xeo": {
+    "vessel": "plate",
+    "price": 50,
+    "patience": 95,
+    "parts": [
+      "bot_xeo:whole:cooked",
+      "tom:whole:cooked",
+      "gia:whole:raw",
+      "rau:whole:raw"
+    ]
+  },
+  "com_tam": {
+    "vessel": "plate",
+    "price": 55,
+    "patience": 100,
+    "parts": [
+      "com_tam",
+      "suon:whole:cooked",
+      "trung:whole:cooked",
+      "dua_leo:chopped:raw"
+    ]
+  },
+  "hu_tieu": {
+    "vessel": "bowl",
+    "price": 60,
+    "patience": 110,
+    "parts": [
+      "hu_tieu_kho:whole:cooked",
+      "tom:whole:cooked",
+      "thit_bam:whole:cooked",
+      "hanh:chopped:raw",
+      "nuoc_hu_tieu"
+    ]
+  },
+  "cuon_nong": {
+    "vessel": "roll",
+    "price": 0,
+    "patience": 0,
+    "parts": [
+      "bot_gao:whole:cooked",
+      "thit_bam:whole:cooked"
+    ]
   }
 }

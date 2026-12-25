@@ -1,0 +1,23 @@
+{
+  "id": "da_nang",
+  "duration": 210,
+  "interval": 20,
+  "weights": {
+    "mi_quang": 1,
+    "che_sau_rieng": 1
+  },
+  "dishes": {
+    "bowl": 3,
+    "cup": 3
+  },
+  "events": [],
+  "layout": [
+    "#zorTCCTujiX#",
+    "P...........I",
+    "P.1.......2.T",
+    "P...TTTTT...V",
+    "Q.3.......4.V",
+    "W...........T",
+    "#UTBBTTTLLTT#"
+  ]
+}

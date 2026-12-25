@@ -28,11 +28,26 @@ LEVEL_XE_BANH_MI,Xe bánh mì,Banh mi cart
 LEVEL_CHO_DEM,Chợ đêm,Night market
 LEVEL_PHO_DEN_LONG,Phố đèn lồng,Lantern street
 LEVEL_MUA_MUA,Mùa mưa,Rainy season
+LEVEL_HA_NOI,Phố cổ Hà Nội,Hanoi Old Quarter
+LEVEL_HUE,Cố đô Huế,Imperial Hue
+LEVEL_DA_NANG,Biển Đà Nẵng,Da Nang beach
+LEVEL_HOI_AN,Bến sông Hội An,Hoi An riverside
+LEVEL_SAI_GON,Hẻm Sài Gòn,Saigon alley
 DISH_PHO_BO,Phở bò,Beef pho
 DISH_BUN_BO,Bún bò,Bun bo
 DISH_BANH_MI_THIT,Bánh mì thịt,Banh mi
 DISH_GOI_CUON_TOM,Gỏi cuốn,Fresh rolls
 DISH_CA_PHE_SUA_DA,Cà phê sữa đá,Iced milk coffee
+DISH_BUN_CHA,Bún chả,Bun cha
+DISH_BANH_CUON,Bánh cuốn,Banh cuon
+DISH_CA_PHE_TRUNG,Cà phê trứng,Egg coffee
+DISH_NEM_LUI,Nem lụi,Nem lui
+DISH_MI_QUANG,Mì Quảng,Mi Quang
+DISH_CHE_SAU_RIENG,Chè sầu riêng,Durian che
+DISH_COM_GA,Cơm gà Hội An,Hoi An chicken rice
+DISH_BANH_XEO,Bánh xèo,Banh xeo
+DISH_COM_TAM,Cơm tấm,Com tam
+DISH_HU_TIEU,Hủ tiếu,Hu tieu
 ING_BANH_PHO,Bánh phở,Rice noodles
 ING_THIT_BO,Thịt bò,Beef
 ING_HANH,Hành,Scallion
@@ -51,6 +66,27 @@ ING_NUOC_PHO,Nước phở,Pho broth
 ING_NUOC_HUE,Nước lèo,Hue broth
 ING_CA_PHE,Cà phê,Coffee
 ING_GOI_CUON,Gỏi cuốn,Fresh roll
+ING_THIT_NUONG,Thịt nướng,Pork patties
+ING_BOT_GAO,Bột gạo,Rice batter
+ING_THIT_BAM,Thịt băm,Minced pork
+ING_TRUNG,Trứng,Egg
+ING_NEM_LUI,Nem lụi,Pork skewers
+ING_SOI_MI,Sợi mì Quảng,Turmeric noodles
+ING_SAU_RIENG,Sầu riêng,Durian
+ING_THACH,Thạch,Jelly
+ING_GA,Thịt gà,Chicken
+ING_BOT_XEO,Bột bánh xèo,Crepe batter
+ING_GIA,Giá,Bean sprouts
+ING_SUON,Sườn,Pork chop
+ING_HU_TIEU_KHO,Sợi hủ tiếu,Hu tieu noodles
+ING_NUOC_CHAM,Nước chấm,Dipping sauce
+ING_NUOC_QUANG,Nước mì Quảng,Mi Quang broth
+ING_NUOC_HU_TIEU,Nước hủ tiếu,Hu tieu broth
+ING_NUOC_DUA,Nước cốt dừa,Coconut milk
+ING_TUONG_DAU,Tương đậu phộng,Peanut sauce
+ING_COM_TAM,Cơm tấm,Broken rice
+ING_COM_NGHE,Cơm nghệ,Turmeric rice
+ING_CUON_NONG,Bánh cuốn nóng,Steamed roll
 SET_MUSIC,Nhạc,Music
 SET_SFX,Hiệu ứng âm thanh,Sound effects
 SET_VIBRATION,Rung tay cầm,Controller vibration
@@ -69,7 +105,7 @@ LANG_VI,Tiếng Việt,Tiếng Việt
 LANG_EN,English,English
 CTRL_MOVE,Di chuyển,Move
 CTRL_GRAB,"Lấy, đặt, chọn","Pick up, put down, select"
-CTRL_WORK,"Giữ để thái, rửa, cuốn","Hold to chop, wash, roll"
+CTRL_WORK,"Giữ để thái, đánh trứng, rửa, cuốn","Hold to chop, whisk, wash, roll"
 CTRL_DASH,"Lướt nhanh, quay lại","Dash, go back"
 CTRL_PAUSE,Tạm dừng,Pause
 PAD_PS,PlayStation,PlayStation
@@ -77,7 +113,7 @@ PAD_XBOX,Xbox,Xbox
 PAD_KB,Bàn phím,Keyboard
 HOWTO_HEAD,Một ca nấu,One shift
 HOWTO_1,Xem phiếu đơn ở góc trên bên trái.,Read the order tickets at the top left.
-HOWTO_2,"Lấy nguyên liệu, sơ chế: thái, luộc, nướng, pha.","Fetch ingredients, then chop, boil, grill or brew."
+HOWTO_2,"Lấy nguyên liệu, sơ chế: thái, luộc, nướng, chiên, hấp, pha.","Fetch ingredients, then chop, boil, grill, fry, steam or brew."
 HOWTO_3,"Ráp món vào tô, đĩa hoặc ly rồi mang ra quầy giao.","Assemble in a bowl, plate or cup and take it to the counter."
 HOWTO_4,"Giao càng sớm, tiền tip càng nhiều.",The faster you serve the bigger the tip.
 PAUSE_TITLE,Tạm dừng,Paused

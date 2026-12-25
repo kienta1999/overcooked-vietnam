@@ -68,5 +68,71 @@
     "code": "i",
     "chop": false,
     "heat": ""
+  },
+  "thit_nuong": {
+    "code": "w",
+    "chop": false,
+    "heat": "grill"
+  },
+  "bot_gao": {
+    "code": "f",
+    "chop": false,
+    "heat": "steam"
+  },
+  "thit_bam": {
+    "code": "y",
+    "chop": false,
+    "heat": "fry"
+  },
+  "trung": {
+    "code": "q",
+    "chop": true,
+    "heat": "fry",
+    "prep": "whisk"
+  },
+  "nem_lui": {
+    "code": "l",
+    "chop": false,
+    "heat": "grill"
+  },
+  "soi_mi": {
+    "code": "z",
+    "chop": false,
+    "heat": "boil"
+  },
+  "sau_rieng": {
+    "code": "u",
+    "chop": true,
+    "heat": ""
+  },
+  "thach": {
+    "code": "j",
+    "chop": true,
+    "heat": ""
+  },
+  "ga": {
+    "code": "k",
+    "chop": true,
+    "heat": "boil"
+  },
+  "bot_xeo": {
+    "code": "x",
+    "chop": false,
+    "heat": "fry"
+  },
+  "gia": {
+    "code": "5",
+    "chop": false,
+    "heat": ""
+  },
+  "suon": {
+    "code": "e",
+    "chop": false,
+    "heat": "grill"
+  },
+  "hu_tieu_kho": {
+    "code": "6",
+    "chop": false,
+    "heat": "boil"
   }
 }

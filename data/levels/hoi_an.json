@@ -1,0 +1,22 @@
+{
+  "id": "hoi_an",
+  "duration": 210,
+  "interval": 22,
+  "weights": {
+    "com_ga": 1,
+    "banh_xeo": 1
+  },
+  "dishes": {
+    "plate": 4
+  },
+  "events": [],
+  "layout": [
+    "#kdrCCTTxo5X#",
+    "P...........S",
+    "P.1..TTT..2.S",
+    "P...........S",
+    "Y.3..TTT..4.V",
+    "W...........V",
+    "#UTDDDTTDDTT#"
+  ]
+}

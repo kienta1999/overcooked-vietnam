@@ -1,0 +1,23 @@
+{
+  "id": "hue",
+  "duration": 210,
+  "interval": 22,
+  "weights": {
+    "nem_lui": 1,
+    "bun_bo": 1
+  },
+  "dishes": {
+    "bowl": 3,
+    "plate": 3
+  },
+  "events": [],
+  "layout": [
+    "#ngcTCCTltrX#",
+    "P.....T.....G",
+    "P.1...T...2.G",
+    "H.....T.....Z",
+    "P.3.......4.V",
+    "W...........V",
+    "#UTBBTTTDDTT#"
+  ]
+}

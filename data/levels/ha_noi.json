@@ -1,0 +1,26 @@
+{
+  "id": "ha_noi",
+  "duration": 240,
+  "interval": 22,
+  "weights": {
+    "bun_cha": 2,
+    "banh_cuon": 2,
+    "ca_phe_trung": 2
+  },
+  "dishes": {
+    "bowl": 3,
+    "plate": 3,
+    "cup": 3
+  },
+  "events": [],
+  "layout": [
+    "#nwryfcTCCTXT#",
+    "P............R",
+    "G.1........2.R",
+    "E...TTTT.....N",
+    "S...TTTT.....V",
+    "E.3........4.V",
+    "W............T",
+    "#UTBBDDLKKAqs#"
+  ]
+}

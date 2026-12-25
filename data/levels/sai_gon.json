@@ -1,0 +1,33 @@
+{
+  "id": "sai_gon",
+  "duration": 240,
+  "interval": 20,
+  "weights": {
+    "com_tam": 3,
+    "hu_tieu": 3,
+    "ca_phe_sua_da": 2
+  },
+  "dishes": {
+    "bowl": 4,
+    "plate": 4,
+    "cup": 3
+  },
+  "events": [
+    {
+      "id": "blackout",
+      "every": 60,
+      "duration": 8,
+      "warning": 2
+    }
+  ],
+  "layout": [
+    "#6oyhTCCTedqX#",
+    "P............G",
+    "P.1........2.G",
+    "P...TTTT.....S",
+    "O...TTTT.....S",
+    "T.3........4.J",
+    "W............V",
+    "#UTBBDDLKKsiV#"
+  ]
+}
