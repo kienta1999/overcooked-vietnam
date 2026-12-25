@@ -42,7 +42,7 @@ joypads/ignore_joypad_on_unfocused_application=true
 [internationalization]
 
 locale/translations=PackedStringArray("res://data/i18n/strings.vi.translation", "res://data/i18n/strings.en.translation")
-locale/fallback="vi"
+locale/fallback="en"
 
 [physics]
 

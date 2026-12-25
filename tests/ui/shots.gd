@@ -45,10 +45,12 @@ func expire(s: Node, index: int) -> void:
 
 
 func shot(name_: String) -> void:
+	get_viewport().disable_3d = false
 	for i in 3:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name_])
+	get_viewport().disable_3d = true  # keeps the waits between shots short on a software renderer
 	print("shot ", name_)
 
 
