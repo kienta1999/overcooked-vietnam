@@ -21,14 +21,15 @@
     "cup": 3
   },
   "events": [],
+  "hazard": {"id": "train", "first": 25, "every": 35, "warning": 3.0, "speed": 14, "length": 8},
   "layout": [
-    "#nwryfcTCCTsX#",
-    "P............R",
-    "G.1........2.R",
-    "E...TTTT.....N",
-    "S...TTTT.....V",
-    "E.3........4.V",
-    "W............T",
-    "#TUBBDDLKKAqT#"
+    "#nwryf==cCCsX#",
+    "P.....==.....R",
+    "G.1..T==T..2.R",
+    "E....T==T....N",
+    "S....T==T....V",
+    "E.3..T==T..4.V",
+    "W.....==.....T",
+    "#TUBDL==KKAqT#"
   ]
 }

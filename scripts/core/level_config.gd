@@ -9,6 +9,8 @@ var weights: Dictionary
 var starts: Dictionary
 var dishes: Dictionary
 var events: Array
+## The moving obstacle of the level (train, scooter or boat); empty = none.
+var hazard: Dictionary
 var layout: PackedStringArray
 
 
@@ -28,6 +30,7 @@ static func load_level(level_id: String) -> LevelConfig:
 	c.starts = d.get("starts", {})
 	c.dishes = d.dishes
 	c.events = d.events
+	c.hazard = d.get("hazard", {})
 	c.layout = PackedStringArray(d.layout as Array)
 	return c
 

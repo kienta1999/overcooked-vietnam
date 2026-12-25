@@ -30,13 +30,14 @@
       "warning": 2
     }
   ],
+  "hazard": {"id": "scooter", "first": 15, "every": 11, "warning": 1.5, "speed": 9, "length": 1.8},
   "layout": [
     "#6oyhTCCTedqX#",
     "P............G",
-    "P.1........2.S",
-    "P...TTTT.....S",
-    "O...TTTT.....J",
-    "G.3........4.V",
+    "P.1..TTTT..2.S",
+    "O............J",
+    "==============",
+    "G.3..TTTT..4.V",
     "W............V",
     "#TUBBDDLKKsiT#"
   ]

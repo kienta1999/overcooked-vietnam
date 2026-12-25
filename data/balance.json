@@ -46,6 +46,13 @@
   "bump_speed": 3,
   "bump_time": 0.2,
   "wet_factor": 0.2,
+  "hazard_stun": 1.0,
+  "hazard_grace": 1.0,
+  "hazard_throw_speed": 8,
+  "hazard_solo_every": 1.5,
+  "hazard_lead": 10,
+  "scooter_pair_gap": 2.5,
+  "scooter_pair_last": 60,
   "reach": 1.2,
   "reach_angle": 60
 }
