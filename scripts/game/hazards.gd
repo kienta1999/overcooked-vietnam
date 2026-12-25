@@ -58,14 +58,15 @@ func along(pos: Vector3) -> float:
 
 
 ## Closest floor tile off the lane, sideways before anything further along it.
-func safe_tile(pos: Vector3) -> Vector2i:
+## Tiles in `taken` are left out.
+func safe_tile(pos: Vector3, taken: Array[Vector2i] = []) -> Vector2i:
 	var level: LevelConfig = session.level
 	var best := Vector2i(-1, -1)
 	var best_cost: float = INF
 	for row: int in level.size().y:
 		for col: int in level.size().x:
 			var t := Vector2i(col, row)
-			if lane_tiles.has(t) or not LevelValidator.is_floor(level.layout[row][col]):
+			if lane_tiles.has(t) or t in taken or not LevelValidator.is_floor(level.layout[row][col]):
 				continue
 			var to: Vector3 = level.tile_position(col, row) - pos
 			var cost: float = absf(to.x if vertical else to.z) + 3.0 * absf(to.z if vertical else to.x)
@@ -115,7 +116,12 @@ func tick(delta: float) -> void:
 
 
 func _hit(p: Player) -> void:
-	var safe: Vector2i = safe_tile(p.position)
+	# Two cooks must never land on the same spot: they could not get apart again.
+	var taken: Array[Vector2i] = []
+	for q: Player in session.players:
+		if q != p and q.stun_left > 0.0:
+			taken.append(q.landing_tile())
+	var safe: Vector2i = safe_tile(p.position, taken)
 	var lost: RefCounted = p.knock_out(session.level.tile_position(safe.x, safe.y))
 	# The vessel comes back dirty, so none is ever lost.
 	if lost is DishState:

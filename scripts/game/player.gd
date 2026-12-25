@@ -225,6 +225,11 @@ func knock_out(to: Vector3) -> RefCounted:
 	return lost
 
 
+## Where a cook that was hit comes down.
+func landing_tile() -> Vector2i:
+	return session.tile_at(_thrown_to)
+
+
 func _lie(delta: float) -> void:
 	stun_left -= delta
 	if stun_left <= 0.0001:

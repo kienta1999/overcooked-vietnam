@@ -131,6 +131,35 @@ func test_no_second_hit_during_grace() -> void:
 	assert_eq(p.hits, 1)
 
 
+func _apart(s: GameSession) -> float:
+	return s.players[0].position.distance_to(s.players[1].position)
+
+
+func test_two_cooks_hit_together_land_apart_and_can_walk() -> void:
+	for case: Array in [["ha_noi", Vector3(-0.6, 0, -1.76), Vector3(-0.6, 0, -0.89)], ["sai_gon", Vector3(-2.88, 0, 0.31), Vector3(-2.03, 0, 0.31)]]:
+		var s: GameSession = await _playing(case[0], 2)
+		await _until_active(s)
+		for i: int in 2:
+			_place(s.players[i], case[i + 1])
+		await run_until(s, func() -> bool: return s.players[0].hits > 0 and s.players[1].hits > 0, 5.0)
+		assert_eq(s.players[0].hits + s.players[1].hits, 2, case[0])
+		assert_ne(s.players[0].landing_tile(), s.players[1].landing_tile(), case[0])
+		await run_until(s, func() -> bool: return s.players[0].stun_left <= 0.0 and s.players[1].stun_left <= 0.0, 3.0)
+		assert_gt(_apart(s), 0.6, case[0])
+
+
+func test_cooks_on_the_same_spot_come_apart() -> void:
+	var s: GameSession = await _playing("ha_noi", 2)
+	for p: Player in s.players:
+		_place(p, s.level.tile_position(4, 3))
+	await run_until(s, func() -> bool: return _apart(s) > 0.65, 2.0)
+	assert_gt(_apart(s), 0.65)
+	var from: Vector3 = s.players[0].position
+	s.players[0].input.move = Vector2(0, 1)
+	await run_until(s, func() -> bool: return false, 0.4)
+	assert_gt(s.players[0].position.distance_to(from), 0.8, "free to walk")
+
+
 func test_vessel_comes_back_to_the_dirty_return() -> void:
 	var s: GameSession = await _playing("ha_noi", 1)
 	var p: Player = s.players[0]

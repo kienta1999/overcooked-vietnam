@@ -14,6 +14,8 @@
 - The Chinese, Japanese, Korean and Thai texts need a native reader.
 - The first load of a level compiles shaders; no progress bar.
 - Exe is unsigned, so Windows SmartScreen warns.
+- With every counter full of ingredients, a cook alone holding an empty or dirty vessel has nowhere to put it. Swapping with what is on the counter would solve it.
+- After heavy sabotage bots can wait on each other for minutes (two filters full of abandoned cups; all four plates in hand). Players do not see bots.
 
 ## Later
 - Steam: app id, GodotSteam, achievements, Remote Play Together, store page (docs/PLAN.md section 13).

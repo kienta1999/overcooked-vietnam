@@ -12,6 +12,9 @@ enum Phase { COUNTDOWN, PLAYING, DONE }
 
 const COUNTDOWN_TIME: float = 3.0
 const TIME_LOW_AT: float = 30.0
+## Two cooks are normally 0.7 m apart or more.
+const PART_BELOW: float = 0.2
+const PART_STEP: float = 0.02
 
 var level: LevelConfig
 var queue: OrderQueue
@@ -115,6 +118,30 @@ func _physics_process(delta: float) -> void:
 	step(delta)
 
 
+## Cooks standing inside each other cannot walk apart, so they are eased apart here
+## until the physics can do the rest.
+func _part_players() -> void:
+	for i: int in players.size():
+		for j: int in range(i + 1, players.size()):
+			var a: Player = players[i]
+			var b: Player = players[j]
+			if a.stun_left > 0.0 or b.stun_left > 0.0:
+				continue
+			var gap := Vector3(b.position.x - a.position.x, 0.0, b.position.z - a.position.z)
+			if gap.length() >= PART_BELOW:
+				continue
+			var away: Vector3 = gap.normalized() if gap.length() > 0.001 else Vector3.RIGHT
+			for pair: Array in [[a, -away], [b, away]]:
+				var to: Vector3 = (pair[0] as Player).position + (pair[1] as Vector3) * PART_STEP
+				if _is_walkable(to):
+					(pair[0] as Player).position = to
+
+
+func _is_walkable(at: Vector3) -> bool:
+	var t: Vector2i = tile_at(at)
+	return LevelValidator.is_floor(level.layout[t.y][t.x])
+
+
 func step(delta: float) -> void:
 	if phase == Phase.DONE:
 		return
@@ -125,6 +152,7 @@ func step(delta: float) -> void:
 	for p: Player in players:
 		p.input.update(delta)
 		p.tick(delta)
+	_part_players()
 	_step_flying(delta)
 	events.tick(delta)
 	if hazards != null:
