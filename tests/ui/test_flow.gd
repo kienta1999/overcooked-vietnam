@@ -11,6 +11,7 @@ func test_pad_only_flow_from_title_to_results_and_back() -> void:
 	assert_eq(PlayerManager.slots.size(), 0)
 	await pad(JOY_BUTTON_A)
 	assert_eq(PlayerManager.slots.size(), 1)
+	assert_eq(focused_text(), "LOBBY_START")
 	await pad(JOY_BUTTON_A, 1)
 	assert_eq(PlayerManager.slots.size(), 2)
 	await pad(JOY_BUTTON_B, 1)

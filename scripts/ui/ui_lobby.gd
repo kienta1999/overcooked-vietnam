@@ -56,10 +56,7 @@ func _refresh() -> void:
 				found = slot
 		card.set_slot(found)
 	start_button.disabled = PlayerManager.slots.is_empty()
-	if not start_button.disabled and (focused() == null or focused() == start_button):
-		focus_item(start_button, true)
-	elif start_button.disabled:
-		focus_item(items[1], true)
+	focus_item(items[1] if start_button.disabled else start_button, true)
 
 
 func handle(act: StringName, device: int) -> void:
