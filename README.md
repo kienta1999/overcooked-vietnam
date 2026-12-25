@@ -6,6 +6,13 @@ Hà Nội có tàu chạy giữa bếp, Hội An có thuyền chở đồ qua s�
 
 *Sidewalk Kitchen: a couch co-op game about cooking Vietnamese street food, for 1–4 players. In Vietnamese, English, Chinese, Japanese, Korean and Thai.*
 
+## Video
+
+[![Bot tự chơi, bấm để xem video có tiếng](docs/video/bot_choi.gif)](docs/video/bot_choi.mp4)
+
+4 bot tự chơi ở Hà Nội, Hội An, Chợ đêm và Sài Gòn. Bấm vào hình để xem [video 80 giây, 1080p, có tiếng](docs/video/bot_choi.mp4).
+*Four bots playing. Click for the full video with sound.*
+
 ## Hình ảnh
 
 ![Màn Sài Gòn: chợ Bến Thành về đêm](docs/screenshots/sai_gon.jpg)
