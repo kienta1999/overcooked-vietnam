@@ -10,13 +10,23 @@ var _water: Node3D
 var _steam: CPUParticles3D
 
 
-func setup(model: Node3D, steam_at: Variant = null, steam_tint: Color = Color.WHITE) -> void:
+## Table variants of the plain counter (assets/models/stations/deco_<name>.glb).
+const DECOS: Array[String] = ["cloth", "chopsticks", "sauces", "napkins"]
+
+var counter: bool = false
+var _decorated: bool = false
+
+
+func setup(model: Node3D, steam_at: Variant = null, steam_tint: Color = Color.WHITE, strong: bool = false) -> void:
 	_bubbles = ArtLib.find(model, "Bubbles")
 	_glow = ArtLib.find(model, "Glow")
 	_drip = ArtLib.find(model, "Drip")
 	_water = ArtLib.find(model, "Water")
+	if _bubbles != null:  # one draw call per bubble: no shadow pass for them
+		for mi: MeshInstance3D in ArtLib.meshes(_bubbles):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if steam_at != null:
-		_steam = FxVisuals.steam_loop(steam_tint)
+		_steam = FxVisuals.steam_loop(steam_tint, strong)
 		_steam.position = steam_at
 		add_child(_steam)
 	_apply()
@@ -24,6 +34,34 @@ func setup(model: Node3D, steam_at: Variant = null, steam_tint: Color = Color.WH
 
 func _ready() -> void:
 	_apply()
+	var station := get_parent() as Station
+	if counter and station != null:
+		var rows: int = station.session.level.size().y
+		decorate(variant_for(station.tile, rows, station.session.level.id))
+
+
+## Which decoration a counter at `tile` gets, -1 for a bare one. The same every time a level loads.
+## The near row stays bare so nothing hides a player.
+static func variant_for(tile: Vector2i, rows: int, level_id: String) -> int:
+	if tile.y >= rows - 1:
+		return -1
+	var h: int = absi(hash("%s:%d:%d" % [level_id, tile.x, tile.y]))
+	@warning_ignore("integer_division")
+	return (h / 7) % DECOS.size() if h % 5 < 3 else -1
+
+
+## Adds one table variant. The back edge stays at world -Z however the station is turned.
+func decorate(variant: int) -> void:
+	if not counter or _decorated or variant < 0:
+		return
+	_decorated = true
+	var deco: Node3D = ArtLib.model("stations/deco_%s" % DECOS[variant % DECOS.size()])
+	for mi: MeshInstance3D in ArtLib.meshes(deco):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	deco.position.y = 0.9
+	if is_inside_tree():
+		deco.rotation.y = -global_rotation.y
+	add_child(deco)
 
 
 func set_active(on: bool) -> void:
