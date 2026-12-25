@@ -1,2 +1,114 @@
 keys,vi,en
 GAME_TITLE,Bếp Vỉa Hè,Sidewalk Kitchen
+GAME_TAGLINE,Cùng nhau nấu món Việt,Cook Vietnamese food together
+MENU_PLAY,Chơi,Play
+MENU_HOWTO,Cách chơi,How to play
+MENU_SETTINGS,Cài đặt,Settings
+MENU_QUIT,Thoát,Quit
+MENU_BACK,Quay lại,Back
+HINT_MOVE,Di chuyển,Move
+HINT_SELECT,Chọn,Select
+HINT_BACK,Quay lại,Back
+HINT_JOIN,Vào chơi,Join
+HINT_LEAVE,Rời,Leave
+HINT_START,Bắt đầu,Start
+LOBBY_TITLE,Ai vào bếp?,Who is cooking?
+LOBBY_START,Bắt đầu,Start
+LOBBY_JOIN,Bấm để vào,Press to join
+LOBBY_READY,Sẵn sàng!,Ready!
+PLAYER_N,P%d,P%d
+DEVICE_KB,Bàn phím,Keyboard
+DEVICE_PAD,Tay cầm,Controller
+SELECT_TITLE,Chọn quán,Pick a shop
+SELECT_BEST,Cao nhất: %s,Best: %s
+SELECT_NEW,Chưa mở hàng,Not opened yet
+SELECT_LOCKED,Cần 1 sao ở quán trước,1 star on the shop before
+LEVEL_PHO_SANG,Quán phở sáng,Morning pho stall
+LEVEL_XE_BANH_MI,Xe bánh mì,Banh mi cart
+LEVEL_CHO_DEM,Chợ đêm,Night market
+LEVEL_PHO_DEN_LONG,Phố đèn lồng,Lantern street
+LEVEL_MUA_MUA,Mùa mưa,Rainy season
+DISH_PHO_BO,Phở bò,Beef pho
+DISH_BUN_BO,Bún bò,Bun bo
+DISH_BANH_MI_THIT,Bánh mì thịt,Banh mi
+DISH_GOI_CUON_TOM,Gỏi cuốn,Fresh rolls
+DISH_CA_PHE_SUA_DA,Cà phê sữa đá,Iced milk coffee
+ING_BANH_PHO,Bánh phở,Rice noodles
+ING_THIT_BO,Thịt bò,Beef
+ING_HANH,Hành,Scallion
+ING_BUN,Sợi bún,Vermicelli
+ING_GIO_HEO,Giò heo,Pork knuckle
+ING_CHA,Chả,Pork sausage
+ING_BANH_MI,Bánh mì,Baguette
+ING_PATE,Pa tê,Pâté
+ING_DUA_LEO,Dưa leo,Cucumber
+ING_RAU,Rau thơm,Herbs
+ING_BANH_TRANG,Tráng bánh,Rice paper
+ING_TOM,Tôm,Shrimp
+ING_SUA_DAC,Sữa đặc,Condensed milk
+ING_DA,Đá,Ice
+ING_NUOC_PHO,Nước phở,Pho broth
+ING_NUOC_HUE,Nước lèo,Hue broth
+ING_CA_PHE,Cà phê,Coffee
+ING_GOI_CUON,Gỏi cuốn,Fresh roll
+SET_MUSIC,Nhạc,Music
+SET_SFX,Hiệu ứng âm thanh,Sound effects
+SET_VIBRATION,Rung tay cầm,Controller vibration
+SET_FULLSCREEN,Toàn màn hình,Fullscreen
+SET_VSYNC,Đồng bộ dọc (VSync),VSync
+SET_QUALITY,Chất lượng đồ hoạ,Graphics quality
+SET_LANGUAGE,Ngôn ngữ,Language
+SET_FPS,Hiện FPS,Show FPS
+SET_UNLOCK,Mở tất cả màn,Unlock all levels
+OPT_OFF,Tắt,Off
+OPT_ON,Bật,On
+OPT_LOW,Thấp,Low
+OPT_MEDIUM,Vừa,Medium
+OPT_HIGH,Cao,High
+LANG_VI,Tiếng Việt,Tiếng Việt
+LANG_EN,English,English
+CTRL_MOVE,Di chuyển,Move
+CTRL_GRAB,"Lấy, đặt, chọn","Pick up, put down, select"
+CTRL_WORK,"Giữ để thái, rửa, cuốn","Hold to chop, wash, roll"
+CTRL_DASH,"Lướt nhanh, quay lại","Dash, go back"
+CTRL_PAUSE,Tạm dừng,Pause
+PAD_PS,PlayStation,PlayStation
+PAD_XBOX,Xbox,Xbox
+PAD_KB,Bàn phím,Keyboard
+HOWTO_HEAD,Một ca nấu,One shift
+HOWTO_1,Xem phiếu đơn ở góc trên bên trái.,Read the order tickets at the top left.
+HOWTO_2,"Lấy nguyên liệu, sơ chế: thái, luộc, nướng, pha.","Fetch ingredients, then chop, boil, grill or brew."
+HOWTO_3,"Ráp món vào tô, đĩa hoặc ly rồi mang ra quầy giao.","Assemble in a bowl, plate or cup and take it to the counter."
+HOWTO_4,"Giao càng sớm, tiền tip càng nhiều.",The faster you serve the bigger the tip.
+PAUSE_TITLE,Tạm dừng,Paused
+PAUSE_RESUME,Tiếp tục,Resume
+PAUSE_RESTART,Chơi lại,Restart
+PAUSE_QUIT,Nghỉ ca,Leave shift
+LOADING,Đang dọn bếp...,Setting up the kitchen...
+TIP_1,Đừng để nồi quá lâu kẻo cháy.,Do not leave the pot too long or it burns.
+TIP_2,"Chia việc ra: người thái, người bưng.","Split the work: one chops, one carries."
+TIP_3,Lướt nhanh giúp đến quầy kịp giờ.,A quick dash gets you to the counter in time.
+RESULT_WIN,Hết giờ!,Shift over!
+RESULT_LOSE,"Ế quá, làm lại!","Slow day, try again!"
+RESULT_SERVED,Món đã giao,Dishes served
+RESULT_TIPS,Tiền tip,Tips
+RESULT_EXPIRED,Đơn hết giờ,Orders missed
+RESULT_MONEY,Tổng tiền,Total
+RESULT_RETRY,Chơi lại,Retry
+RESULT_NEXT,Quán kế,Next
+RESULT_SELECT,Chọn quán,Shops
+HUD_GO,Bắt đầu!,Go!
+HUD_TIP,Tip +%s,Tip +%s
+HUD_RECONNECT,Kết nối lại tay cầm P%d,Reconnect controller P%d
+HUD_TAKEOVER,Hoặc bấm nút này trên một tay cầm khác,Or press this button on another controller
+EVENT_LEAK_WARN,Sắp dột mưa!,Leak coming!
+EVENT_LEAK_ON,"Trời dột, sàn trơn!",Leaking: slippery floor!
+EVENT_DARK_WARN,Điện chập chờn!,Power flickering!
+EVENT_DARK_ON,"Mất điện, bếp đứng!",Blackout: stoves stopped!
+TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate
+TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait
+TUT_CHOP,"Đặt thịt bò, hành lên thớt và giữ để thái","Put beef and scallion on the board, hold to chop"
+TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở và thịt vào,Take a bowl and add noodles and beef
+TUT_BROTH,Cầm tô tới nồi nước phở để chan,Carry the bowl to the broth pot
+TUT_SERVE,Mang tô phở ra quầy giao,Deliver the pho to the counter
+TUT_DONE,Ngon lắm! Cứ thế mà làm tiếp.,Delicious! Keep them coming.

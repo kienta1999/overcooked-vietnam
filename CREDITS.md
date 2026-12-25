@@ -4,3 +4,7 @@
 | --- | --- | --- | --- | --- | --- |
 | assets/models/kaykit/* | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0 | CC0 1.0 | 2026-12-25 | No |
 | addons/gut/* | Butch Wesley | https://github.com/bitwes/Gut | MIT | 2026-12-25 | No |
+| assets/fonts/BeVietnamPro-*.ttf | The Be Vietnam Pro Project Authors | https://github.com/google/fonts/tree/main/ofl/bevietnampro | SIL OFL 1.1 (assets/fonts/OFL-BeVietnamPro.txt) | 2026-12-25 | No |
+| assets/fonts/Baloo2.ttf | The Baloo 2 Project Authors (Ek Type) | https://github.com/google/fonts/tree/main/ofl/baloo2 | SIL OFL 1.1 (assets/fonts/OFL-Baloo2.txt) | 2026-12-25 | No |
+| assets/audio/** | Project (tools/audio/synth.py) | - | Project's own | 2026-12-25 | Yes (synthesis script) |
+| assets/ui/app_icon.* | Project (drawn by script) | - | Project's own | 2026-12-25 | Yes (drawing script) |

@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""Synthesises every sound effect and music track of the game into assets/audio/.
+
+Usage: python3 tools/audio/synth.py   (needs numpy, and ffmpeg for OGG)
+Everything is generated from maths with a fixed seed; no samples are used.
+Music is rendered into a circular buffer (tails wrap round) so loops are seamless.
+"""
+import os
+import subprocess
+import tempfile
+import wave
+
+import numpy as np
+
+SR = 32000
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "assets", "audio")
+rng = np.random.default_rng(1975)
+
+
+def t(sec):
+    return np.arange(int(sec * SR)) / SR
+
+
+def env(sec, attack=0.004, decay=8.0):
+    x = t(sec)
+    e = np.exp(-x * decay) * np.minimum(1.0, x / max(attack, 1e-4))
+    tail = min(len(e), int(0.01 * SR))
+    e[-tail:] *= np.linspace(1, 0, tail)
+    return e
+
+
+def sine(freq, sec):
+    f = np.broadcast_to(freq, t(sec).shape)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR)
+
+
+def noise(sec, lo=60.0, hi=12000.0):
+    n = len(t(sec))
+    spec = np.fft.rfft(rng.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    spec *= 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4)
+    y = np.fft.irfft(spec, n)
+    return y / (np.max(np.abs(y)) + 1e-9)
+
+
+def glide(a, b, sec):
+    return a * (b / a) ** (t(sec) / sec)
+
+
+def mix(*parts):
+    """parts: (start_seconds, signal, gain)"""
+    n = max(int(s * SR) + len(x) for s, x, _ in parts)
+    y = np.zeros(n)
+    for s, x, g in parts:
+        i = int(s * SR)
+        y[i:i + len(x)] += x * g
+    return y
+
+
+def bell(freq, sec=0.6, decay=6.0):
+    y = sum(sine(freq * r, sec) * env(sec, 0.002, decay * d) * g
+            for r, g, d in ((1, 1, 1), (2.01, .45, 1.6), (3.0, .18, 2.4), (4.2, .08, 3)))
+    return y
+
+
+def wood(freq, sec=0.12):
+    return (sine(freq, sec) * env(sec, 0.001, 45) + 0.5 * sine(freq * 2.4, sec) * env(sec, 0.001, 70)
+            + 0.3 * noise(sec, 1500, 6000) * env(sec, 0.001, 120))
+
+
+def bubbles(sec, count, lo=300, hi=900):
+    y = np.zeros(int(sec * SR))
+    for _ in range(count):
+        f = rng.uniform(lo, hi)
+        d = rng.uniform(0.03, 0.08)
+        b = sine(glide(f, f * 1.7, d), d) * env(d, 0.008, 30)
+        i = rng.integers(0, len(y) - len(b))
+        y[i:i + len(b)] += b * rng.uniform(0.3, 1.0)
+    return y
+
+
+def water(sec, lo, hi, wobble):
+    x = t(sec)
+    y = noise(sec, lo, hi) * (0.7 + 0.3 * np.sin(2 * np.pi * wobble * x + rng.uniform(0, 6)))
+    return y * np.minimum(1, x / 0.05) * np.minimum(1, (sec - x) / 0.12)
+
+
+# ---------------------------------------------------------------- effects
+
+def s_chop(v):
+    return mix((0, noise(0.09, 900, 5000) * env(0.09, 0.001, 55), .8), (0, wood(190 + 25 * v), .9))
+
+
+def s_chop_done(v):
+    return mix((0, bell(880, .35, 9), .6), (.09, bell(1174.7, .45, 8), .6))
+
+
+def s_boil(v):
+    return mix((0, bubbles(1.0, 26, 220, 700), .7), (0, water(1.0, 200, 1800, 5), .15))
+
+
+def s_sizzle(v):
+    y = noise(1.0, 2500, 7500)
+    crack = (rng.random(len(y)) > 0.9975) * rng.uniform(-1, 1, len(y))
+    x = t(1.0)
+    return (y * 0.35 + np.convolve(crack, env(0.006, 0.0005, 500), "same") * 0.8) * np.minimum(1, x / .06) * np.minimum(1, (1 - x) / .25)
+
+
+def s_cook_done(v):
+    return mix((0, bell(1046.5, .9, 5), .8), (.14, bell(1568, .9, 5), .6))
+
+
+def s_burn_warning(v):
+    beep = (sine(988, .11) + .3 * sine(1976, .11)) * env(.11, .006, 10)
+    return mix((0, beep, .8), (.16, beep, .8))
+
+
+def s_burnt(v):
+    return mix((0, noise(.7, 200, 2500) * env(.7, .02, 5), .6), (0, sine(glide(330, 110, .6), .6) * env(.6, .01, 4), .7))
+
+
+def s_grab(v):
+    return mix((0, sine(glide(300 + 40 * v, 620 + 60 * v, .09), .09) * env(.09, .004, 22), .8),
+               (0, noise(.04, 1000, 5000) * env(.04, .001, 90), .25))
+
+
+def s_place(v):
+    return mix((0, sine(glide(240 + 30 * v, 110, .11), .11) * env(.11, .002, 30), 1.0), (0, wood(320 + 40 * v), .4))
+
+
+def s_deny(v):
+    a = (sine(233, .11) + .35 * sine(699, .11)) * env(.11, .006, 9)
+    b = (sine(185, .16) + .35 * sine(555, .16)) * env(.16, .006, 9)
+    return mix((0, a, .8), (.12, b, .8))
+
+
+def s_trash(v):
+    return mix((0, noise(.28, 150, 1500 + 300 * v) * env(.28, .01, 14), .8),
+               (.02, sine(glide(180, 70, .25), .25) * env(.25, .003, 14), .9),
+               (.06, wood(150 + 20 * v), .5))
+
+
+def s_pour(v):
+    d = 0.6
+    return mix((0, water(d, 500, 3500, 11 + v), .35), (0, bubbles(d, 22, 500 + 80 * v, 1400), .5))
+
+
+def s_wash(v):
+    return mix((0, water(.9, 900, 5500, 4), .5), (0, bubbles(.9, 12, 700, 1800), .3))
+
+
+def s_wash_done(v):
+    return mix((0, bell(1318.5, .4, 9), .5), (.08, bell(1760, .4, 9), .45), (.16, bell(2093, .55, 7), .4))
+
+
+def s_roll_done(v):
+    return mix((0, wood(520), .7), (.09, wood(660), .7), (.18, bell(1046.5, .5, 7), .6))
+
+
+def s_drip_done(v):
+    drop = lambda f: sine(glide(f, f * 2.2, .07), .07) * env(.07, .006, 25)
+    return mix((0, drop(520), .7), (.13, drop(660), .7), (.28, bell(1396.9, .5, 8), .45))
+
+
+def s_serve(v):
+    base = (659.3, 698.5, 587.3)[v]
+    return mix((0, bell(base, .5, 7), .6), (.08, bell(base * 1.26, .5, 7), .6), (.16, bell(base * 1.5, .8, 5), .7),
+               (.16, noise(.3, 4000, 9000) * env(.3, .002, 14), .12))
+
+
+def s_order_new(v):
+    return mix((0, bell(1568, .4, 10), .55), (.1, bell(1318.5, .55, 8), .55))
+
+
+def s_order_expired(v):
+    note = lambda f: (sine(f, .24) + .25 * sine(f * 2, .24)) * env(.24, .01, 7)
+    return mix((0, note(392), .8), (.2, note(311), .8), (.4, sine(glide(262, 220, .4), .4) * env(.4, .01, 6), .8))
+
+
+def s_dash(v):
+    x = t(.22)
+    return noise(.22, 400 + 100 * v, 3500) * np.sin(np.pi * x / .22) ** 2
+
+
+def s_bump(v):
+    return mix((0, sine(glide(170 + 20 * v, 80, .14), .14) * env(.14, .002, 24), 1),
+               (0, noise(.05, 300, 2000) * env(.05, .001, 70), .4))
+
+
+def s_countdown(v):
+    return mix((0, wood(660, .2), .9), (0, bell(660, .3, 12), .5))
+
+
+def s_go(v):
+    return mix((0, bell(880, .8, 4), .6), (0, bell(1108.7, .8, 4), .5), (0, bell(1318.5, .9, 4), .5), (0, wood(440, .2), .7))
+
+
+def s_time_low(v):
+    return mix(*[(i * .17, wood(880 if i % 2 == 0 else 700, .14), .9) for i in range(6)])
+
+
+def s_finish(v):
+    notes = (523.3, 587.3, 784, 880, 1046.5)
+    parts = [(i * .11, pluck(f, 1.0, .996), .7) for i, f in enumerate(notes)]
+    parts += [(.6, bell(f, 1.4, 3), .3) for f in (523.3, 784, 1046.5)]
+    return mix(*parts)
+
+
+def s_star(v):
+    return mix((0, bell(1318.5, .7, 5), .6), (.05, bell(1975.5, .7, 6), .45), (0, noise(.35, 5000, 10000) * env(.35, .02, 9), .12))
+
+
+def s_ui_move(v):
+    return wood(700 + 70 * v, .07)
+
+
+def s_ui_ok(v):
+    return mix((0, wood(660), .7), (.05, bell(1320, .25, 14), .4))
+
+
+def s_ui_back(v):
+    return mix((0, wood(560), .7), (.06, wood(400), .7))
+
+
+def s_thunder(v):
+    y = noise(2.4, 30, 260)
+    x = t(2.4)
+    roll = np.exp(-x * 1.4) * np.minimum(1, x / .08) * (0.65 + 0.35 * np.sin(2 * np.pi * 3.1 * x) * np.sin(2 * np.pi * 1.3 * x + 1))
+    return y * roll * np.minimum(1, (2.4 - x) / .3)
+
+
+SFX = {  # name: (function, variants, peak)
+    "chop": (s_chop, 3, .7), "chop_done": (s_chop_done, 1, .6), "boil": (s_boil, 1, .45),
+    "sizzle": (s_sizzle, 1, .4), "cook_done": (s_cook_done, 1, .65), "burn_warning": (s_burn_warning, 1, .55),
+    "burnt": (s_burnt, 1, .65), "grab": (s_grab, 3, .55), "place": (s_place, 3, .65), "deny": (s_deny, 1, .55),
+    "trash": (s_trash, 3, .65), "pour": (s_pour, 3, .55), "wash": (s_wash, 3, .4), "wash_done": (s_wash_done, 1, .55),
+    "roll_done": (s_roll_done, 1, .6), "drip_done": (s_drip_done, 1, .55), "serve": (s_serve, 3, .7),
+    "order_new": (s_order_new, 1, .45), "order_expired": (s_order_expired, 1, .6), "dash": (s_dash, 3, .35),
+    "bump": (s_bump, 3, .6), "countdown": (s_countdown, 1, .65), "go": (s_go, 1, .7), "time_low": (s_time_low, 1, .55),
+    "finish": (s_finish, 1, .75), "star": (s_star, 1, .65), "ui_move": (s_ui_move, 3, .3), "ui_ok": (s_ui_ok, 1, .5),
+    "ui_back": (s_ui_back, 1, .45), "thunder": (s_thunder, 1, .75),
+}
+
+
+# ---------------------------------------------------------------- instruments
+
+def pluck(freq, sec, damp=0.995, bright=0.55):
+    """Karplus-Strong string, processed one period at a time."""
+    period = SR / freq
+    n = int(period)
+    frac = period - n
+    burst = rng.uniform(-1, 1, n)
+    burst = bright * burst + (1 - bright) * np.roll(burst, 1)
+    burst -= burst.mean()
+    total = int(sec * SR)
+    # fractional delay by resampling a slightly detuned integer-period render
+    stretch = period / n
+    need = int(total / stretch) + n + 2
+    y = np.zeros(need)
+    y[:n] = burst
+    prev = burst
+    for i in range(n, need, n):
+        nxt = damp * 0.5 * (prev + np.concatenate(([prev[-1]], prev[:-1])))
+        y[i:i + n] = nxt[:len(y[i:i + n])]
+        prev = nxt
+    out = np.interp(np.arange(total) / stretch, np.arange(need), y)
+    fade = int(0.08 * SR)
+    out[-fade:] *= np.linspace(1, 0, fade)
+    return out * np.minimum(1, t(sec)[:total] / 0.002)
+
+
+def flute(freq, sec):
+    x = t(sec)
+    vib = 1 + 0.008 * np.sin(2 * np.pi * 5.2 * x) * np.minimum(1, x / 0.35)
+    scoop = 1 - 0.03 * np.exp(-x * 28)
+    f = freq * vib * scoop
+    y = sine(f, sec) + 0.22 * sine(f * 2, sec) + 0.07 * sine(f * 3, sec)
+    y += noise(sec, freq * 1.5, freq * 4) * 0.07
+    a = np.minimum(1, x / 0.07) * np.minimum(1, (sec - x) / 0.12)
+    return y * a * (0.9 + 0.1 * np.sin(2 * np.pi * 5.2 * x))
+
+
+def bass(freq, sec):
+    return (sine(freq, sec) + 0.25 * sine(freq * 2, sec)) * env(sec, 0.01, 3.2)
+
+
+def drum():
+    return mix((0, sine(glide(130, 62, .25), .25) * env(.25, .003, 16), 1), (0, noise(.04, 200, 1500) * env(.04, .001, 90), .2))
+
+
+def shaker():
+    return noise(.07, 5000, 10000) * env(.07, .012, 60)
+
+
+# Pentatonic scale C D F G A; degree 0 = C4, 5 = C5 ...
+SCALE = (0, 2, 5, 7, 9)
+
+
+def hz(degree, base=261.63):
+    octave, step = divmod(degree, 5)
+    return base * 2 ** ((12 * octave + SCALE[step]) / 12)
+
+
+class Loop:
+    def __init__(self, bpm, bars):
+        self.beat = 60.0 / bpm
+        self.n = int(round(bars * 4 * self.beat * SR))
+        self.buf = np.zeros((self.n, 2))
+
+    def add(self, beat, sig, gain, pan=0.0, jitter=0.004):
+        i = int((beat * self.beat + rng.uniform(0, jitter)) * SR) % self.n
+        lr = np.array([np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)])
+        idx = (i + np.arange(len(sig))) % self.n
+        np.add.at(self.buf, idx, np.outer(sig, lr) * gain)
+
+    def render(self, wet=0.18):
+        ir_t = t(1.1)
+        out = np.zeros_like(self.buf)
+        for c in range(2):
+            ir = noise(1.1, 250, 3500) * np.exp(-ir_t * 5.0)
+            ir[:int(.012 * SR)] = 0
+            ir /= np.sqrt(np.sum(ir ** 2))
+            full = np.zeros(self.n)
+            full[:len(ir)] = ir
+            conv = np.fft.irfft(np.fft.rfft(self.buf[:, c]) * np.fft.rfft(full), self.n)
+            out[:, c] = self.buf[:, c] + wet * conv
+        # gentle roll-off so nothing is harsh (circular, keeps the loop seamless)
+        f = np.fft.rfftfreq(self.n, 1 / SR)
+        h = 1 / np.sqrt(1 + (f / 7000.0) ** 4) / np.sqrt(1 + (45.0 / np.maximum(f, 1)) ** 4)
+        for c in range(2):
+            out[:, c] = np.fft.irfft(np.fft.rfft(out[:, c]) * h, self.n)
+        out = np.tanh(out / np.max(np.abs(out)) * 1.3)
+        return out / np.max(np.abs(out)) * 0.8
+
+
+# Each phrase is two bars: (beat, degree, length in beats)
+def song(bpm, bars, roots, phrases, lead_order, pluck_pattern, drums, flute_from=8, seed_gain=1.0):
+    lp = Loop(bpm, bars)
+    for bar in range(bars):
+        root = roots[bar % len(roots)]
+        b0 = bar * 4
+        # bass on 1 and 3
+        lp.add(b0, bass(hz(root, 65.41), 1.1), 0.34)
+        lp.add(b0 + 2, bass(hz(root + 3, 65.41), 0.9), 0.24)
+        # zither accompaniment
+        for beat, step in pluck_pattern:
+            lp.add(b0 + beat, pluck(hz(root + step, 130.81), 1.3, 0.994, 0.4), 0.2, -0.45)
+        for beat, kind, g in drums:
+            if kind == "d":
+                lp.add(b0 + beat, drum(), g)
+            elif kind == "s":
+                lp.add(b0 + beat, shaker(), g, 0.5)
+            else:
+                lp.add(b0 + beat, wood(820 if kind == "w" else 610, .12), g, 0.3)
+    for i in range(bars // 2):
+        phrase = phrases[lead_order[i % len(lead_order)]]
+        start = i * 8
+        use_flute = (i * 2) % (flute_from * 2) >= flute_from
+        for beat, deg, length in phrase:
+            dur = length * lp.beat
+            if use_flute:
+                lp.add(start + beat, flute(hz(deg + 5), max(0.2, dur * 0.95)), 0.2 * seed_gain, 0.15)
+            else:
+                lp.add(start + beat, pluck(hz(deg + 5), dur + 0.9, 0.997, 0.6), 0.42 * seed_gain, 0.2)
+                if length >= 2:  # tremolo on long notes, a zither habit
+                    for k in range(1, int(length * 2)):
+                        lp.add(start + beat + k * 0.5, pluck(hz(deg + 5), 0.5, 0.993), 0.11, 0.2)
+        if use_flute:  # soft echo of the tune on strings
+            for beat, deg, length in phrase[::2]:
+                lp.add(start + beat + 0.5, pluck(hz(deg), 1.0, 0.995), 0.13, 0.55)
+    return lp.render()
+
+
+def music():
+    menu_phr = {
+        "a": [(0, 3, 1.5), (1.5, 4, .5), (2, 5, 2), (4, 4, 1), (5, 3, 1), (6, 2, 2)],
+        "b": [(0, 2, 1), (1, 3, 1), (2, 4, 1.5), (3.5, 3, .5), (4, 1, 1), (5, 2, 1), (6, 0, 2)],
+        "c": [(0, 5, 1.5), (1.5, 6, .5), (2, 7, 2), (4, 6, 1), (5, 5, 1), (6, 3, 2)],
+    }
+    day_phr = {
+        "a": [(0, 5, .5), (.5, 4, .5), (1, 5, 1), (2, 3, 1), (3, 4, 1), (4, 5, .5), (4.5, 6, .5), (5, 7, 1), (6, 5, 1.5)],
+        "b": [(0, 7, 1), (1, 6, .5), (1.5, 5, .5), (2, 4, 1), (3, 3, 1), (4, 2, .5), (4.5, 3, .5), (5, 4, 1), (6, 3, 2)],
+        "c": [(0, 8, 1), (1.5, 7, .5), (2, 8, .5), (2.5, 7, .5), (3, 5, 1), (4, 6, 1), (5, 4, .5), (5.5, 3, .5), (6, 5, 2)],
+    }
+    night_phr = {
+        "a": [(0, 2, 1), (1, 4, 1), (2, 5, 1.5), (3.5, 4, .5), (4, 3, 2), (6.5, 2, .5), (7, 1, 1)],
+        "b": [(0, 4, 1.5), (1.5, 3, .5), (2, 2, 1), (3, 0, 1), (4, 1, 1), (5, 2, 1), (6, 2, 2)],
+        "c": [(0, 7, 2), (2, 5, 1), (3, 6, 1), (4, 5, .5), (4.5, 4, .5), (5, 3, 1), (6, 4, 2)],
+    }
+    return {
+        "menu": song(80, 16, [0, 0, 2, 3, 0, 4, 3, 0], menu_phr, "abacabcb",
+                     [(0, 0), (1, 3), (1.5, 5), (2.5, 7), (3, 5)],
+                     [(0, "d", .18), (2, "w", .1), (3.5, "s", .06)], flute_from=8),
+        "day": song(108, 24, [0, 0, 3, 3, 2, 4, 3, 0], day_phr, "ababcbabacab",
+                    [(.5, 3), (1.5, 5), (2.5, 3), (3.5, 7)],
+                    [(0, "d", .3), (2, "d", .2), (1, "w", .15), (3, "w", .15), (3.5, "k", .1),
+                     (.5, "s", .09), (1.5, "s", .09), (2.5, "s", .09), (3.5, "s", .09)], flute_from=8),
+        "night": song(92, 20, [0, 0, 4, 4, 2, 2, 3, 0], night_phr, "ababcabcab",
+                      [(0, 0), (.75, 3), (1.5, 5), (2.5, 6), (3.25, 3)],
+                      [(0, "d", .26), (2.5, "d", .16), (2, "k", .13), (1, "s", .08), (3, "s", .08), (3.5, "w", .08)],
+                      flute_from=6),
+    }
+
+
+def write_wav(path, y, channels=1):
+    data = (np.clip(y, -1, 1) * 32767).astype("<i2")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(channels)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(data.tobytes())
+
+
+def main():
+    os.makedirs(os.path.join(OUT, "sfx"), exist_ok=True)
+    os.makedirs(os.path.join(OUT, "music"), exist_ok=True)
+    for name, (fn, variants, peak) in SFX.items():
+        for v in range(variants):
+            y = fn(v)
+            y = y / (np.max(np.abs(y)) + 1e-9) * peak
+            write_wav(os.path.join(OUT, "sfx", "%s_%d.wav" % (name, v)), y)
+    for name, y in music().items():
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, name + ".wav")
+            write_wav(src, y, 2)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-c:a", "libvorbis", "-q:a", "3",
+                            "-map_metadata", "-1", "-fflags", "+bitexact",
+                            os.path.join(OUT, "music", name + ".ogg")], check=True)
+        print(name, "%.1f s" % (len(y) / SR))
+
+
+if __name__ == "__main__":
+    main()

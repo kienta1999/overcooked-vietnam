@@ -1,0 +1,312 @@
+class_name UiHud extends CanvasLayer
+## In-level display. It only listens to the session and never changes the rules.
+
+const MARGIN := Vector2(58, 34)  # 3 % safe area at 1920x1080
+const TICKET_STEP := 244.0
+const EVENT_KEYS := {&"leak": ["EVENT_LEAK_WARN", "EVENT_LEAK_ON"], &"blackout": ["EVENT_DARK_WARN", "EVENT_DARK_ON"]}
+
+var session: Node
+var tickets: Dictionary = {}  # order uid -> UiTicket
+var tutorial: UiTutorial
+var countdown_number := -1
+var warnings: Dictionary = {}  # event id -> {"active": bool, "time": float}
+
+var _root: Control
+var _rail: Control
+var _money: UiCanvas
+var _clock: UiCanvas
+var _center: UiCanvas
+var _banner: UiCanvas
+var _reconnect: UiCanvas
+var _queue: Object
+var _served_recipes: Array[String] = []
+var _expired_recipes: Array[String] = []
+var _shown_money := 0
+var _money_pop := 0.0
+var _floaters: Array[Dictionary] = []
+var _count_age := 99.0
+var _time_low_played := false
+
+
+func setup(p_session: Node) -> void:
+	layer = 10
+	session = p_session
+	_root = Control.new()
+	_root.theme = UiStyle.theme()
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	_rail = Control.new()
+	_rail.position = MARGIN
+	_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_rail)
+	_money = _corner(_paint_money, Vector2(400, 190), Vector2(0, 1))
+	_clock = _corner(_paint_clock, Vector2(280, 150), Vector2(1, 1))
+	_banner = _corner(_paint_banner, Vector2(580, 200), Vector2(1, 0))
+	_center = UiCanvas.new(_paint_countdown, Rect2(), true)
+	_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(_center)
+	if _level_id() == "pho_sang":
+		tutorial = UiTutorial.new(session)
+		_root.add_child(tutorial)
+		tutorial.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		tutorial.offset_left = -490
+		tutorial.offset_right = 490
+		tutorial.offset_top = -104 - MARGIN.y
+		tutorial.offset_bottom = -MARGIN.y
+	_reconnect = UiCanvas.new(_paint_reconnect, Rect2(), true)
+	_reconnect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_reconnect.process_mode = Node.PROCESS_MODE_ALWAYS
+	_reconnect.visible = false
+	_root.add_child(_reconnect)
+	_connect(&"countdown", _on_countdown)
+	_connect(&"event_warning", _on_event_warning)
+	_connect(&"event_changed", _on_event_changed)
+	PlayerManager.slot_disconnected.connect(_on_disconnected)
+	PlayerManager.slot_reconnected.connect(_on_reconnected)
+
+
+func _connect(signal_name: StringName, callable: Callable) -> void:
+	if session.has_signal(signal_name):
+		session.connect(signal_name, callable)
+
+
+func _ready() -> void:
+	if not PlayerManager.disconnected_slots().is_empty():
+		_on_disconnected(PlayerManager.disconnected_slots()[0])
+
+
+func _corner(painter: Callable, box_size: Vector2, anchor: Vector2) -> UiCanvas:
+	var c := UiCanvas.new(painter, Rect2(), true)
+	_root.add_child(c)
+	c.anchor_left = anchor.x
+	c.anchor_right = anchor.x
+	c.anchor_top = anchor.y
+	c.anchor_bottom = anchor.y
+	c.offset_left = MARGIN.x if anchor.x == 0 else -box_size.x - MARGIN.x
+	c.offset_top = MARGIN.y if anchor.y == 0 else -box_size.y - MARGIN.y
+	c.offset_right = c.offset_left + box_size.x
+	c.offset_bottom = c.offset_top + box_size.y
+	return c
+
+
+func _level_id() -> String:
+	var level: Variant = session.get("level")
+	return str(level.get("id")) if level != null else Game.level_id
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(session):
+		return
+	_count_age += delta
+	_money_pop = maxf(_money_pop - delta * 3.0, 0.0)
+	_update_tickets()
+	_update_money(delta)
+	for id: Variant in warnings.keys():
+		var entry: Dictionary = warnings[id]
+		entry.time += delta
+		if not entry.active and entry.time > 3.0:
+			warnings.erase(id)
+	var left := time_left()
+	if left <= 30.0 and left > 0.0 and not _time_low_played:
+		_time_low_played = true
+		AudioManager.play(&"time_low")
+		AudioManager.set_music_urgent(true)
+
+
+func time_left() -> float:
+	var v: Variant = session.get("time_left")
+	return float(v) if v != null else 0.0
+
+
+func _update_tickets() -> void:
+	var queue: Variant = session.get("queue")
+	if queue == null:
+		return
+	if queue != _queue:
+		_queue = queue
+		if _queue.has_signal(&"order_served"):
+			_queue.connect(&"order_served", _on_served)
+		if _queue.has_signal(&"order_expired"):
+			_queue.connect(&"order_expired", _on_expired)
+	var seen := {}
+	var index := 0
+	for order: Variant in _queue.get("orders") as Array:
+		var uid := int(order.get("uid"))
+		seen[uid] = true
+		var ticket: UiTicket = tickets.get(uid)
+		if ticket == null:
+			ticket = UiTicket.new(uid, str(order.get("recipe_id")), index * TICKET_STEP)
+			tickets[uid] = ticket
+			_rail.add_child(ticket)
+			AudioManager.play(&"order_new")
+		ticket.target_x = index * TICKET_STEP
+		ticket.ratio = float(order.get("time_left")) / maxf(float(order.get("time_total")), 0.01)
+		index += 1
+	for uid: int in tickets.keys():
+		if seen.has(uid):
+			continue
+		var ticket: UiTicket = tickets[uid]
+		var happy := ticket.recipe_id in _served_recipes
+		if not happy and ticket.recipe_id not in _expired_recipes:
+			happy = ticket.ratio > 0.02
+		if happy:
+			_served_recipes.erase(ticket.recipe_id)
+		else:
+			_expired_recipes.erase(ticket.recipe_id)
+			AudioManager.play(&"order_expired")
+		ticket.leave(happy)
+		tickets.erase(uid)
+
+
+func _on_served(order: Object, price: int, tip: int) -> void:
+	_served_recipes.append(str(order.get("recipe_id")))
+	_floaters.append({"text": "+" + UiData.money(price), "age": 0.0, "color": UiStyle.PAPER})
+	if tip > 0:
+		_floaters.append({"text": tr("HUD_TIP") % UiData.money(tip), "age": 0.0, "color": UiStyle.MUSTARD, "lane": 1})
+
+
+func _on_expired(order: Object) -> void:
+	_expired_recipes.append(str(order.get("recipe_id")))
+
+
+func _update_money(delta: float) -> void:
+	var score: Variant = session.get("score")
+	var money := int(score.get("money")) if score != null else 0
+	if money != _shown_money:
+		if money < _shown_money:
+			_floaters.append({"text": "-" + UiData.money(_shown_money - money), "age": 0.0, "color": Color("ff9c8a")})
+		_shown_money = money
+		_money_pop = 1.0
+	for f: Dictionary in _floaters:
+		f.age += delta
+	_floaters = _floaters.filter(func(f: Dictionary) -> bool: return f.age < 1.5)
+
+
+func _paint_money(c: UiCanvas) -> void:
+	var plate := Rect2(0, 78, 330, 112)
+	UiStyle.plate(c, plate, UiStyle.JADE, UiStyle.CREAM, 40, false)
+	var coin := Vector2(68, plate.get_center().y)
+	c.draw_circle(coin, 36, UiStyle.MUSTARD, true, -1.0, true)
+	c.draw_arc(coin, 36, 0, TAU, 40, UiStyle.INK, 5, true)
+	c.draw_arc(coin, 25, 0, TAU, 32, Color("b9801c"), 4, true)
+	c.draw_rect(Rect2(coin - Vector2(8, 8), Vector2(16, 16)), UiStyle.JADE_DARK)
+	var size := int(64 * (1.0 + sin(_money_pop * PI) * 0.25))
+	UiStyle.text(c, Vector2(212, plate.get_center().y), UiData.money(_shown_money), size, UiStyle.CREAM,
+		UiStyle.title_font(), HORIZONTAL_ALIGNMENT_CENTER, 12, UiStyle.INK, 190)
+	for f: Dictionary in _floaters:
+		if f.age < 0.0:
+			continue
+		var alpha := clampf((1.5 - f.age) * 2.0, 0.0, 1.0)
+		UiStyle.text(c, Vector2(200, 30 + 46 * int(f.get("lane", 0)) - f.age * 60.0), f.text, 40, Color(f.color, alpha), UiStyle.title_font(),
+			HORIZONTAL_ALIGNMENT_CENTER, 12, Color(UiStyle.INK, alpha))
+
+
+func clock_text() -> String:
+	var s := int(ceil(maxf(time_left(), 0.0)))
+	return "%d:%02d" % [s / 60, s % 60]
+
+
+func _paint_clock(c: UiCanvas) -> void:
+	var low := time_left() <= 30.0
+	var beat := pow(absf(sin(c.time * PI * 1.6)), 6.0) if low else 0.0
+	var plate := Rect2(0, 30, 280, 112).grow(beat * 9.0)
+	UiStyle.plate(c, plate, UiStyle.CHILI if low else UiStyle.INK.lightened(0.08), UiStyle.CREAM, 40, false)
+	var dial := Vector2(plate.position.x + 56, plate.get_center().y)
+	c.draw_circle(dial, 30, UiStyle.CREAM, true, -1.0, true)
+	var level: Variant = session.get("level")
+	var total := float(level.get("duration")) if level != null else 180.0
+	var frac := clampf(time_left() / maxf(total, 1.0), 0.0, 1.0)
+	if frac > 0.01:
+		var wedge := PackedVector2Array([dial])
+		for k in 33:
+			wedge.append(dial + Vector2.from_angle(-PI / 2.0 + TAU * frac * k / 32.0) * 23)
+		c.draw_colored_polygon(wedge, UiStyle.CHILI if low else UiStyle.JADE)
+	UiStyle.text(c, Vector2(plate.get_center().x + 36, plate.get_center().y), clock_text(), 68 + int(beat * 8),
+		UiStyle.CREAM, UiStyle.title_font(), HORIZONTAL_ALIGNMENT_CENTER, 10, UiStyle.INK)
+
+
+func _on_event_warning(id: StringName) -> void:
+	warnings[id] = {"active": false, "time": 0.0}
+	AudioManager.play(&"thunder" if id == &"leak" else &"burn_warning")
+
+
+func _on_event_changed(id: StringName, active: bool) -> void:
+	if active:
+		warnings[id] = {"active": true, "time": 0.0}
+	else:
+		warnings.erase(id)
+
+
+func _paint_banner(c: UiCanvas) -> void:
+	var y := 0.0
+	for id: Variant in warnings:
+		var entry: Dictionary = warnings[id]
+		var keys: Array = EVENT_KEYS.get(id, ["", ""])
+		var rect := Rect2(0, y, 580, 84)
+		var blink: bool = not entry.active and fmod(float(entry.time), 0.4) < 0.2
+		UiStyle.plate(c, rect, UiStyle.CHILI if blink else UiStyle.MUSTARD, UiStyle.INK, 30, false)
+		var at := Vector2(56, rect.get_center().y)
+		c.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -28), at + Vector2(30, 24), at + Vector2(-30, 24)]),
+			UiStyle.INK)
+		UiStyle.text(c, at + Vector2(0, 7), "!", 32, UiStyle.MUSTARD, UiStyle.heavy_font())
+		UiStyle.text(c, Vector2(322, rect.get_center().y), tr(keys[1 if entry.active else 0]), 32,
+			UiStyle.CREAM if blink else UiStyle.INK, UiStyle.heavy_font(), HORIZONTAL_ALIGNMENT_CENTER, 0,
+			UiStyle.INK, 460)
+		y += 100.0
+
+
+func _on_countdown(n: int) -> void:
+	countdown_number = n
+	_count_age = 0.0
+	AudioManager.play(&"go" if n == 0 else &"countdown")
+
+
+func _paint_countdown(c: UiCanvas) -> void:
+	if countdown_number < 0 or (countdown_number == 0 and _count_age > 0.9) or _count_age > 1.3:
+		return
+	var center := c.size / 2.0
+	var pop := 1.0 + 0.6 * pow(maxf(0.0, 1.0 - _count_age * 4.0), 2.0)
+	var value := tr("HUD_GO") if countdown_number == 0 else str(countdown_number)
+	var w := 620.0 if countdown_number == 0 else 300.0
+	c.draw_set_transform(center, 0.0, Vector2.ONE * pop)
+	UiStyle.plate(c, Rect2(-w / 2.0, -140, w, 280), UiStyle.CHILI if countdown_number > 0 else UiStyle.JADE,
+		UiStyle.CREAM, 90)
+	UiStyle.text(c, Vector2.ZERO, value, 200 if countdown_number > 0 else 130, UiStyle.CREAM,
+		UiStyle.title_font(), HORIZONTAL_ALIGNMENT_CENTER, 24, UiStyle.INK, w - 60)
+	c.draw_set_transform(Vector2.ZERO)
+
+
+func _on_disconnected(_slot: PlayerSlot) -> void:
+	_reconnect.visible = true
+	get_tree().paused = true
+
+
+func _on_reconnected(_slot: PlayerSlot) -> void:
+	if PlayerManager.disconnected_slots().is_empty():
+		_reconnect.visible = false
+		if not is_instance_valid(Game.pause_menu):
+			get_tree().paused = false
+
+
+func is_waiting_for_pad() -> bool:
+	return _reconnect.visible
+
+
+func _paint_reconnect(c: UiCanvas) -> void:
+	var lost := PlayerManager.disconnected_slots()
+	if lost.is_empty():
+		return
+	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(0.18, 0.08, 0.06, 0.66))
+	var center := c.size / 2.0
+	var rect := Rect2(center - Vector2(520, 220), Vector2(1040, 440))
+	UiStyle.plate(c, rect, UiStyle.CREAM, UiStyle.CHILI, 56)
+	var slot := lost[0]
+	UiStyle.player_symbol(c, center + Vector2(0, -130), 44, slot.index, UiStyle.PLAYER_COLORS[slot.index])
+	UiStyle.text(c, center + Vector2(0, -30), tr("HUD_RECONNECT") % (slot.index + 1), 64, UiStyle.INK,
+		UiStyle.title_font(), HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, 940)
+	var pulse := 34 * (1.0 + sin(c.time * 4.0) * 0.08)
+	UiGlyph.draw(c, center + Vector2(-50, 68), pulse, "ps", "accept")
+	UiGlyph.draw(c, center + Vector2(50, 68), pulse, "xbox", "accept")
+	UiStyle.text(c, center + Vector2(0, 148), tr("HUD_TAKEOVER"), 34, UiStyle.MUTED, null,
+		HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, 940)

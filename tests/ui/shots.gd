@@ -1,0 +1,112 @@
+extends Node
+## Screenshot tour of every screen:
+## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang]
+
+var out := "/tmp/shots"
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out = args[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	SaveManager.path = out + "/save.json"
+	DirAccess.remove_absolute(SaveManager.path)
+	SaveManager.load_data()
+	SaveManager.record({"level_id": "pho_sang", "stars": 3, "money": 355})
+	SaveManager.record({"level_id": "xe_banh_mi", "stars": 2, "money": 190})
+	SaveManager.set_setting("language", args[1] if args.size() > 1 else "vi")
+	Game.transition_time = 0.0
+	PlayerManager.name_override[0] = "PS5 Controller"
+	_run.call_deferred()
+
+
+func wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func shot(name_: String) -> void:
+	for i in 3:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name_])
+	print("shot ", name_)
+
+
+func _run() -> void:
+	Game.goto_menu()
+	await wait(0.8)
+	await shot("01_title")
+	Game.screen.call("_open_settings")
+	await wait(0.4)
+	await shot("02_settings")
+	(Game.screen.get_child(-1) as UiOverlay).back()
+	Game.screen.call("_open_howto")
+	await wait(0.4)
+	await shot("03_howto")
+	Game.goto_lobby()
+	await wait(0.5)
+	await shot("04_lobby_empty")
+	PlayerManager.join(0)
+	PlayerManager.join(-1)
+	UiInput.last_device = 0
+	await wait(1.0)
+	await shot("05_lobby_two")
+	PlayerManager.join(1)
+	PlayerManager.join(2)
+	await wait(1.0)
+	await shot("06_lobby_four")
+	Game.goto_level_select()
+	await wait(0.6)
+	await shot("07_level_select")
+	var loading := UiLoading.new()
+	loading.level_id = "cho_dem"
+	get_tree().root.add_child(loading)
+	loading.z_index = 10
+	Game.screen.visible = false
+	await wait(0.6)
+	await shot("08_loading")
+	loading.queue_free()
+	PlayerManager.remove(PlayerManager.slots[3])
+	PlayerManager.remove(PlayerManager.slots[2])
+	await Game.start_level("pho_sang")
+	while Game.screen_name != &"level":
+		await get_tree().process_frame
+	var s := Game.session
+	s.countdown.emit(3)
+	await wait(0.4)
+	await shot("09_countdown")
+	s.countdown.emit(0)
+	s.queue.add("pho_bo", 90, 84)
+	s.queue.add("bun_bo", 100, 55)
+	s.queue.add("banh_mi_thit", 75, 30)
+	s.queue.add("goi_cuon_tom", 90, 14)
+	s.queue.add("ca_phe_sua_da", 60, 9)
+	s.score.money = 120
+	await wait(1.6)
+	await shot("10_hud")
+	s.time_left = 24.0
+	s.event_warning.emit(&"leak")
+	s.event_changed.emit(&"blackout", true)
+	s.queue.serve(0, 50, 15)
+	s.score.money = 185
+	s.queue.expire(3)
+	await wait(0.25)
+	await shot("11_hud_events")
+	s.event_changed.emit(&"blackout", false)
+	await wait(1.5)
+	PlayerManager.on_joy_connection_changed(0, false)
+	await wait(0.4)
+	await shot("12_reconnect")
+	PlayerManager.takeover(3)
+	Game.open_pause()
+	await wait(0.4)
+	await shot("13_pause")
+	Game.close_pause()
+	s.finish(2)
+	await wait(0.9)
+	await shot("14_results_counting")
+	await wait(2.2)
+	await shot("15_results")
+	get_tree().quit()
