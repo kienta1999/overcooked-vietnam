@@ -33,7 +33,7 @@ func _draw() -> void:
 		var cx := _spots[i].x + UiLevelCard.W / 2.0
 		# the free space is above a low card and below a high one
 		var low := _spots[i].y > UiLevelSelect.CARD_Y_HIGH
-		_landmark(_ids[i], Vector2(cx, 300.0 if low else 752.0))
+		_landmark(_ids[i], Vector2(cx, 258.0 if low else 746.0))
 	for info: Dictionary in _signs:
 		_signpost(info.x, info.boards)
 

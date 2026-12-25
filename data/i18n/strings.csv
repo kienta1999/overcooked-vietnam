@@ -3,6 +3,7 @@ GAME_TITLE,Bếp Vỉa Hè,Sidewalk Kitchen
 GAME_TAGLINE,Cùng nhau nấu món Việt,Cook Vietnamese food together
 MENU_PLAY,Chơi,Play
 MENU_HOWTO,Cách chơi,How to play
+MENU_DISHES,Món ăn,The dishes
 MENU_SETTINGS,Cài đặt,Settings
 MENU_QUIT,Thoát,Quit
 MENU_BACK,Quay lại,Back
@@ -21,74 +22,74 @@ DEVICE_KB,Bàn phím,Keyboard
 DEVICE_PAD,Tay cầm,Controller
 SELECT_TITLE,Chọn quán,Pick a shop
 SELECT_BEST,Cao nhất: %s,Best: %s
-SELECT_NEW,Chưa mở hàng,Not opened yet
-SELECT_LOCKED,Cần 1 sao ở quán trước,1 star on the shop before
+SELECT_NEW,Chưa mở hàng,Not played yet
+SELECT_LOCKED,Cần 1 sao ở quán trước,Earn 1 star at the shop before
 SELECT_HOOD,Khu phố,Our street
 SELECT_JOURNEY,Xuyên Việt,Across Vietnam
-REGION_NORTH,Miền Bắc,The North
-REGION_CENTRAL,Miền Trung,The Centre
-REGION_SOUTH,Miền Nam,The South
-LEVEL_PHO_SANG,Quán phở sáng,Morning pho stall
-LEVEL_XE_BANH_MI,Xe bánh mì,Banh mi cart
+REGION_NORTH,Miền Bắc,North
+REGION_CENTRAL,Miền Trung,Central
+REGION_SOUTH,Miền Nam,South
+LEVEL_PHO_SANG,Quán phở sáng,Morning phở stall
+LEVEL_XE_BANH_MI,Xe bánh mì,Bánh mì cart
 LEVEL_CHO_DEM,Chợ đêm,Night market
 LEVEL_PHO_DEN_LONG,Phố đèn lồng,Lantern street
 LEVEL_MUA_MUA,Mùa mưa,Rainy season
 LEVEL_HA_NOI,Phố cổ Hà Nội,Hanoi Old Quarter
-LEVEL_HUE,Cố đô Huế,Imperial Hue
-LEVEL_DA_NANG,Biển Đà Nẵng,Da Nang beach
-LEVEL_HOI_AN,Bến sông Hội An,Hoi An riverside
+LEVEL_HUE,Cố đô Huế,Imperial Huế
+LEVEL_DA_NANG,Biển Đà Nẵng,Đà Nẵng beach
+LEVEL_HOI_AN,Bến sông Hội An,Hội An riverside
 LEVEL_SAI_GON,Hẻm Sài Gòn,Saigon alley
-DISH_PHO_BO,Phở bò,Beef pho
-DISH_BUN_BO,Bún bò,Bun bo
-DISH_BANH_MI_THIT,Bánh mì thịt,Banh mi
-DISH_GOI_CUON_TOM,Gỏi cuốn,Fresh rolls
-DISH_CA_PHE_SUA_DA,Cà phê sữa đá,Iced milk coffee
-DISH_BUN_CHA,Bún chả,Bun cha
-DISH_BANH_CUON,Bánh cuốn,Banh cuon
-DISH_CA_PHE_TRUNG,Cà phê trứng,Egg coffee
-DISH_NEM_LUI,Nem lụi,Nem lui
-DISH_MI_QUANG,Mì Quảng,Mi Quang
-DISH_CHE_SAU_RIENG,Chè sầu riêng,Durian che
-DISH_COM_GA,Cơm gà Hội An,Hoi An chicken rice
-DISH_BANH_XEO,Bánh xèo,Banh xeo
-DISH_COM_TAM,Cơm tấm,Com tam
-DISH_HU_TIEU,Hủ tiếu,Hu tieu
-DISH_PHO_KHONG,Phở không,Plain pho
-DISH_PHO_BO_KHONG_RAU,Phở bò không rau,"Beef pho, no greens"
-DISH_BUN_BO_CHA,Bún bò chả,Bun bo with sausage
-DISH_BANH_MI_PATE,Bánh mì pa tê,Pâté banh mi
-DISH_BANH_MI_CHA,Bánh mì chả,Sausage banh mi
-DISH_GOI_CUON_RAU,Gỏi cuốn chay,Veggie rolls
-DISH_CA_PHE_DEN,Cà phê đen đá,Iced black coffee
-DISH_CA_PHE_SUA,Cà phê sữa,Milk coffee
-DISH_BUN_CHA_KHONG_RAU,Bún chả không rau,"Bun cha, no herbs"
-DISH_BANH_CUON_KHONG_CHA,Bánh cuốn không chả,"Banh cuon, no sausage"
-DISH_NEM_LUI_KHONG_RAU,Nem lụi không rau,"Nem lui, no herbs"
-DISH_MI_QUANG_KHONG_TOM,Mì Quảng không tôm,"Mi Quang, no shrimp"
-DISH_CHE_THACH,Chè thạch,Jelly che
-DISH_COM_GA_KHONG_RAU,Cơm gà không rau,"Chicken rice, no greens"
-DISH_BANH_XEO_CHAY,Bánh xèo chay,Veggie banh xeo
-DISH_COM_TAM_SUON,Cơm tấm sườn,Pork chop com tam
-DISH_COM_TAM_SUON_TRUNG,Cơm tấm sườn trứng,Pork and egg com tam
-DISH_HU_TIEU_KHONG_TOM,Hủ tiếu không tôm,"Hu tieu, no shrimp"
-DISH_PHO_KHONG,Phở không,Plain pho
-DISH_PHO_BO_KHONG_RAU,Phở bò không rau,Pho without greens
-DISH_BUN_BO_CHA,Bún bò chả,Bun bo with sausage
-DISH_BANH_MI_PATE,Bánh mì pa tê,Pâté banh mi
-DISH_BANH_MI_CHA,Bánh mì chả,Sausage banh mi
-DISH_GOI_CUON_RAU,Gỏi cuốn chay,Veggie rolls
-DISH_CA_PHE_DEN,Cà phê đen đá,Iced black coffee
-DISH_CA_PHE_SUA,Cà phê sữa nóng,Hot milk coffee
-DISH_BUN_CHA_KHONG_RAU,Bún chả không rau,Bun cha without greens
-DISH_BANH_CUON_KHONG_CHA,Bánh cuốn không chả,Banh cuon without sausage
-DISH_NEM_LUI_KHONG_RAU,Nem lụi không rau,Nem lui without greens
-DISH_MI_QUANG_KHONG_TOM,Mì Quảng không tôm,Mi Quang without shrimp
-DISH_CHE_THACH,Chè không sầu,Jelly che
-DISH_COM_GA_KHONG_RAU,Cơm gà không rau,Chicken rice without greens
-DISH_BANH_XEO_CHAY,Bánh xèo chay,Veggie banh xeo
-DISH_COM_TAM_SUON,Cơm tấm sườn,Com tam with pork chop
-DISH_COM_TAM_SUON_TRUNG,Cơm tấm sườn trứng,Com tam with pork and egg
-DISH_HU_TIEU_KHONG_TOM,Hủ tiếu không tôm,Hu tieu without shrimp
+DISH_PHO_BO,Phở bò,Phở bò
+DISH_BUN_BO,Bún bò,Bún bò
+DISH_BANH_MI_THIT,Bánh mì thịt,Bánh mì thịt
+DISH_GOI_CUON_TOM,Gỏi cuốn,Shrimp gỏi cuốn
+DISH_CA_PHE_SUA_DA,Cà phê sữa đá,Cà phê sữa đá
+DISH_BUN_CHA,Bún chả,Bún chả
+DISH_BANH_CUON,Bánh cuốn,Bánh cuốn
+DISH_CA_PHE_TRUNG,Cà phê trứng,Cà phê trứng
+DISH_NEM_LUI,Nem lụi,Nem lụi
+DISH_MI_QUANG,Mì Quảng,Mì Quảng
+DISH_CHE_SAU_RIENG,Chè sầu riêng,Durian chè
+DISH_COM_GA,Cơm gà Hội An,Cơm gà Hội An
+DISH_BANH_XEO,Bánh xèo,Bánh xèo
+DISH_COM_TAM,Cơm tấm,Cơm tấm
+DISH_HU_TIEU,Hủ tiếu,Hủ tiếu
+DISH_PHO_KHONG,Phở không,Plain phở
+DISH_PHO_BO_KHONG_RAU,Phở bò không rau,"Phở bò, no greens"
+DISH_BUN_BO_CHA,Bún bò chả,Bún bò chả
+DISH_BANH_MI_PATE,Bánh mì pa tê,Pâté bánh mì
+DISH_BANH_MI_CHA,Bánh mì chả,Chả bánh mì
+DISH_GOI_CUON_RAU,Gỏi cuốn chay,Veggie gỏi cuốn
+DISH_CA_PHE_DEN,Cà phê đen đá,Black cà phê đá
+DISH_CA_PHE_SUA,Cà phê sữa,Cà phê sữa
+DISH_BUN_CHA_KHONG_RAU,Bún chả không rau,"Bún chả, no herbs"
+DISH_BANH_CUON_KHONG_CHA,Bánh cuốn không chả,"Bánh cuốn, no chả"
+DISH_NEM_LUI_KHONG_RAU,Nem lụi không rau,"Nem lụi, no herbs"
+DISH_MI_QUANG_KHONG_TOM,Mì Quảng không tôm,"Mì Quảng, no shrimp"
+DISH_CHE_THACH,Chè thạch,Jelly chè
+DISH_COM_GA_KHONG_RAU,Cơm gà không rau,"Cơm gà, no greens"
+DISH_BANH_XEO_CHAY,Bánh xèo chay,Veggie bánh xèo
+DISH_COM_TAM_SUON,Cơm tấm sườn,Pork chop cơm tấm
+DISH_COM_TAM_SUON_TRUNG,Cơm tấm sườn trứng,Pork and egg cơm tấm
+DISH_HU_TIEU_KHONG_TOM,Hủ tiếu không tôm,"Hủ tiếu, no shrimp"
+DISH_PHO_KHONG,Phở không,Plain phở
+DISH_PHO_BO_KHONG_RAU,Phở bò không rau,"Phở bò, no greens"
+DISH_BUN_BO_CHA,Bún bò chả,Bún bò chả
+DISH_BANH_MI_PATE,Bánh mì pa tê,Pâté bánh mì
+DISH_BANH_MI_CHA,Bánh mì chả,Chả bánh mì
+DISH_GOI_CUON_RAU,Gỏi cuốn chay,Veggie gỏi cuốn
+DISH_CA_PHE_DEN,Cà phê đen đá,Black cà phê đá
+DISH_CA_PHE_SUA,Cà phê sữa nóng,Cà phê sữa
+DISH_BUN_CHA_KHONG_RAU,Bún chả không rau,"Bún chả, no herbs"
+DISH_BANH_CUON_KHONG_CHA,Bánh cuốn không chả,"Bánh cuốn, no chả"
+DISH_NEM_LUI_KHONG_RAU,Nem lụi không rau,"Nem lụi, no herbs"
+DISH_MI_QUANG_KHONG_TOM,Mì Quảng không tôm,"Mì Quảng, no shrimp"
+DISH_CHE_THACH,Chè không sầu,Jelly chè
+DISH_COM_GA_KHONG_RAU,Cơm gà không rau,"Cơm gà, no greens"
+DISH_BANH_XEO_CHAY,Bánh xèo chay,Veggie bánh xèo
+DISH_COM_TAM_SUON,Cơm tấm sườn,Pork chop cơm tấm
+DISH_COM_TAM_SUON_TRUNG,Cơm tấm sườn trứng,Pork and egg cơm tấm
+DISH_HU_TIEU_KHONG_TOM,Hủ tiếu không tôm,"Hủ tiếu, no shrimp"
 ING_BANH_PHO,Bánh phở,Rice noodles
 ING_THIT_BO,Thịt bò,Beef
 ING_HANH,Hành,Scallion
@@ -103,33 +104,33 @@ ING_BANH_TRANG,Tráng bánh,Rice paper
 ING_TOM,Tôm,Shrimp
 ING_SUA_DAC,Sữa đặc,Condensed milk
 ING_DA,Đá,Ice
-ING_NUOC_PHO,Nước phở,Pho broth
-ING_NUOC_HUE,Nước lèo,Hue broth
+ING_NUOC_PHO,Nước phở,Phở broth
+ING_NUOC_HUE,Nước lèo,Huế broth
 ING_CA_PHE,Cà phê,Coffee
-ING_GOI_CUON,Gỏi cuốn,Fresh roll
-ING_GOI_CUON_CHAY,Gỏi cuốn chay,Veggie roll
+ING_GOI_CUON,Gỏi cuốn,Gỏi cuốn
+ING_GOI_CUON_CHAY,Gỏi cuốn chay,Veggie gỏi cuốn
 ING_THIT_NUONG,Thịt nướng,Pork patties
 ING_BOT_GAO,Bột gạo,Rice batter
 ING_THIT_BAM,Thịt băm,Minced pork
 ING_TRUNG,Trứng,Egg
 ING_NEM_LUI,Nem lụi,Pork skewers
-ING_SOI_MI,Sợi mì Quảng,Turmeric noodles
+ING_SOI_MI,Sợi mì Quảng,Mì Quảng noodles
 ING_SAU_RIENG,Sầu riêng,Durian
 ING_THACH,Thạch,Jelly
 ING_GA,Thịt gà,Chicken
-ING_BOT_XEO,Bột bánh xèo,Crepe batter
+ING_BOT_XEO,Bột bánh xèo,Bánh xèo batter
 ING_GIA,Giá,Bean sprouts
 ING_SUON,Sườn,Pork chop
-ING_HU_TIEU_KHO,Sợi hủ tiếu,Hu tieu noodles
+ING_HU_TIEU_KHO,Sợi hủ tiếu,Hủ tiếu noodles
 ING_NUOC_CHAM,Nước chấm,Dipping sauce
-ING_NUOC_QUANG,Nước mì Quảng,Mi Quang broth
-ING_NUOC_HU_TIEU,Nước hủ tiếu,Hu tieu broth
+ING_NUOC_QUANG,Nước mì Quảng,Mì Quảng broth
+ING_NUOC_HU_TIEU,Nước hủ tiếu,Hủ tiếu broth
 ING_NUOC_DUA,Nước cốt dừa,Coconut milk
 ING_TUONG_DAU,Tương đậu phộng,Peanut sauce
 ING_COM_TAM,Cơm tấm,Broken rice
 ING_COM_NGHE,Cơm nghệ,Turmeric rice
-ING_GOI_CUON_CHAY,Cuốn chay,Veggie roll
-ING_CUON_NONG,Bánh cuốn nóng,Steamed roll
+ING_GOI_CUON_CHAY,Cuốn chay,Veggie gỏi cuốn
+ING_CUON_NONG,Bánh cuốn nóng,Hot bánh cuốn
 SET_MUSIC,Nhạc,Music
 SET_SFX,Hiệu ứng âm thanh,Sound effects
 SET_VIBRATION,Rung tay cầm,Controller vibration
@@ -162,7 +163,7 @@ HOWTO_4,"Giao càng sớm, tiền tip càng nhiều.",The faster you serve the b
 PAUSE_TITLE,Tạm dừng,Paused
 PAUSE_RESUME,Tiếp tục,Resume
 PAUSE_RESTART,Chơi lại,Restart
-PAUSE_QUIT,Nghỉ ca,Leave shift
+PAUSE_QUIT,Nghỉ ca,End shift
 LOADING,Đang dọn bếp...,Setting up the kitchen...
 TIP_1,Đừng để nồi quá lâu kẻo cháy.,Do not leave the pot too long or it burns.
 TIP_2,"Chia việc ra: người thái, người bưng.","Split the work: one chops, one carries."
@@ -174,7 +175,7 @@ RESULT_TIPS,Tiền tip,Tips
 RESULT_EXPIRED,Đơn hết giờ,Orders missed
 RESULT_MONEY,Tổng tiền,Total
 RESULT_RETRY,Chơi lại,Retry
-RESULT_NEXT,Quán kế,Next
+RESULT_NEXT,Quán kế,Next shop
 RESULT_SELECT,Chọn quán,Shops
 HUD_GO,Bắt đầu!,Go!
 HUD_TIP,Tip +%s,Tip +%s
@@ -187,8 +188,36 @@ EVENT_DARK_ON,"Mất điện, bếp đứng!",Blackout: stoves stopped!
 TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate
 TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait
 TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở đã chín vào,Take a bowl and add the cooked noodles
-TUT_BROTH,Cầm tô tới nồi nước phở để chan,Carry the bowl to the broth pot
-TUT_SERVE,Mang tô phở ra quầy giao,Deliver the pho to the counter
-TUT_BEEF,"Khách gọi phở bò: đặt thịt bò lên thớt, giữ để thái rồi bỏ vào tô","Beef pho ordered: hold to chop beef on the board, add it to the bowl"
-TUT_SCALLION,"Phiếu có hành: thái hành trên thớt rồi bỏ vào tô","This one wants scallion: chop it on the board, add it to the bowl"
+TUT_BROTH,Cầm tô tới nồi nước phở để chan,Carry the bowl to the broth pot and ladle
+TUT_SERVE,Mang tô phở ra quầy giao,Take the phở to the serving counter
+TUT_BEEF,"Khách gọi phở bò: đặt thịt bò lên thớt, giữ để thái rồi bỏ vào tô","Phở bò ordered: hold to chop beef on the board, then add it to the bowl"
+TUT_SCALLION,Phiếu có hành: thái hành trên thớt rồi bỏ vào tô,"This one wants scallion: chop it on the board, then add it to the bowl"
 TUT_DONE,Ngon lắm! Cứ thế mà làm tiếp.,Delicious! Keep them coming.
+FAMILY_PHO_BO,Phở,Phở
+ABOUT_PHO_BO,Bánh phở chan nước dùng bò ninh xương,Rice noodle soup in a slow-cooked beef broth
+FAMILY_BUN_BO,Bún bò Huế,Bún bò Huế
+ABOUT_BUN_BO,"Bún cay thơm sả, có giò heo và chả",Spicy lemongrass noodle soup with pork
+FAMILY_BANH_MI_THIT,Bánh mì,Bánh mì
+ABOUT_BANH_MI_THIT,"Ổ bánh giòn kẹp pa tê, chả, rau","Crisp baguette with pâté, pork and pickles"
+FAMILY_GOI_CUON_TOM,Gỏi cuốn,Gỏi cuốn
+ABOUT_GOI_CUON_TOM,"Bánh tráng cuốn bún, rau, tôm","Fresh rice-paper rolls, served cold"
+FAMILY_CA_PHE,Cà phê,Cà phê
+ABOUT_CA_PHE,"Cà phê phin đậm: đá, sữa đặc hoặc trứng","Strong drip coffee: iced, with milk or egg"
+FAMILY_BUN_CHA,Bún chả,Bún chả
+ABOUT_BUN_CHA,"Thịt nướng than, bún và nước chấm",Grilled pork with noodles and dipping sauce
+FAMILY_BANH_CUON,Bánh cuốn,Bánh cuốn
+ABOUT_BANH_CUON,Bánh bột gạo hấp mỏng cuốn thịt băm,Thin steamed rice sheets rolled around pork
+FAMILY_NEM_LUI,Nem lụi,Nem lụi
+ABOUT_NEM_LUI,"Nem nướng que, cuốn bánh tráng, chấm tương","Pork grilled on skewers, wrapped, with peanut sauce"
+FAMILY_MI_QUANG,Mì Quảng,Mì Quảng
+ABOUT_MI_QUANG,"Mì nghệ sợi to, chan ít nước dùng",Turmeric noodles with just a splash of broth
+FAMILY_CHE_SAU_RIENG,Chè,Chè
+ABOUT_CHE_SAU_RIENG,"Món ngọt ly đá: thạch, sầu riêng, cốt dừa",Iced sweet dessert with coconut milk
+FAMILY_COM_GA,Cơm gà Hội An,Cơm gà Hội An
+ABOUT_COM_GA,Cơm nghệ vàng với gà xé,Turmeric rice topped with chicken
+FAMILY_BANH_XEO,Bánh xèo,Bánh xèo
+ABOUT_BANH_XEO,Bánh bột gạo nghệ chiên giòn,Sizzling crispy crêpe with bean sprouts
+FAMILY_COM_TAM,Cơm tấm,Cơm tấm
+ABOUT_COM_TAM,Cơm gạo tấm với sườn nướng,Broken rice with a grilled pork chop
+FAMILY_HU_TIEU,Hủ tiếu,Hủ tiếu
+ABOUT_HU_TIEU,"Sợi dai, nước trong ngọt, kiểu Sài Gòn","Saigon noodle soup in a clear, sweet broth"

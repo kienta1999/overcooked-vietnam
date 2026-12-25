@@ -9,7 +9,7 @@ const HIGH := 2
 static func apply_all(tree: SceneTree) -> void:
 	AudioManager.set_bus_volume("Music", int(SaveManager.setting("music", 7)) / 10.0)
 	AudioManager.set_bus_volume("SFX", int(SaveManager.setting("sfx", 9)) / 10.0)
-	TranslationServer.set_locale(str(SaveManager.setting("language", "vi")))
+	TranslationServer.set_locale(UiLanguage.current())
 	apply_window()
 	apply_quality(tree, int(SaveManager.setting("quality", HIGH)))
 

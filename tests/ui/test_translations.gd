@@ -18,8 +18,10 @@ func test_every_row_has_both_languages() -> void:
 	var rows := _rows()
 	for k: String in rows:
 		var line: PackedStringArray = rows[k]
-		assert_true(line.size() == 3 and not line[1].is_empty() and not line[2].is_empty(), k)
-		assert_eq(line[1].count("%"), line[2].count("%"), k + " placeholders")
+		assert_eq(line.size(), UiLanguage.CODES.size() + 1, k)
+		for i in range(1, line.size()):
+			assert_false(line[i].is_empty(), k)
+			assert_eq(line[i].count("%"), line[1].count("%"), k + " placeholders")
 
 
 func test_every_key_used_in_code_exists() -> void:
@@ -50,6 +52,11 @@ func test_data_driven_keys_exist() -> void:
 	for id: String in LevelConfig.all_ids():
 		for recipe: String in LevelConfig.load_level(id).weights:
 			assert_true(rows.has(UiData.dish_key(recipe)), recipe)
+	for id: String in UiDishGuide.dishes():
+		var family := UiData.family(id).to_upper()
+		assert_true(rows.has("FAMILY_" + family) and rows.has("ABOUT_" + family), family)
+	for code_key: String in UiLanguage.name_keys():
+		assert_true(rows.has(code_key), code_key)
 	for i in [1, 2, 3]:
 		assert_true(rows.has("TIP_%d" % i))
 	for i in [1, 2, 3, 4]:
@@ -87,3 +94,39 @@ func test_every_contract_sfx_exists() -> void:
 		assert_eq(AudioManager.variants(n).size(), 3, n)
 	for track: String in ["menu", "day", "night"]:
 		assert_true(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), track)
+
+
+func test_first_launch_follows_the_system_language() -> void:
+	assert_eq(UiLanguage.default_for("vi"), "vi")
+	for other: String in ["en", "fr", "ja", ""]:
+		assert_eq(UiLanguage.default_for(other), "en", other)
+	UiLanguage.system_language = "de"
+	assert_eq(UiLanguage.current(), "en")
+	UiSettings.apply_all(get_tree())
+	assert_eq(TranslationServer.get_locale(), "en")
+	var screen := add_child_autofree(UiSettingsScreen.new()) as UiSettingsScreen
+	var row := screen.items[6] as UiOptionRow
+	assert_eq(row.label_key, "SET_LANGUAGE")
+	assert_eq(row.value(), "en", "the row shows the same language")
+
+
+func test_a_saved_language_beats_the_system() -> void:
+	UiLanguage.system_language = "en"
+	SaveManager.set_setting("language", "vi")
+	assert_eq(UiLanguage.current(), "vi")
+	SaveManager.set_setting("language", "xx")
+	assert_eq(UiLanguage.current(), "en", "an unknown saved code is ignored")
+
+
+func test_dish_guide_opens_from_how_to() -> void:
+	Game.goto_menu()
+	await wait_screen(&"menu")
+	Game.screen.call("_open_howto")
+	await frames()
+	await pad(JOY_BUTTON_DPAD_RIGHT)
+	await pad(JOY_BUTTON_A)
+	assert_eq(Game.screen.find_children("*", "UiDishGuide", true, false).size(), 1)
+	await pad(JOY_BUTTON_B)
+	assert_eq(Game.screen.find_children("*", "UiDishGuide", true, false).size(), 0)
+	await pad(JOY_BUTTON_B)
+	assert_eq(focused_text(), "MENU_PLAY")

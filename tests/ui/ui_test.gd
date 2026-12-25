@@ -14,6 +14,8 @@ func before_each() -> void:
 	SaveManager.load_data()
 	PlayerManager.clear()
 	PlayerManager.name_override.clear()
+	UiLanguage.system_language = "vi"
+	TranslationServer.set_locale("vi")
 	Game.transition_time = 0.0
 	Game.session_factory = func(id: String, slots: Array[PlayerSlot]) -> Node:
 		return (load(FAKE) as GDScript).call("create", id, slots) as Node
@@ -23,6 +25,7 @@ func after_each() -> void:
 	Game._clear()
 	Game.screen_name = &""
 	Game.session_factory = Callable()
+	UiLanguage.system_language = ""
 	PlayerManager.clear()
 	PlayerManager.name_override.clear()
 	AudioManager.play_music(&"")

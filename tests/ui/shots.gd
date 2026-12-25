@@ -26,6 +26,23 @@ func wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 
+func order(s: Node, id: String, total: float, left: float) -> void:
+	s.queue._add(id)
+	var o: Order = s.queue.orders[-1]
+	o.time_total = total
+	o.time_left = left
+
+
+func serve(s: Node, index: int) -> void:
+	s.queue.try_serve(s.queue.orders[index].recipe_id)
+
+
+func expire(s: Node, index: int) -> void:
+	var o: Order = s.queue.orders[index]
+	s.queue.orders.remove_at(index)
+	s.queue.order_expired.emit(o)
+
+
 func shot(name_: String) -> void:
 	for i in 3:
 		await get_tree().process_frame
@@ -45,6 +62,12 @@ func _run() -> void:
 	Game.screen.call("_open_howto")
 	await wait(0.4)
 	await shot("03_howto")
+	Game.screen.get_child(-1).call("_open_dishes")
+	await wait(0.4)
+	await shot("03_howto_dishes")
+	(Game.screen.get_child(-1).get_child(-1) as UiOverlay).back()
+	(Game.screen.get_child(-1) as UiOverlay).back()
+	Game.screen.call("_open_howto")
 	Game.goto_lobby()
 	await wait(0.5)
 	await shot("04_lobby_empty")
@@ -94,42 +117,45 @@ func _run() -> void:
 	await wait(0.4)
 	await shot("09_countdown")
 	s.countdown.emit(0)
-	s.queue.add("pho_khong", 70, 60)
+	s.queue._next_in = INF  # only the orders staged here
+	while not s.queue.orders.is_empty():
+		expire(s, 0)
+	order(s, "pho_khong", 70, 60)
 	await wait(1.4)
 	await shot("10_tutorial_first")
 	s.score.served_count = 1
-	s.queue.serve(0, 30, 0)
+	serve(s, 0)
 	await wait(0.5)
-	s.queue.add("pho_bo_khong_rau", 80, 75)
+	order(s, "pho_bo_khong_rau", 80, 75)
 	await wait(1.4)
 	await shot("10_tutorial_beef")
-	s.queue.expire(0)
+	expire(s, 0)
 	await wait(1.0)
 	for batch: Array in [["hu_tieu", "com_ga", "banh_mi_thit", "com_tam", "goi_cuon_tom"],
 			["banh_cuon", "che_sau_rieng", "ca_phe_trung", "mi_quang", "banh_xeo"],
 			["bun_cha", "nem_lui", "com_tam_suon", "goi_cuon_rau", "ca_phe_den"],
 			["pho_khong", "pho_bo_khong_rau", "pho_bo", "banh_mi_pate", "banh_mi_cha"]]:
 		for id: String in batch:
-			s.queue.add(id, 100, 80)
+			order(s, id, 100, 80)
 		await wait(1.6)
 		await shot("10_tickets_%s" % batch[0])
 		while not s.queue.orders.is_empty():
-			s.queue.expire(0)
+			expire(s, 0)
 		await wait(1.0)
-	s.queue.add("pho_bo", 90, 84)
-	s.queue.add("bun_bo", 100, 55)
-	s.queue.add("banh_mi_thit", 75, 30)
-	s.queue.add("goi_cuon_tom", 90, 14)
-	s.queue.add("ca_phe_sua_da", 60, 9)
+	order(s, "pho_bo", 90, 84)
+	order(s, "bun_bo", 100, 55)
+	order(s, "banh_mi_thit", 75, 30)
+	order(s, "goi_cuon_tom", 90, 14)
+	order(s, "ca_phe_sua_da", 60, 9)
 	s.score.money = 120
 	await wait(1.6)
 	await shot("10_hud")
 	s.time_left = 24.0
 	s.event_warning.emit(&"leak")
 	s.event_changed.emit(&"blackout", true)
-	s.queue.serve(0, 50, 15)
+	serve(s, 0)
 	s.score.money = 185
-	s.queue.expire(3)
+	expire(s, 3)
 	await wait(0.25)
 	await shot("11_hud_events")
 	s.event_changed.emit(&"blackout", false)
