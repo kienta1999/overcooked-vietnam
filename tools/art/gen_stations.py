@@ -226,42 +226,13 @@ def rolling():
     return st(*parts, seed=7)
 
 
-def bowl_mesh(y, x=0.0, z=0.0):
-    prof = [(0.0, 0), (0.1, 0), (0.11, 0.025), (0.2, 0.09), (0.245, 0.17), (0.232, 0.182), (0.215, 0.168),
-            (0.18, 0.1), (0.09, 0.05), (0.0, 0.045)]
-    return [lathe(prof, 22, sharp=55).move(x, y, z).paint("#fbf7ee", SATIN, ao=0.18),
-            lathe([(0.212, 0.11), (0.232, 0.135)], 22).move(x, y, z).paint(BLUE, SATIN, ao=0)]
-
-
-def plate_mesh(y, x=0.0, z=0.0):
-    prof = [(0.0, 0), (0.17, 0), (0.29, 0.035), (0.3, 0.048), (0.27, 0.05), (0.18, 0.024), (0.0, 0.022)]
-    return [lathe(prof, 26, sharp=55).move(x, y, z).paint("#fbf7ee", SATIN, ao=0.15),
-            torus(x, y + 0.048, z, 0.278, 0.007, seg=28, sides=4).paint(GREEN, SATIN, ao=0)]
-
-
-def bowls():
-    parts = [rbox(0, 0.915, 0, 0.62, 0.03, 0.62, 0.012, 1).paint(WOOD, SATIN)]
-    for i in range(4):
-        parts += bowl_mesh(0.93 + i * 0.075)
+def tray():
+    """The one wooden tray under every stack of vessels; the vessels are added at runtime."""
+    parts = [rbox(0, 0.915, 0, 0.74, 0.03, 0.74, 0.012, 1).paint(WOOD_L, SATIN)]
+    for x, z, sx, sz in ((0, -0.355, 0.74, 0.03), (0, 0.355, 0.74, 0.03), (-0.355, 0, 0.03, 0.68),
+                         (0.355, 0, 0.03, 0.68)):
+        parts.append(rbox(x, 0.94, z, sx, 0.036, sz, 0.013, 1).paint(WOOD, SATIN))
     return st(*parts, seed=8)
-
-
-def plates():
-    parts = [rbox(0, 0.915, 0, 0.66, 0.03, 0.66, 0.012, 1).paint(WOOD, SATIN)]
-    for i in range(6):
-        parts += plate_mesh(0.93 + i * 0.045)
-    return st(*parts, seed=9)
-
-
-def glasses():
-    n = st(rbox(0, 0.92, 0, 0.74, 0.04, 0.62, 0.016, 1).paint(RED, SATIN), seed=10)
-    glass = n.child(Node("Glass"))
-    for x, z in ((-0.2, -0.13), (0.03, -0.13), (0.26, -0.13), (-0.2, 0.13), (0.03, 0.13), (0.26, 0.13)):
-        prof = [(0.0, 0), (0.07, 0), (0.095, 0.24), (0.102, 0.245), (0.088, 0.248), (0.066, 0.02), (0.0, 0.018)]
-        glass.add(lathe(prof, 16).move(x - 0.03, 0.942, z).paint("#cdeef5", WET, ao=0))
-        n.add(torus(x - 0.03, 1.188, z, 0.095, 0.008, seg=18, sides=4).paint("#eefcff", WET, ao=0),
-              cyl(x - 0.03, 0.95, z, 0.068, 0.014, 14, 0.003).paint("#a9d8e6", WET, ao=0))
-    return n
 
 
 def serve():
@@ -355,36 +326,50 @@ def planter():
     return st(*parts, seed=15)
 
 
+# ingredient crates: one box, only the colours differ -> (wall, rim, inside)
+CRATE_COLOURS = {
+    "cold": ("#2f79c9", "#62b0f0", "#174f8f"),
+    "veg": ("#6cae22", "#9bd63c", "#f7eccb"),
+    "veg_dark": ("#6cae22", "#9bd63c", "#1f4f27"),
+    "dry": ("#a8642f", "#d9984e", "#66381c"),
+}
+
+
 def crate(kind):
-    """Container on a counter; the content is added at runtime from Visuals.item()."""
-    parts = []
-    if kind == "wood":
-        parts.append(rbox(0, 0.93, 0, 0.8, 0.03, 0.8, 0.008, 1).paint(WOOD_D))
-        for y in (0.975, 1.08):
-            for x, z, sx, sz in ((0, -0.4, 0.84, 0.05), (0, 0.4, 0.84, 0.05), (-0.4, 0, 0.05, 0.76),
-                                 (0.4, 0, 0.05, 0.76)):
-                parts.append(rbox(x, y, z, sx, 0.082, sz, 0.016, 1).paint(WOOD_L, ao=0.2))
-        for x in (-0.405, 0.405):
-            for z in (-0.405, 0.405):
-                parts.append(rbox(x, 1.035, z, 0.08, 0.24, 0.08, 0.02, 1).paint(WOOD))
-    elif kind == "basket":
-        prof = [(0.0, 0), (0.32, 0), (0.4, 0.08), (0.445, 0.2), (0.42, 0.21), (0.38, 0.09), (0.0, 0.05)]
-        parts.append(lathe(prof, 26).move(0, 0.9, 0).paint("#cf9a4e", ao=0.3))
-        for y, r in ((0.945, 0.385), (1.0, 0.425)):
-            parts.append(torus(0, y, 0, r, 0.014, seg=30, sides=5).paint("#a8732f"))
-        parts.append(torus(0, 1.11, 0, 0.432, 0.026, seg=30, sides=7).paint("#b98341", SATIN))
-        parts.append(cyl(0, 0.96, 0, 0.37, 0.02, 24, 0.004).paint("#5fa64e"))
-    else:  # blue plastic tub on crushed ice
-        for x, z, sx, sz in ((0, -0.39, 0.84, 0.06), (0, 0.39, 0.84, 0.06), (-0.39, 0, 0.06, 0.72),
-                             (0.39, 0, 0.06, 0.72)):
-            parts.append(rbox(x, 1.01, z, sx, 0.2, sz, 0.026, 2).paint(BLUE, SATIN))
-            parts.append(rbox(x * 1.02, 1.11, z * 1.02, sx + 0.015, 0.035, sz + 0.015, 0.014, 1).paint("#55a2e8", SATIN))
-        parts.append(rbox(0, 0.93, 0, 0.76, 0.04, 0.76, 0.01, 1).paint("#cfeaf6", WET))
+    """Square open box on a counter; the content is added at runtime from Visuals.item()."""
+    wall, rim, inside = CRATE_COLOURS[kind]
+    parts = [rbox(0, 0.93, 0, 0.76, 0.04, 0.76, 0.01, 1).paint(inside, SATIN, ao=0)]
+    for x, z, sx, sz in ((0, -0.39, 0.84, 0.06), (0, 0.39, 0.84, 0.06), (-0.39, 0, 0.06, 0.72),
+                         (0.39, 0, 0.06, 0.72)):
+        parts.append(rbox(x, 1.01, z, sx, 0.2, sz, 0.026, 2).paint(wall, SATIN))
+        parts.append(rbox(x * 1.02, 1.11, z * 1.02, sx + 0.015, 0.035, sz + 0.015, 0.014, 1).paint(rim, SATIN))
+    # inner lining, so the food is seen against the inside colour
+    for x, z, sx, sz in ((0, -0.355, 0.72, 0.012), (0, 0.355, 0.72, 0.012), (-0.355, 0, 0.012, 0.7),
+                         (0.355, 0, 0.012, 0.7)):
+        parts.append(rbox(x, 1.02, z, sx, 0.145, sz, 0.0).paint(inside, SATIN, ao=0.2))
+    if kind == "cold":  # a few ice cubes along the walls
         rnd = random.Random(9)
-        for _ in range(30):
-            parts.append(rbox(0, 0, 0, 0.09, 0.06, 0.08, 0.018, 1).rot(rnd.uniform(-20, 20), rnd.uniform(0, 90), 0)
-                         .move(rnd.uniform(-0.31, 0.31), 0.96, rnd.uniform(-0.31, 0.31)).paint("#e8f8ff", WET, ao=0))
+        for x, z in ((-0.3, -0.3), (-0.19, -0.31), (0.3, -0.29), (0.31, -0.17), (-0.31, 0.06), (-0.3, 0.29),
+                     (0.16, 0.31), (0.29, 0.3)):
+            cube = rbox(0, 0, 0, 0.085, 0.075, 0.085, 0.018, 1)
+            cube.rot(rnd.uniform(-18, 18), rnd.uniform(0, 90), rnd.uniform(-12, 12))
+            parts.append(cube.move(x, 0.99, z).paint("#dff4ff", WET, ao=0.1))
     return st(*parts, seed=16)
+
+
+def ice_heap():
+    """The content of the ice crate: big cubes filling it (no counter)."""
+    rnd = random.Random(4)
+    spots = [(x, 1.035, z) for z in (-0.215, 0.0, 0.215) for x in (-0.215, 0.0, 0.215)]
+    spots += [(-0.12, 1.185, -0.09), (0.13, 1.19, -0.06), (0.0, 1.18, 0.13)]
+    parts = []
+    for i, (x, y, z) in enumerate(spots):
+        tilt = 9 if y < 1.1 else 20
+        cube = rbox(0, 0, 0, 0.18, 0.16, 0.18, 0.04, 2)
+        cube.rot(rnd.uniform(-tilt, tilt), rnd.uniform(-28, 28), rnd.uniform(-tilt, tilt))
+        parts.append(cube.move(x + rnd.uniform(-0.012, 0.012), y, z + rnd.uniform(-0.012, 0.012))
+                     .paint(("#e9f9ff", "#bfe8fb", "#d5f1ff")[i % 3], WET, ao=0.3))
+    return Node("Ice", parts=parts)
 
 
 # --- Xuyen Viet stations ---------------------------------------------------------------------------
@@ -705,9 +690,10 @@ ALL = {
     "table": table, "chop": chopping, "boil": boiler, "grill": grill, "coffee": coffee, "roll": rolling,
     "broth_pho": lambda: broth_station("#f2b035", STEEL, "#f0c257", pho_extras, 17),
     "broth_hue": lambda: broth_station("#e0431f", "#c9483a", "#8f2f27", hue_extras, 18),
-    "bowls": bowls, "plates": plates, "glasses": glasses, "serve": serve, "return": dirty_return,
+    "tray": tray, "serve": serve, "return": dirty_return,
     "sink": sink, "trash": trash, "planter": planter,
-    "crate_wood": lambda: crate("wood"), "crate_basket": lambda: crate("basket"), "crate_tub": lambda: crate("tub"),
+    "crate_cold": lambda: crate("cold"), "crate_veg": lambda: crate("veg"),
+    "crate_veg_dark": lambda: crate("veg_dark"), "crate_dry": lambda: crate("dry"), "ice_heap": ice_heap,
     "pan": pan, "steamer": steamer, "whisk": whisk,
     "rice_white": lambda: rice_station("#e9e6da", "#ffffff", "#cfccc0", 25, pandan),
     "rice_yellow": lambda: rice_station("#f2b30f", "#ffcb22", "#d9920a", 26, turmeric),

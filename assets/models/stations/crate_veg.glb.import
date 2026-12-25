@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b2g8xc88g58dd"
-path="res://.godot/imported/plates.glb-32e990ea1917dfe322cc94efbfe309c5.scn"
+uid="uid://b2slpxpywi2o4"
+path="res://.godot/imported/crate_veg.glb-3638a5125057b381218876b478cf36b9.scn"
 
 [deps]
 
-source_file="res://assets/models/stations/plates.glb"
-dest_files=["res://.godot/imported/plates.glb-32e990ea1917dfe322cc94efbfe309c5.scn"]
+source_file="res://assets/models/stations/crate_veg.glb"
+dest_files=["res://.godot/imported/crate_veg.glb-3638a5125057b381218876b478cf36b9.scn"]
 
 [params]
 

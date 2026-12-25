@@ -89,6 +89,8 @@ Food:
 
 Stations and places:
 
+- Every ingredient crate is the same square box with one big piece in it; only the colour differs and says the group: blue with ice = meat, seafood and cold things; green = fresh vegetables (dark inside for pale ones); wood = dry goods, bakery, eggs and tins. A new ingredient joins one of these in `StationVisuals.CRATES`, with a `CRATE_POSE` entry only if it reads badly as modelled.
+- The vessel on a stack (B, D, L) is the very mesh a player carries (`v_bowl`, `v_plate`, `v_cup`) on one shared tray. Bowls have a blue rim, plates a red one.
 - Counter decorations (about 60% of plain counters, never on the near row) are chosen by level id and tile. They keep the centre clear and cast no shadow.
 - `python3 tools/art/gen_stations.py <names>` and `gen_env.py <names>` rebuild only those models.
 - The camera sees about five units behind the kitchen, so landmarks are miniatures. A theme's `fog` is depth fog that starts behind the kitchen.

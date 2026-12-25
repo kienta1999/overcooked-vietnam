@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://de3eqht781n4h"
-path="res://.godot/imported/bowls.glb-9b05d8abed155791fd2db97d09c87ff0.scn"
+uid="uid://cpaet76birua5"
+path="res://.godot/imported/ice_heap.glb-0b101c7b59e8942953673a27e1d16d95.scn"
 
 [deps]
 
-source_file="res://assets/models/stations/bowls.glb"
-dest_files=["res://.godot/imported/bowls.glb-9b05d8abed155791fd2db97d09c87ff0.scn"]
+source_file="res://assets/models/stations/ice_heap.glb"
+dest_files=["res://.godot/imported/ice_heap.glb-0b101c7b59e8942953673a27e1d16d95.scn"]
 
 [params]
 

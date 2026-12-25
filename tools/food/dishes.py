@@ -10,6 +10,7 @@ from geo import (CLEAR, GLOSS, MATTE, Mesh, blob, catmull, decal, grid, lathe, l
 TAU = math.tau
 WHITE, WHITE_D = rgb("#f2f0e9"), rgb("#d6d2c6")
 BLUE, BLUE_L = rgb("#1f56b0"), rgb("#4f8ad8")
+PLATE_RED = rgb("#d42a1e")  # plates have a red rim, bowls a blue one
 
 # inner wall of the bowl (z, r), used to keep fillings inside
 BOWL_IN = [(0.04, 0.02), (0.046, 0.11), (0.07, 0.165), (0.12, 0.205), (0.185, 0.228), (0.3, 0.232)]
@@ -250,11 +251,11 @@ def garnish(kind):
 def plate_r(dirty):
     W = WHITE if not dirty else rgb("#e9e3d2")
     foot = rgb("#cfc7b4")
+    R = PLATE_RED
     return [(0, 0.012, foot), (0.165, 0.012, foot), (0.175, 0.0, foot), (0.2, 0.0, foot), (0.212, 0.01, W),
-            (0.262, 0.028, W), (0.274, 0.036, W), (0.276, 0.043, BLUE_L), (0.27, 0.048, BLUE_L), (0.262, 0.047, W),
-            (0.25, 0.044, W), (0.2465, 0.043, BLUE), (0.232, 0.037, BLUE), (0.2285, 0.036, W), (0.221, 0.033, W),
-            (0.2195, 0.0325, BLUE_L), (0.2165, 0.0315, BLUE_L), (0.215, 0.031, W), (0.19, 0.0245, W), (0.1, 0.023, W),
-            (0, 0.023, W)]
+            (0.262, 0.028, W), (0.272, 0.0345, W), (0.274, 0.036, R), (0.276, 0.043, R), (0.27, 0.048, R),
+            (0.262, 0.047, R), (0.25, 0.044, R), (0.236, 0.0385, R), (0.232, 0.037, W), (0.221, 0.033, W),
+            (0.215, 0.031, W), (0.19, 0.0245, W), (0.1, 0.023, W), (0, 0.023, W)]
 
 
 PLATE_Z = 0.024
@@ -267,10 +268,6 @@ def smear(a, b, col, col2, seed, h=0.004):
 
 def plate(dirty=False):
     me = lathe(plate_r(dirty), 36, GLOSS)
-    for i in range(24):
-        a = TAU * i / 24
-        me.add(lathe([(0.0065, 0, BLUE), (0, 0.0025, BLUE)], 6, GLOSS),
-               pos=(math.cos(a) * 0.2395, math.sin(a) * 0.2395, 0.0398), rot=(0, -18, math.degrees(a)))
     if dirty:
         me.add(smear(0.11, 0.06, rgb("#a8571c"), rgb("#c98532"), 3), pos=(-0.04, -0.035, PLATE_Z), rot=(0, 0, 24))
         me.add(smear(0.06, 0.028, rgb("#7a2c14"), rgb("#b04a22"), 8), pos=(0.085, 0.05, PLATE_Z), rot=(0, 0, -35))
