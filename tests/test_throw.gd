@@ -156,6 +156,23 @@ func test_stun_and_level_end_cancel_the_aim() -> void:
 	assert_false(p.aiming)
 
 
+func test_letting_go_during_a_pause_does_not_throw() -> void:
+	var s: GameSession = await _playing("ha_noi", 1)
+	var p: Player = s.players[0]
+	_place(p, 4, 3)
+	p.set_held(_item("bun:whole:raw"))
+	p.input.interact_held = true
+	await _frames(s, 3)
+	assert_true(p.aiming)
+	get_tree().paused = true
+	p.input.interact_held = false
+	get_tree().paused = false
+	await _frames(s, 3)
+	assert_false(p.aiming)
+	assert_not_null(p.held)
+	assert_eq(s.throws, 0)
+
+
 func test_catching() -> void:
 	var s: GameSession = await _playing("ha_noi", 2)
 	var p: Player = s.players[0]

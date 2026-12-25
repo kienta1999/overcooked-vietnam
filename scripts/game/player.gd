@@ -197,6 +197,12 @@ func _preview(help: Dictionary, land: Dictionary) -> void:
 	_marker.call(&"show_path", from, to, kind)
 
 
+func _notification(what: int) -> void:
+	# The button may have been let go while the game was paused: that is not a throw.
+	if what == NOTIFICATION_UNPAUSED:
+		cancel_aim()
+
+
 func can_be_hit() -> bool:
 	return stun_left <= 0.0 and grace_left <= 0.0
 
