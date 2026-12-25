@@ -1,6 +1,8 @@
 extends Node
 ## Renders a level played by bots and saves one screenshot.
-## User args: <out.png> [level_id] [seconds] [players]
+## User args: <out.png> [level_id] [seconds] [players] [hit]
+## With "hit" the first player stands in the way of the next train or scooter after that time,
+## and the picture shows them on the ground.
 
 const SPEEDUP: int = 16
 const SETTLE_FRAMES: int = 16
@@ -40,6 +42,8 @@ func _ready() -> void:
 	Engine.max_physics_steps_per_frame = SPEEDUP * 2
 	while session.tick_count < target and session.phase != GameSession.Phase.DONE:
 		await get_tree().physics_frame
+	if args.size() > 4 and args[4] == "hit":
+		await _get_hit(session)
 	Engine.physics_ticks_per_second = 60
 	Engine.time_scale = 1.0
 	RenderingServer.render_loop_enabled = true
@@ -51,3 +55,16 @@ func _ready() -> void:
 	print("shot %s: level %s, %.0f s left, money %d (%s)" % [out, level_id, session.time_left, session.score.money, error_string(error)])
 	director.detach()
 	get_tree().quit(0 if error == OK else 1)
+
+
+func _get_hit(session: GameSession) -> void:
+	var victim: Player = session.players[0]
+	var lane: LaneHazard = session.hazards.lane
+	while victim.hits == 0 and session.phase != GameSession.Phase.DONE:
+		await get_tree().physics_frame
+		for at: float in lane.positions():
+			var front: float = at + lane.direction * lane.length / 2.0
+			if absf(front - lane.lane_length / 2.0) < 1.5:
+				var place: float = front - lane.lane_length / 2.0
+				victim.position = Vector3(session.hazards.center, 0, place) if session.hazards.vertical \
+					else Vector3(place, 0, session.hazards.center)
