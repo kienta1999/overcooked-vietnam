@@ -28,7 +28,8 @@ func add_expired(price: int) -> void:
 
 
 ## Par is one order per interval, each worth the weighted average of what is open
-## by the time it arrives (see `starts` in the level).
+## by the time it arrives (see `starts` in the level). `star_players` corrects it for the number
+## of cooks: one cook gets new orders early whenever the queue is empty, four get in each other's way.
 static func star_thresholds(level: LevelConfig, player_count: int) -> Array[int]:
 	var book := RecipeBook.load_default()
 	var interval: float = OrderQueue.interval_for(level, player_count)
@@ -43,6 +44,7 @@ static func star_thresholds(level: LevelConfig, player_count: int) -> Array[int]
 				weight_total += float(level.weights[id])
 				price_total += float(level.weights[id]) * book.price(id)
 		par += price_total / weight_total
+	par *= float(GameData.balance().star_players[clampi(player_count, 1, 4) - 1])
 	var out: Array[int] = []
 	for r: float in GameData.balance().star_ratio:
 		out.append(roundi(par * r / 5.0 + 0.000001) * 5)

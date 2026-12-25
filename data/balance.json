@@ -37,6 +37,12 @@
     0.7,
     1.1
   ],
+  "star_players": [
+    1.4,
+    1.0,
+    1.0,
+    0.9
+  ],
   "star_margin": 30,
   "speed": 5,
   "accel": 40,

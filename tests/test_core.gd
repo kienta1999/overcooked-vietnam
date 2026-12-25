@@ -240,6 +240,18 @@ func test_star_table_for_two_players() -> void:
 		assert_eq(ScoreKeeper.star_thresholds(LevelConfig.load_level(id), 2), expected, id)
 
 
+func test_star_thresholds_for_other_player_counts() -> void:
+	# Three stars in Hanoi would be 190 and 545 without the correction.
+	var level: LevelConfig = LevelConfig.load_level("ha_noi")
+	var solo: Array[int] = ScoreKeeper.star_thresholds(level, 1)
+	var four: Array[int] = ScoreKeeper.star_thresholds(level, 4)
+	gut.p("%s %s" % [solo, four])
+	assert_almost_eq(solo[2], int(190 * 1.4), 5)
+	assert_almost_eq(four[2], int(545 * 0.9), 5)
+	for t: Array[int] in [solo, four]:
+		assert_true(t[0] < t[1] and t[1] < t[2])
+
+
 func test_fuller_dishes_join_later() -> void:
 	# Nothing served yet: only the dishes that are open from the start, however late it is.
 	for id: String in _sequence(_queue("pho_sang", 2, 5), 600):

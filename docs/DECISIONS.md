@@ -76,7 +76,7 @@ Rules:
 
 - Every orderable version is its own recipe with a `family` and a `tier` (1–3). A served vessel must match the ordered version's parts exactly.
 - A level's `starts` says when each version may first be ordered, so a shop opens with the simple ones.
-- Star thresholds assume one order per interval from `first_order_at`, each worth the weighted average price of the versions started by then.
+- Star thresholds assume one order per interval from `first_order_at`, each worth the weighted average price of the versions started by then. `star_players` in `balance.json` then corrects for 1 to 4 cooks, so three stars ask for about 55–80% of what bots earn. Measure with `godot --headless res://tools/money.tscn -- <level,...> 1,2,3,4 [seeds]`.
 - Frying and steaming reuse the cooking rules of pots and grills; whisking works like chopping.
 - Interactive tiles stay out of the last two spots of the near row, where the money and clock panels cover them.
 
@@ -104,3 +104,11 @@ Interface and languages:
 - These four translations were written without a native speaker: have each one read before the Steam release.
 - Every dish family needs `FAMILY_<ID>` and `ABOUT_<ID>` strings.
 - A custom-drawn Control is culled by its own rectangle, so `UiStreet` is sized to everything it draws.
+
+Moving obstacles:
+- `"hazard"` in a level's JSON is a train, a scooter or boats; the layout marks its lane with `=` (floor) and water with `-`. `LaneHazard` is the timetable, `Hazards` the nodes, `BoatStation` a counter that moves, `HazardArt` the bridge to `Visuals.hazard`. Direction +1 is towards +X or +Z everywhere.
+- A hit costs what is in the hand and one second (`hazard_*` in `balance.json`), never money or a vessel: the vessel comes back dirty. One player gets 1.5 times the pause between passes.
+- The kitchen floor and kerb open where a lane or the river passes, drawn from the layout characters alone. Nothing outside the kitchen may stand in its continuation.
+- `event_warning` and `event_changed` also carry `&"train"` and `&"scooter"`. Scooters only get a banner the first two times.
+- Bots wait beside a closed lane and take turns on the bridge in Hội An; they do not use the boats.
+- `tools/shot.sh <out.png> <level> <seconds> 4 hit` photographs a cook being hit.
