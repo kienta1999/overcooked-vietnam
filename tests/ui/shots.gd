@@ -132,7 +132,7 @@ func _run() -> void:
 	await wait(0.4)
 	await shot("13_pause")
 	Game.close_pause()
-	s.finish(2)
+	s._finish()  # the real session has no public way to end early
 	await wait(0.9)
 	await shot("14_results_counting")
 	await wait(2.2)
