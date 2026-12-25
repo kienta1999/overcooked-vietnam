@@ -13,9 +13,9 @@ static func _box(s: Vector3, c: Color) -> Node3D:
 	n.add_child(m)
 	return n
 static func item(key: String) -> Node3D:
-	return _box(Vector3.ONE * 0.3, Color.from_hsv((key.hash() % 100) / 100.0, 0.7, 0.9))
-static func dish(_vessel: String, parts: Array[String], dirty: bool) -> Node3D:
-	return _box(Vector3(0.45, 0.1 + 0.05 * parts.size(), 0.45), Color.SADDLE_BROWN if dirty else Color.WHITE)
+	return FoodVisuals.item(key)
+static func dish(vessel: String, parts: Array[String], dirty: bool) -> Node3D:
+	return FoodVisuals.dish(vessel, parts, dirty)
 static func station(code: String) -> Node3D:
 	var n := _box(Vector3(1, 0.9, 1), Color.from_hsv((code.hash() % 100) / 100.0, 0.4, 0.7))
 	var t := Marker3D.new()
@@ -32,6 +32,6 @@ static func environment(_level: LevelConfig) -> Node3D:
 	l.shadow_enabled = true
 	n.add_child(l)
 	return n
-static func icon(_recipe_id: String) -> Texture2D: return PlaceholderTexture2D.new()
-static func part_icon(_key: String) -> Texture2D: return PlaceholderTexture2D.new()
+static func icon(recipe_id: String) -> Texture2D: return FoodVisuals.icon(recipe_id)
+static func part_icon(key: String) -> Texture2D: return FoodVisuals.part_icon(key)
 static func fx(_fx_name: StringName, _parent: Node3D, _at: Vector3) -> void: pass
