@@ -8,7 +8,9 @@
       "thit_bo:chopped:raw",
       "hanh:chopped:raw",
       "nuoc_pho"
-    ]
+    ],
+    "family": "pho_bo",
+    "tier": 3
   },
   "bun_bo": {
     "vessel": "bowl",
@@ -19,7 +21,9 @@
       "gio_heo:whole:cooked",
       "cha:chopped:raw",
       "nuoc_hue"
-    ]
+    ],
+    "family": "bun_bo",
+    "tier": 2
   },
   "banh_mi_thit": {
     "vessel": "plate",
@@ -31,7 +35,9 @@
       "cha:chopped:raw",
       "dua_leo:chopped:raw",
       "rau:whole:raw"
-    ]
+    ],
+    "family": "banh_mi_thit",
+    "tier": 3
   },
   "goi_cuon_tom": {
     "vessel": "plate",
@@ -39,7 +45,9 @@
     "patience": 90,
     "parts": [
       "goi_cuon"
-    ]
+    ],
+    "family": "goi_cuon_tom",
+    "tier": 2
   },
   "ca_phe_sua_da": {
     "vessel": "cup",
@@ -49,7 +57,9 @@
       "ca_phe",
       "sua_dac:whole:raw",
       "da:whole:raw"
-    ]
+    ],
+    "family": "ca_phe",
+    "tier": 2
   },
   "goi_cuon": {
     "vessel": "roll",
@@ -71,7 +81,9 @@
       "thit_nuong:whole:cooked",
       "rau:whole:raw",
       "nuoc_cham"
-    ]
+    ],
+    "family": "bun_cha",
+    "tier": 2
   },
   "banh_cuon": {
     "vessel": "plate",
@@ -81,7 +93,9 @@
       "cuon_nong",
       "cha:chopped:raw",
       "nuoc_cham"
-    ]
+    ],
+    "family": "banh_cuon",
+    "tier": 2
   },
   "ca_phe_trung": {
     "vessel": "cup",
@@ -91,7 +105,9 @@
       "ca_phe",
       "trung:chopped:raw",
       "sua_dac:whole:raw"
-    ]
+    ],
+    "family": "ca_phe",
+    "tier": 3
   },
   "nem_lui": {
     "vessel": "plate",
@@ -102,7 +118,9 @@
       "banh_trang:whole:raw",
       "rau:whole:raw",
       "tuong_dau"
-    ]
+    ],
+    "family": "nem_lui",
+    "tier": 2
   },
   "mi_quang": {
     "vessel": "bowl",
@@ -113,7 +131,9 @@
       "tom:whole:cooked",
       "rau:whole:raw",
       "nuoc_quang"
-    ]
+    ],
+    "family": "mi_quang",
+    "tier": 2
   },
   "che_sau_rieng": {
     "vessel": "cup",
@@ -124,7 +144,9 @@
       "thach:chopped:raw",
       "da:whole:raw",
       "nuoc_dua"
-    ]
+    ],
+    "family": "che_sau_rieng",
+    "tier": 2
   },
   "com_ga": {
     "vessel": "plate",
@@ -135,7 +157,9 @@
       "ga:chopped:cooked",
       "dua_leo:chopped:raw",
       "rau:whole:raw"
-    ]
+    ],
+    "family": "com_ga",
+    "tier": 2
   },
   "banh_xeo": {
     "vessel": "plate",
@@ -146,7 +170,9 @@
       "tom:whole:cooked",
       "gia:whole:raw",
       "rau:whole:raw"
-    ]
+    ],
+    "family": "banh_xeo",
+    "tier": 2
   },
   "com_tam": {
     "vessel": "plate",
@@ -157,7 +183,9 @@
       "suon:whole:cooked",
       "trung:whole:cooked",
       "dua_leo:chopped:raw"
-    ]
+    ],
+    "family": "com_tam",
+    "tier": 3
   },
   "hu_tieu": {
     "vessel": "bowl",
@@ -169,7 +197,9 @@
       "thit_bam:whole:cooked",
       "hanh:chopped:raw",
       "nuoc_hu_tieu"
-    ]
+    ],
+    "family": "hu_tieu",
+    "tier": 2
   },
   "cuon_nong": {
     "vessel": "roll",
@@ -178,6 +208,223 @@
     "parts": [
       "bot_gao:whole:cooked",
       "thit_bam:whole:cooked"
+    ]
+  },
+  "pho_khong": {
+    "vessel": "bowl",
+    "price": 30,
+    "patience": 70,
+    "parts": [
+      "banh_pho:whole:cooked",
+      "nuoc_pho"
+    ],
+    "family": "pho_bo",
+    "tier": 1
+  },
+  "pho_bo_khong_rau": {
+    "vessel": "bowl",
+    "price": 40,
+    "patience": 80,
+    "parts": [
+      "banh_pho:whole:cooked",
+      "thit_bo:chopped:raw",
+      "nuoc_pho"
+    ],
+    "family": "pho_bo",
+    "tier": 2
+  },
+  "bun_bo_cha": {
+    "vessel": "bowl",
+    "price": 40,
+    "patience": 85,
+    "parts": [
+      "bun:whole:cooked",
+      "cha:chopped:raw",
+      "nuoc_hue"
+    ],
+    "family": "bun_bo",
+    "tier": 1
+  },
+  "banh_mi_pate": {
+    "vessel": "plate",
+    "price": 15,
+    "patience": 60,
+    "parts": [
+      "banh_mi:whole:cooked",
+      "pate:whole:raw"
+    ],
+    "family": "banh_mi_thit",
+    "tier": 1
+  },
+  "banh_mi_cha": {
+    "vessel": "plate",
+    "price": 20,
+    "patience": 70,
+    "parts": [
+      "banh_mi:whole:cooked",
+      "pate:whole:raw",
+      "cha:chopped:raw"
+    ],
+    "family": "banh_mi_thit",
+    "tier": 2
+  },
+  "goi_cuon_rau": {
+    "vessel": "plate",
+    "price": 30,
+    "patience": 80,
+    "parts": [
+      "goi_cuon_chay"
+    ],
+    "family": "goi_cuon_tom",
+    "tier": 1
+  },
+  "ca_phe_den": {
+    "vessel": "cup",
+    "price": 15,
+    "patience": 55,
+    "parts": [
+      "ca_phe",
+      "da:whole:raw"
+    ],
+    "family": "ca_phe",
+    "tier": 1
+  },
+  "ca_phe_sua": {
+    "vessel": "cup",
+    "price": 15,
+    "patience": 55,
+    "parts": [
+      "ca_phe",
+      "sua_dac:whole:raw"
+    ],
+    "family": "ca_phe",
+    "tier": 1
+  },
+  "bun_cha_khong_rau": {
+    "vessel": "bowl",
+    "price": 40,
+    "patience": 85,
+    "parts": [
+      "bun:whole:cooked",
+      "thit_nuong:whole:cooked",
+      "nuoc_cham"
+    ],
+    "family": "bun_cha",
+    "tier": 1
+  },
+  "banh_cuon_khong_cha": {
+    "vessel": "plate",
+    "price": 35,
+    "patience": 90,
+    "parts": [
+      "cuon_nong",
+      "nuoc_cham"
+    ],
+    "family": "banh_cuon",
+    "tier": 1
+  },
+  "nem_lui_khong_rau": {
+    "vessel": "plate",
+    "price": 35,
+    "patience": 80,
+    "parts": [
+      "nem_lui:whole:cooked",
+      "banh_trang:whole:raw",
+      "tuong_dau"
+    ],
+    "family": "nem_lui",
+    "tier": 1
+  },
+  "mi_quang_khong_tom": {
+    "vessel": "bowl",
+    "price": 40,
+    "patience": 85,
+    "parts": [
+      "soi_mi:whole:cooked",
+      "rau:whole:raw",
+      "nuoc_quang"
+    ],
+    "family": "mi_quang",
+    "tier": 1
+  },
+  "che_thach": {
+    "vessel": "cup",
+    "price": 20,
+    "patience": 65,
+    "parts": [
+      "thach:chopped:raw",
+      "da:whole:raw",
+      "nuoc_dua"
+    ],
+    "family": "che_sau_rieng",
+    "tier": 1
+  },
+  "com_ga_khong_rau": {
+    "vessel": "plate",
+    "price": 40,
+    "patience": 90,
+    "parts": [
+      "com_nghe",
+      "ga:chopped:cooked"
+    ],
+    "family": "com_ga",
+    "tier": 1
+  },
+  "banh_xeo_chay": {
+    "vessel": "plate",
+    "price": 35,
+    "patience": 80,
+    "parts": [
+      "bot_xeo:whole:cooked",
+      "gia:whole:raw",
+      "rau:whole:raw"
+    ],
+    "family": "banh_xeo",
+    "tier": 1
+  },
+  "com_tam_suon": {
+    "vessel": "plate",
+    "price": 35,
+    "patience": 80,
+    "parts": [
+      "com_tam",
+      "suon:whole:cooked"
+    ],
+    "family": "com_tam",
+    "tier": 1
+  },
+  "com_tam_suon_trung": {
+    "vessel": "plate",
+    "price": 45,
+    "patience": 90,
+    "parts": [
+      "com_tam",
+      "suon:whole:cooked",
+      "trung:whole:cooked"
+    ],
+    "family": "com_tam",
+    "tier": 2
+  },
+  "hu_tieu_khong_tom": {
+    "vessel": "bowl",
+    "price": 45,
+    "patience": 95,
+    "parts": [
+      "hu_tieu_kho:whole:cooked",
+      "thit_bam:whole:cooked",
+      "nuoc_hu_tieu"
+    ],
+    "family": "hu_tieu",
+    "tier": 1
+  },
+  "goi_cuon_chay": {
+    "vessel": "roll",
+    "price": 0,
+    "patience": 0,
+    "parts": [
+      "banh_trang:whole:raw",
+      "bun:whole:cooked",
+      "rau:whole:raw"
     ]
   }
 }
