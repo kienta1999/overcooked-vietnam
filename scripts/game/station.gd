@@ -93,7 +93,15 @@ func can_accept(_thing: RefCounted) -> bool:
 
 ## Whether a thrown ingredient may land here.
 func can_receive(item: ItemState) -> bool:
-	return takes_throws() and takes_item(item)
+	return takes_throws() and takes_item(item) and not _is_ordered(held as DishState)
+
+
+## A finished dish somebody is waiting for is not spoiled by a passing throw.
+func _is_ordered(dish: DishState) -> bool:
+	if dish == null:
+		return false
+	var recipe: String = session.book.match_recipe(dish.vessel, dish.parts)
+	return recipe != "" and session.queue.orders.any(func(o: Order) -> bool: return o.recipe_id == recipe)
 
 
 ## False on stations that only ever take things from the hand.

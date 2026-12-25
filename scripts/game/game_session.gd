@@ -283,14 +283,18 @@ func _step_flying(delta: float) -> void:
 		f.queue_free()
 
 
-## The nearest cook with free hands next to the flying item, never the thrower.
+## The nearest cook with free hands next to the flying item: never the thrower, and nobody
+## at the thrower's side.
 func _catcher(f: FlyingItem) -> Player:
 	var out: Player = null
-	var best: float = GameData.num("catch_radius")
+	var best: float = GameData.num("catch_radius") + 0.001
+	var at: Vector3 = f.over()
 	for p: Player in players:
 		if p == f.thrower or not p.can_catch():
 			continue
-		var d: float = Vector2(p.position.x - f.position.x, p.position.z - f.position.z).length()
+		if (p.position - f.from).dot(f.dir) < ThrowSolver.CATCH_AHEAD:
+			continue
+		var d: float = Vector2(p.position.x - at.x, p.position.z - at.z).length()
 		if d <= best and (out == null or d < best):
 			out = p
 			best = d

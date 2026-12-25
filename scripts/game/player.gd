@@ -53,8 +53,6 @@ var _reach_cos: float = cos(deg_to_rad(GameData.num("reach_angle")))
 var _stun_time: float = GameData.num("hazard_stun")
 var _grace_time: float = GameData.num("hazard_grace")
 var _throw_speed: float = GameData.num("hazard_throw_speed")
-var _range: float = GameData.num("throw_range")
-var _catch_radius: float = GameData.num("catch_radius")
 
 
 func setup(p_session: GameSession, p_slot: PlayerSlot, p_input: PlayerInput) -> void:
@@ -111,9 +109,9 @@ func aim_direction() -> Vector3:
 	return ThrowSolver.aim(session, self, facing).dir
 
 
-## Free to take an ingredient out of the air.
+## Free to take an ingredient out of the air: nothing in hand and not busy chopping or washing.
 func can_catch() -> bool:
-	return held == null and stun_left <= 0.0
+	return held == null and stun_left <= 0.0 and action == &""
 
 
 func catch_item(item: ItemState) -> void:
@@ -159,11 +157,10 @@ func _aim() -> void:
 	if item == null or not slot.connected:
 		cancel_aim()
 		return
-	var help: Dictionary = ThrowSolver.aim(session, self, facing)
-	var dir: Vector3 = help.dir
+	var dir: Vector3 = aim_direction()
 	var land: Dictionary = ThrowSolver.solve(session, position, dir, item, 0.0)
 	if input.interact_held:
-		_preview(help, land)
+		_preview(dir, land)
 		return
 	cancel_aim()
 	if land.kind == &"none":
@@ -177,20 +174,19 @@ func _aim() -> void:
 		visual.call(&"play_throw")
 
 
-func _preview(help: Dictionary, land: Dictionary) -> void:
-	var dir: Vector3 = help.dir
+func _preview(dir: Vector3, land: Dictionary) -> void:
 	var kind: StringName = land.kind
 	var to: Vector3 = land.at
 	var distance: float = land.distance
-	var friend: Player = help.player
 	if kind == &"station":
 		to.y = (land.station as Station).top_height()
-	if friend != null and kind != &"none":
-		var away: float = Vector2(friend.position.x - position.x, friend.position.z - position.z).length()
-		if away - _catch_radius <= distance:
-			kind = &"player"
-			to = Vector3(friend.position.x, 0.0, friend.position.z)
-			distance = minf(away, _range)
+		if land.station is TrashStation:
+			kind = &"lost"
+	var taken: Dictionary = ThrowSolver.catcher(session, position, dir, land, self) if kind != &"none" else {}
+	if not taken.is_empty():
+		kind = &"player"
+		to = (taken.player as Player).position
+		distance = maxf(Vector2(to.x - position.x, to.z - position.z).length(), 0.1)
 	var from := Vector3(position.x, ThrowSolver.HAND_HEIGHT, position.z) + dir * 0.35
 	if _marker.has_method(&"set_peak"):
 		_marker.call(&"set_peak", ThrowSolver.peak(session, position, dir, 0.0, from.y, distance, to.y))

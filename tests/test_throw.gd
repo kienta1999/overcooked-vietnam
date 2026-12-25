@@ -336,3 +336,103 @@ func test_bots_throw_while_cooking() -> void:
 	assert_gte(s.score.served_count, 2)
 	assert_lt(director.longest_stall, 40.0)
 	director.detach()
+
+
+func test_friend_at_the_throwers_side_does_not_catch() -> void:
+	var s: GameSession = await _playing("ha_noi", 2)
+	var p: Player = s.players[0]
+	_place(p, 8, 6)
+	_place(s.players[1], 8, 6)
+	s.players[1].position += Vector3(-0.72, 0, 0)
+	p.set_held(_item("bun:whole:raw"))
+	await _throw(s, p)
+	assert_eq(s.catches, 0)
+	assert_true(s.station_at(Vector2i(13, 6)).held is ItemState)
+
+
+func test_busy_hands_do_not_catch() -> void:
+	var s: GameSession = await _playing("ha_noi", 2)
+	var q: Player = s.players[1]
+	assert_true(q.can_catch())
+	q.action = &"chop"
+	assert_false(q.can_catch())
+
+
+func test_aim_help_only_turns_where_the_item_would_get() -> void:
+	var s: GameSession = await _playing("pho_sang", 1)
+	var p: Player = s.players[0]
+	p.set_held(_item("hanh:whole:raw"))
+	var turned: int = 0
+	for tile: Vector2i in [Vector2i(3, 1), Vector2i(6, 2), Vector2i(7, 3), Vector2i(8, 2)]:
+		_place(p, tile.x, tile.y)
+		for i: int in 360:
+			var facing := Vector3(1, 0, 0).rotated(Vector3.UP, TAU * i / 360.0)
+			var dir: Vector3 = ThrowSolver.aim(s, p, facing).dir
+			if dir.is_equal_approx(facing):
+				continue
+			turned += 1
+			var at: Station = ThrowSolver.solve(s, p.position, dir, p.held as ItemState, 0.0).station
+			assert_true(at is BoardStation, "%s, %d degrees" % [tile, i])
+	assert_gt(turned, 20, "it does help")
+
+
+func test_target_filled_with_nothing_behind_it_bounces_back() -> void:
+	var s: GameSession = await _playing("ha_noi", 1)
+	var p: Player = s.players[0]
+	_place(p, 10, 6)
+	p.set_held(_item("bun:whole:raw"))
+	p.input.interact_held = true
+	await _frames(s, 3)
+	p.input.interact_held = false
+	await _frames(s, 1)
+	var f: FlyingItem = s.flying[0]
+	while f.flown < 2.5:
+		await _frames(s, 1)
+	s.station_at(Vector2i(13, 6)).set_held(_item("bun:whole:raw"))
+	var last: Vector3 = f.position
+	var longest: float = 0.0
+	var ticks: int = 0
+	while not s.flying.is_empty() and ticks < 90:
+		await _frames(s, 1)
+		ticks += 1
+		if is_instance_valid(f):
+			longest = maxf(longest, f.position.distance_to(last))
+			last = f.position
+	assert_lt(longest, 0.5, "no jump")
+	assert_eq(s.loose.size(), 1)
+
+
+func test_what_the_preview_says_is_what_happens() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for id: String in ["pho_sang", "hue"]:
+		var s: GameSession = await _playing(id, 3)
+		var p: Player = s.players[0]
+		var floors: Array[Vector2i] = []
+		for row: int in s.level.size().y:
+			for col: int in s.level.size().x:
+				if s.level.layout[row][col] != "-" and s.station_at(Vector2i(col, row)) == null and LevelValidator.is_floor(s.level.layout[row][col]):
+					floors.append(Vector2i(col, row))
+		for i: int in 60:
+			var from: int = rng.randi() % floors.size()
+			for k: int in s.players.size():
+				s.players[k].set_held(null)
+				var t: Vector2i = floors[(from + k * 7) % floors.size()]
+				_place(s.players[k], t.x, t.y)
+			p.set_held(_item("hanh:whole:raw"))
+			p.facing = Vector3.RIGHT.rotated(Vector3.UP, rng.randf() * TAU)
+			await _frames(s, 1)
+			var item: ItemState = p.held as ItemState
+			var dir: Vector3 = p.aim_direction()
+			var land: Dictionary = ThrowSolver.solve(s, p.position, dir, item, 0.0)
+			var taken: Dictionary = ThrowSolver.catcher(s, p.position, dir, land, p)
+			if land.kind == &"none":
+				continue
+			await _throw(s, p)
+			if not taken.is_empty():
+				assert_same((taken.player as Player).held, item, "%s %d: friend" % [id, i])
+			elif land.kind == &"floor":
+				assert_same(s.loose.back().item, item, "%s %d: floor" % [id, i])
+			elif land.kind == &"station" and not land.station is TrashStation:
+				assert_same((land.station as Station).held, item, "%s %d: station" % [id, i])
+				(land.station as Station).set_held(null)

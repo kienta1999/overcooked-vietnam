@@ -90,3 +90,10 @@ LOOK owner: `scripts/visual`, `scripts/ui`, `tools/audio`, `assets/audio`, `data
   aim starts only on a fresh press; grab cancels; dish cannot be thrown; catch; not caught with full hands; into a pan, a board, a dish, a mat; loose item picked up, run over, capped; stun cancels aiming.
 - Existing tests all pass; soaks: no job stuck for 40 s, no vessel lost, at least one star.
 - Pictures: aim preview, item in flight, catch, on Hà Nội, Hội An and Sài Gòn; how-to page in vi, th and ja.
+
+## Changed after the playtest
+
+- Nobody catches from beside or behind the thrower (`ThrowSolver.CATCH_AHEAD`), and a cook who is chopping, washing or rolling does not catch.
+- The aim help only turns to a friend or station the item would really get to. The preview marks whoever is going to catch, aimed at or not.
+- When the target fills up mid flight and nothing lies behind it, the item bounces back to the last free floor.
+- A throw never goes into a finished dish that is on order, nor onto a mat being rolled. Aiming over the bin shows the "lost" mark.

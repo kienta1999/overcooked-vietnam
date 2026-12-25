@@ -9,6 +9,8 @@ const MIN_FLOOR: float = 1.0
 const INTO_TILE: float = 0.3
 ## Room left between an item on the floor and a station next to it.
 const FLOOR_CLEAR: float = 0.25
+## Nobody closer than this along the throw catches it: a friend at the thrower's side must not.
+const CATCH_AHEAD: float = 0.35
 const AIM_PLAYER_ANGLE: float = 14.0
 const AIM_STATION_ANGLE: float = 10.0
 ## Height the item leaves the hand at.
@@ -68,6 +70,29 @@ static func _by_station(session: GameSession, at: Vector3) -> bool:
 	return false
 
 
+## Who takes the throw out of the air before it gets to `land`: {player, distance}, or {}.
+static func catcher(session: GameSession, from: Vector3, dir: Vector3, land: Dictionary, thrower: Player) -> Dictionary:
+	var out: Dictionary = {}
+	for p: Player in session.players:
+		if p == thrower or not p.can_catch():
+			continue
+		var enter: float = _reach_at(p, from, dir)
+		if enter <= float(land.distance) and (out.is_empty() or enter < float(out.distance)):
+			out = {"player": p, "distance": enter}
+	return out
+
+
+## Distance flown at which the item comes within reach of a cook, or INF.
+static func _reach_at(p: Player, from: Vector3, dir: Vector3) -> float:
+	var radius: float = GameData.num("catch_radius")
+	var to := Vector3(p.position.x - from.x, 0.0, p.position.z - from.z)
+	var along: float = to.dot(dir)
+	var aside: float = (to - dir * along).length()
+	if along < CATCH_AHEAD or aside > radius:
+		return INF
+	return maxf(along - sqrt(radius * radius - aside * aside), 0.0)
+
+
 ## {dir, player}: the direction a throw by this cook takes, and whom it is meant for.
 static func aim(session: GameSession, thrower: Player, facing: Vector3) -> Dictionary:
 	var item: ItemState = thrower.held as ItemState
@@ -82,7 +107,8 @@ static func aim(session: GameSession, thrower: Player, facing: Vector3) -> Dicti
 			continue
 		var to := Vector3(p.position.x - thrower.position.x, 0.0, p.position.z - thrower.position.z)
 		var d: float = to.length()
-		if d > 0.01 and d <= reach and facing.dot(to / d) >= best_dot:
+		if d > 0.01 and d <= reach and facing.dot(to / d) >= best_dot \
+				and catcher(session, thrower.position, to / d, solve(session, thrower.position, to / d, item, 0.0), thrower).get("player") == p:
 			best_dot = facing.dot(to / d)
 			best = to / d
 			friend = p
@@ -96,7 +122,8 @@ static func aim(session: GameSession, thrower: Player, facing: Vector3) -> Dicti
 			continue
 		var to := Vector3(s.position.x - thrower.position.x, 0.0, s.position.z - thrower.position.z)
 		var d: float = to.length()
-		if d >= nearest and d <= reach and facing.dot(to / d) >= best_dot and s.can_receive(item):
+		if d >= nearest and d <= reach and facing.dot(to / d) >= best_dot and s.can_receive(item) \
+				and solve(session, thrower.position, to / d, item, 0.0).station == s:
 			best_dot = facing.dot(to / d)
 			best = to / d
 	return {"dir": best, "player": null}

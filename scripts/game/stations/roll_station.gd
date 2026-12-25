@@ -12,6 +12,11 @@ func is_ready_to_roll() -> bool:
 	return mat != null and session.book.match_recipe("roll", mat.parts) != ""
 
 
+## A throw does not undo rolling that has begun.
+func takes_throws() -> bool:
+	return _rolled <= 0.0
+
+
 func takes_item(item: ItemState) -> bool:
 	if held is ItemState:
 		return false
