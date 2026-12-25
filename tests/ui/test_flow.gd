@@ -184,3 +184,16 @@ func test_every_level_loads_with_four_players() -> void:
 		await Game.start_level(id)
 		await wait_screen(&"level")
 		assert_eq((Game.session.get("players") as Array).size(), 4, id)
+
+
+func test_select_button_starts_from_the_lobby_after_a_moment() -> void:
+	Game.goto_lobby()
+	await wait_screen(&"lobby")
+	await pad(JOY_BUTTON_A)
+	assert_eq(PlayerManager.slots.size(), 1)
+	await pad(JOY_BUTTON_A)
+	assert_eq(Game.screen_name, &"lobby", "mashing the join button does not start")
+	(Game.screen as UiLobby)._joined_at -= UiLobby.JOIN_GRACE_MS + 1
+	await pad(JOY_BUTTON_A)
+	await wait_screen(&"level_select")
+	assert_eq(Game.screen_name, &"level_select")

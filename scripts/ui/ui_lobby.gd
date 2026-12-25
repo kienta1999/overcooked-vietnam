@@ -1,8 +1,12 @@
 class_name UiLobby extends UiScreen
 ## Press to join: up to four seats. Start goes on to the level select.
 
+## Mashing the button to join must not start the game before the others are in.
+const JOIN_GRACE_MS := 1000
+
 var cards: Array[UiPlayerCard] = []
 var start_button: Button
+var _joined_at := 0
 
 
 func build() -> void:
@@ -65,6 +69,8 @@ func handle(act: StringName, device: int) -> void:
 		&"accept":
 			if slot == null:
 				_join(device)
+			elif Time.get_ticks_msec() - _joined_at > JOIN_GRACE_MS:
+				_start()  # the Start button has the focus, so the select button must work on it
 		&"start":
 			if PlayerManager.slots.is_empty():
 				_join(device)
@@ -80,6 +86,7 @@ func handle(act: StringName, device: int) -> void:
 
 func _join(device: int) -> void:
 	if PlayerManager.join(device) != null:
+		_joined_at = Time.get_ticks_msec()
 		AudioManager.play(&"ui_ok")
 		PlayerManager.rumble(device, 0.3, 0.6, 0.2)
 
