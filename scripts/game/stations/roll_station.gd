@@ -1,0 +1,66 @@
+class_name RollStation extends Station
+## R: collect the four roll parts, then hold interact. `held` is a DishState with
+## vessel "roll" until it is rolled, then an ItemState goi_cuon.
+
+var _roll_time: float = GameData.num("roll_time")
+var _rolled: float = 0.0
+
+
+func is_ready_to_roll() -> bool:
+	var mat: DishState = held as DishState
+	return mat != null and session.book.match_recipe("roll", mat.parts) == "goi_cuon"
+
+
+func on_grab(player: Player) -> bool:
+	var mat: DishState = held as DishState
+	if player.held is ItemState:
+		var item: ItemState = player.held
+		if held is ItemState:
+			return false
+		var parts: Array[String] = []
+		if mat != null:
+			parts = mat.parts
+		if not session.book.can_add("roll", parts, item.key()):
+			return false
+		if mat == null:
+			mat = DishState.new("roll")
+		mat.parts.append(item.key())
+		player.set_held(null)
+		set_held(mat)
+		session.sound(&"place", position)
+		return true
+	if player.held == null and mat != null:
+		# Not rolled yet: give back the last part.
+		var last: ItemState = ItemState.from_key(mat.parts.pop_back())
+		player.set_held(last)
+		set_held(null if mat.is_empty() else mat)
+		session.sound(&"grab", position)
+		return true
+	if held is DishState:
+		return false
+	return super(player)
+
+
+func on_interact(_player: Player, delta: float) -> StringName:
+	if not is_ready_to_roll():
+		return &""
+	_rolled = minf(_rolled + delta / _roll_time, 1.0)
+	if _rolled >= 0.9999:
+		set_held(ItemState.new(&"goi_cuon"))
+		session.sound(&"roll_done", position)
+	_show()
+	return &"roll"
+
+
+func progress() -> float:
+	return _rolled if _rolled > 0.0 and is_ready_to_roll() else -1.0
+
+
+func _held_changed() -> void:
+	if not is_ready_to_roll():
+		_rolled = 0.0
+	_show()
+
+
+func _show() -> void:
+	_make_indicator().show_bar(progress(), WorldUI.WORK)

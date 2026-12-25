@@ -1,0 +1,50 @@
+class_name ScoreKeeper extends RefCounted
+## Money, counters and stars for one level run.
+
+var money: int = 0
+var served_count: int = 0
+var expired_count: int = 0
+var tip_total: int = 0
+var thresholds: Array[int] = [0, 0, 0]
+
+
+func setup(level: LevelConfig, player_count: int) -> void:
+	money = 0
+	served_count = 0
+	expired_count = 0
+	tip_total = 0
+	thresholds = star_thresholds(level, player_count)
+
+
+func add_sale(price: int, tip: int) -> void:
+	money += price + tip
+	tip_total += tip
+	served_count += 1
+
+
+func add_expired(price: int) -> void:
+	expired_count += 1
+	money = maxi(0, money - floori(price * GameData.num("expire_penalty")))
+
+
+static func star_thresholds(level: LevelConfig, player_count: int) -> Array[int]:
+	var book := RecipeBook.load_default()
+	var count: int = floori((level.duration - GameData.num("star_margin")) / OrderQueue.interval_for(level, player_count) + 0.000001)
+	var weight_total: float = 0.0
+	var price_total: float = 0.0
+	for id: String in level.weights:
+		weight_total += float(level.weights[id])
+		price_total += float(level.weights[id]) * book.price(id)
+	var par: float = count * price_total / weight_total
+	var out: Array[int] = []
+	for r: float in GameData.balance().star_ratio:
+		out.append(roundi(par * r / 5.0 + 0.000001) * 5)
+	return out
+
+
+func stars() -> int:
+	var n: int = 0
+	for t: int in thresholds:
+		if money >= t:
+			n += 1
+	return n

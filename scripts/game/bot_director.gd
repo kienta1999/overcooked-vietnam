@@ -1,0 +1,447 @@
+class_name BotDirector extends RefCounted
+## Shares the waiting orders among the bots and decides, from what is actually in
+## the kitchen, which station each one should use next. It only reads state; all
+## changes happen through BotInput.
+
+const HEATER_CODE: Dictionary = {"boil": "P", "grill": "G"}
+const LIQUIDS: Dictionary = {"nuoc_pho": "F", "nuoc_hue": "H"}
+const STACK_CODE: Dictionary = {"bowl": "B", "plate": "D", "cup": "L"}
+
+var session: GameSession
+var rng := RandomNumberGenerator.new()
+## When set, bots only cook this recipe.
+var only: String = ""
+## Longest time any job went without anything changing, in seconds.
+var longest_stall: float = 0.0
+var _brains: Array[BotBrain] = []
+var _grid := AStarGrid2D.new()
+
+
+## Gives every bot seat of the session a brain.
+static func attach(p_session: GameSession) -> BotDirector:
+	var d := BotDirector.new()
+	d._setup(p_session)
+	return d
+
+
+func _setup(p_session: GameSession) -> void:
+	session = p_session
+	rng.seed = 7
+	_grid.region = Rect2i(Vector2i.ZERO, session.level.size())
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	_grid.update()
+	for row: int in session.level.size().y:
+		for col: int in session.level.size().x:
+			if not LevelValidator.is_floor(session.level.layout[row][col]):
+				_grid.set_point_solid(Vector2i(col, row))
+	for p: Player in session.players:
+		if p.input is BotInput:
+			var brain := BotBrain.new(self, p)
+			_brains.append(brain)
+			(p.input as BotInput).brain = brain
+
+
+## Breaks the brain <-> director references so both can be freed.
+func detach() -> void:
+	for b: BotBrain in _brains:
+		(b.player.input as BotInput).brain = null
+	_brains.clear()
+
+
+func path(from: Vector2i, to: Vector2i, who: Player) -> Array[Vector2i]:
+	var taken: Array[Vector2i] = []
+	for p: Player in session.players:
+		if p == who:
+			continue
+		var t: Vector2i = session.tile_at(p.position)
+		if _grid.is_in_boundsv(t) and not _grid.is_point_solid(t):
+			_grid.set_point_weight_scale(t, 5.0)
+			taken.append(t)
+	var out: Array[Vector2i] = []
+	if _grid.is_in_boundsv(from) and not _grid.is_point_solid(from):
+		out = _grid.get_id_path(from, to)
+	for t: Vector2i in taken:
+		_grid.set_point_weight_scale(t, 1.0)
+	return out
+
+
+## Floor tile next to the station that is cheapest to reach.
+func approach_tile(from: Vector2i, station: Station, who: Player) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_cost: float = INF
+	for d: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+		var t: Vector2i = station.tile + d
+		if not _grid.is_in_boundsv(t) or _grid.is_point_solid(t):
+			continue
+		var length: int = path(from, t, who).size()
+		if length == 0:
+			continue
+		var cost: float = length
+		for p: Player in session.players:
+			if p != who and session.tile_at(p.position) == t:
+				cost += 4.0
+		if cost < best_cost:
+			best_cost = cost
+			best = t
+	return best
+
+
+## [station, hold_interact] for the bot, or [] to wait.
+func next_action(brain: BotBrain, delta: float) -> Array:
+	var bot: Player = brain.player
+	var job: BotJob = brain.job
+	if job != null and job.dish != null and bot.held != job.dish and _station_of(job.dish) == null:
+		brain.job = null
+		job = null
+	if job == null:
+		job = _new_job()
+		brain.job = job
+		if job == null:
+			return _tidy(bot)
+	_watch(job, bot, delta)
+	_release(job, bot)
+	if bot.held is ItemState:
+		return _with_item(job, bot, bot.held as ItemState)
+	if bot.held is DishState:
+		return _with_dish(brain, job, bot, bot.held as DishState)
+	return _empty_handed(job, bot)
+
+
+func _watch(job: BotJob, bot: Player, delta: float) -> void:
+	var now: String = Station.visual_key(bot.held)
+	if job.dish != null:
+		now += "|" + job.dish.key()
+	for id: StringName in job.items:
+		var item: ItemState = job.items[id]
+		now += "|%s%d%d" % [item.key(), roundi(item.chop_progress * 4.0), roundi(item.cook_elapsed)]
+	if now != job.signature:
+		job.signature = now
+		job.idle_time = 0.0
+		return
+	job.idle_time += delta
+	longest_stall = maxf(longest_stall, job.idle_time)
+
+
+func _new_job() -> BotJob:
+	var busy: Dictionary = {}
+	for b: BotBrain in _brains:
+		if b.job != null:
+			busy[b.job.order_uid] = true
+	var picked: Order = null
+	for o: Order in session.queue.orders:
+		if busy.has(o.uid) or (only != "" and o.recipe_id != only):
+			continue
+		if picked == null or o.time_left < picked.time_left:
+			picked = o
+	if picked == null:
+		return null
+	var job := BotJob.new()
+	job.recipe_id = picked.recipe_id
+	job.order_uid = picked.uid
+	job.vessel = session.book.vessel_of(picked.recipe_id)
+	job.parts = session.book.parts_of(picked.recipe_id)
+	if job.parts.has("goi_cuon"):
+		job.roll_parts = session.book.parts_of("goi_cuon")
+	# A finished or half finished dish left on a counter may serve this order.
+	for s: Station in session.stations:
+		var dish: DishState = s.held as DishState
+		if s.code == "T" and dish != null and not dish.dirty and dish.vessel == job.vessel and not _owned(dish) and _fits(job, dish):
+			job.dish = dish
+			break
+	return job
+
+
+## Nothing ordered: do not hold anything in the way.
+func _tidy(bot: Player) -> Array:
+	if bot.held is ItemState:
+		return _grab(_free(null, bot, "X", "", true))
+	if bot.held is DishState:
+		return _grab(_free(null, bot, "W" if (bot.held as DishState).dirty else "T", ""))
+	return []
+
+
+func _with_item(job: BotJob, bot: Player, item: ItemState) -> Array:
+	if not job.items.has(item.id):
+		job.items[item.id] = item
+	var wanted: String = _wanted_key(job, item.id)
+	if item.heat == ItemState.Heat.BURNT or wanted == "":
+		job.items.erase(item.id)
+		return _grab(_free(job, bot, "X", "", true))
+	var target: ItemState = ItemState.from_key(wanted)
+	if target.chopped and not item.chopped:
+		return _grab(_claim(job, bot, "chop_%s" % item.id, "C"))
+	if target.heat == ItemState.Heat.COOKED and item.heat == ItemState.Heat.RAW:
+		return _grab(_claim(job, bot, "heat_%s" % item.id, HEATER_CODE[GameData.heat_kind(item.id)]))
+	if job.roll_parts.has(wanted):
+		return _grab(_claim(job, bot, "roll", "R"))
+	var holder: Station = null if job.dish == null else _station_of(job.dish)
+	if holder == null or not session.book.can_add(job.vessel, job.dish.parts, wanted):
+		job.items.erase(item.id)
+		return _grab(_free(job, bot, "X", "", true))
+	return _grab(holder)
+
+
+func _with_dish(brain: BotBrain, job: BotJob, bot: Player, dish: DishState) -> Array:
+	if dish.dirty:
+		var sink: Station = _claim(job, bot, "sink", "W")
+		if sink != null and sink.held == null:
+			return _grab(sink)
+		job.claims.erase("sink")
+		return _grab(_free(job, bot, "T", ""))
+	if job.dish == null and dish.vessel == job.vessel and _fits(job, dish):
+		job.dish = dish
+	if dish != job.dish:
+		# The only clean vessel around may still hold someone's leftovers: tip them out.
+		if job.dish == null and dish.vessel == job.vessel:
+			return _grab(_free(job, bot, "X", "", true))
+		return _grab(_free(job, bot, "T", ""))
+	if session.book.match_recipe(dish.vessel, dish.parts) == job.recipe_id:
+		for o: Order in session.queue.orders:
+			if o.recipe_id == job.recipe_id:
+				return _grab(_free(job, bot, "V", "", true))
+		# Nobody wants it any more: park it for later.
+		var counter: Station = _free(job, bot, "T", "")
+		if counter != null and bot.target == counter:
+			brain.job = null
+		return _grab(counter)
+	var liquid: String = _missing_liquid(job)
+	if liquid != "" and _only_missing(job, liquid):
+		return _grab(_free(job, bot, LIQUIDS[liquid], "", true))
+	if job.parts.has("ca_phe") and not dish.parts.has("ca_phe"):
+		return _grab(_claim(job, bot, "phin", "K"))
+	return _grab(_claim(job, bot, "spot", "T"))
+
+
+func _empty_handed(job: BotJob, bot: Player) -> Array:
+	if job.dish == null:
+		return _fetch_vessel(job, bot)
+	var holder: Station = _station_of(job.dish)
+	if session.book.match_recipe(job.vessel, job.dish.parts) == job.recipe_id:
+		return _grab(holder)
+
+	var all_parts: Array[String] = []
+	all_parts.append_array(job.parts)
+	all_parts.append_array(job.roll_parts)
+	# 1. Rescue what is on the fire.
+	for id: StringName in job.items:
+		var item: ItemState = job.items[id]
+		var at: Station = _station_of(item)
+		if at is HeaterStation and item.heat != ItemState.Heat.RAW:
+			return _grab(at)
+	# 2. Put slow things on the fire first.
+	for part: String in all_parts:
+		var wish: ItemState = ItemState.from_key(part)
+		if wish.heat != ItemState.Heat.COOKED or _satisfied(job, part):
+			continue
+		if job.roll_parts.has(part) and _claim(job, bot, "roll", "R") == null:
+			continue
+		if _claim(job, bot, "heat_%s" % wish.id, HEATER_CODE[GameData.heat_kind(wish.id)]) != null:
+			return _crate(bot, wish.id)
+	# 3. Chop.
+	for id: StringName in job.items:
+		var item: ItemState = job.items[id]
+		var at: Station = _station_of(item)
+		if at is BoardStation:
+			return _grab(at) if item.chopped else [at, true]
+	for part: String in all_parts:
+		var wish: ItemState = ItemState.from_key(part)
+		if wish.chopped and not _satisfied(job, part) and _claim(job, bot, "chop_%s" % wish.id, "C") != null:
+			return _crate(bot, wish.id)
+	# 4. The rolling mat.
+	var mat: RollStation = job.claims.get("roll") as RollStation
+	if mat != null:
+		if mat.is_ready_to_roll():
+			return [mat, true]
+		if mat.held is ItemState:
+			job.items[&"goi_cuon"] = mat.held
+			return _grab(mat)
+	# 5. Plain ingredients.
+	for part: String in all_parts:
+		var wish: ItemState = ItemState.from_key(part)
+		if wish.is_stateless() or wish.chopped or wish.heat == ItemState.Heat.COOKED or _satisfied(job, part):
+			continue
+		if job.roll_parts.has(part):
+			if _claim(job, bot, "roll", "R") != null:
+				return _crate(bot, wish.id)
+		elif holder != null:
+			return _crate(bot, wish.id)
+	# 6. Only the broth or the coffee is left.
+	var liquid: String = _missing_liquid(job)
+	if liquid != "" and _only_missing(job, liquid):
+		return _grab(holder)
+	if holder != null and job.parts.has("ca_phe") and not job.dish.parts.has("ca_phe") and not holder is PhinStation:
+		return _grab(holder)
+	return []
+
+
+func _fetch_vessel(job: BotJob, bot: Player) -> Array:
+	if int(session.stock[job.vessel]) != 0:
+		return _grab(_free(job, bot, STACK_CODE[job.vessel], "", true))
+	# Deal with whatever sits in a sink first, or nothing else can be washed.
+	for s: Station in session.stations:
+		var dish: DishState = s.held as DishState
+		if s is SinkStation and dish != null and not _claimed_by_other(job, s) and not _owned(dish):
+			if dish.dirty:
+				job.claims["sink"] = s
+				return [s, true]
+			return _grab(s)
+	var dirty_at: Station = null
+	for s: Station in session.stations:
+		var dish: DishState = s.held as DishState
+		if dish == null or dish.vessel != job.vessel or _owned(dish):
+			continue
+		if not dish.dirty:
+			return _grab(s)
+		dirty_at = s
+	if dirty_at == null:
+		# Ours may be queued behind another kind at the return: clear the front one.
+		for s: Station in session.stations:
+			if s is ReturnStation and _queued(s as ReturnStation, job.vessel):
+				dirty_at = s
+	if dirty_at != null and _claim(job, bot, "sink", "W") != null:
+		return _grab(dirty_at)
+	return []
+
+
+func _queued(back: ReturnStation, vessel: String) -> bool:
+	for dish: DishState in back.waiting:
+		if dish.vessel == vessel:
+			return true
+	return false
+
+
+## Ingredient key this job wants for an id, or "" when it no longer needs one.
+func _wanted_key(job: BotJob, id: StringName) -> String:
+	if id == &"goi_cuon":
+		return "goi_cuon" if job.parts.has("goi_cuon") and not job.dish_has("goi_cuon") else ""
+	for part: String in job.roll_parts + job.parts:
+		if ItemState.from_key(part).id == id and not _placed(job, part):
+			return part
+	return ""
+
+
+## The part is already in the dish or on the mat.
+func _placed(job: BotJob, part: String) -> bool:
+	if job.dish_has(part):
+		return true
+	if not job.roll_parts.has(part):
+		return false
+	if job.dish_has("goi_cuon") or job.items.has(&"goi_cuon"):
+		return true
+	var mat: Station = job.claims.get("roll") as Station
+	if mat == null:
+		return false
+	if mat.held is ItemState:
+		return true
+	return mat.held is DishState and (mat.held as DishState).parts.has(part)
+
+
+## Placed, or an ingredient for it is already being prepared.
+func _satisfied(job: BotJob, part: String) -> bool:
+	return _placed(job, part) or job.items.has(ItemState.from_key(part).id)
+
+
+func _missing_liquid(job: BotJob) -> String:
+	for part: String in job.parts:
+		if LIQUIDS.has(part) and not job.dish_has(part):
+			return part
+	return ""
+
+
+func _only_missing(job: BotJob, wanted: String) -> bool:
+	for part: String in job.parts:
+		if part != wanted and not job.dish_has(part):
+			return false
+	return true
+
+
+func _fits(job: BotJob, dish: DishState) -> bool:
+	for part: String in dish.parts:
+		if not job.parts.has(part):
+			return false
+	return true
+
+
+## Drops bookkeeping for things that have been used up or thrown away.
+func _release(job: BotJob, bot: Player) -> void:
+	for id: StringName in job.items.keys():
+		var item: ItemState = job.items[id]
+		if bot.held != item and _station_of(item) == null:
+			job.items.erase(id)
+	for purpose: String in job.claims.keys():
+		var s: Station = job.claims[purpose]
+		var done: bool = false
+		if purpose.begins_with("heat_") or purpose.begins_with("chop_"):
+			var id := StringName(purpose.substr(5))
+			var part: String = ""
+			for p: String in job.roll_parts + job.parts:
+				if ItemState.from_key(p).id == id:
+					part = p
+			var item: ItemState = job.items.get(id) as ItemState
+			if item != null:
+				done = s.held != item and (item.chopped if purpose.begins_with("chop_") else item.heat != ItemState.Heat.RAW)
+			else:
+				done = _placed(job, part)
+		elif purpose == "roll":
+			done = job.dish_has("goi_cuon") or (job.items.has(&"goi_cuon") and s.held != job.items[&"goi_cuon"])
+		elif purpose == "phin":
+			done = job.dish_has("ca_phe") and s.held != job.dish
+		elif purpose == "sink":
+			done = job.dish != null
+		if done:
+			job.claims.erase(purpose)
+
+
+func _claim(job: BotJob, bot: Player, purpose: String, code: String) -> Station:
+	var s: Station = job.claims.get(purpose) as Station
+	if s != null:
+		return s
+	s = _free(job, bot, code, purpose)
+	if s != null:
+		job.claims[purpose] = s
+	return s
+
+
+## Nearest station of a kind that nobody else has booked and, unless shared, is empty.
+func _free(job: BotJob, bot: Player, code: String, purpose: String, shared: bool = false) -> Station:
+	if purpose != "" and job != null and job.claims.has(purpose):
+		return job.claims[purpose]
+	var best: Station = null
+	var best_d: float = INF
+	for s: Station in session.stations:
+		if s.code != code or (not shared and (s.held != null or _claimed_by_other(job, s))):
+			continue
+		var d: float = s.position.distance_squared_to(bot.position)
+		if d < best_d:
+			best_d = d
+			best = s
+	return best
+
+
+func _claimed_by_other(job: BotJob, s: Station) -> bool:
+	for b: BotBrain in _brains:
+		if b.job != null and b.job != job and b.job.claims.values().has(s):
+			return true
+	return false
+
+
+func _owned(dish: DishState) -> bool:
+	for b: BotBrain in _brains:
+		if b.job != null and b.job.dish == dish:
+			return true
+	return false
+
+
+func _station_of(thing: RefCounted) -> Station:
+	for s: Station in session.stations:
+		if s.held == thing:
+			return s
+	return null
+
+
+func _crate(bot: Player, id: StringName) -> Array:
+	return _grab(_free(null, bot, String(GameData.items()[String(id)].code), "", true))
+
+
+func _grab(station: Station) -> Array:
+	return [] if station == null else [station, false]
