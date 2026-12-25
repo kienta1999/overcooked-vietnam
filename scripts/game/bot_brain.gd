@@ -4,7 +4,10 @@ class_name BotBrain extends RefCounted
 
 const PRESS_PAUSE: float = 0.18
 const STUCK_AFTER: float = 0.5
+const STUCK_RADIUS: float = 0.2
 const WIGGLE_TIME: float = 0.3
+const BACK_OFF_TIME: float = 0.6
+const CROWDED: float = 0.85
 ## A bot this close to a closed lane counts as on it, and looks this far ahead.
 const FLEE_MARGIN: float = 0.15
 const LOOK_AHEAD: float = 0.45
@@ -169,7 +172,8 @@ func _walk_to(station: Station, delta: float) -> void:
 
 
 func _watch_stuck(delta: float) -> void:
-	if player.position.distance_squared_to(_last_pos) > 0.0009:
+	# Far enough that two cooks shoving each other to and fro do not count as moving.
+	if player.position.distance_squared_to(_last_pos) > STUCK_RADIUS * STUCK_RADIUS:
 		_last_pos = player.position
 		_stuck = 0.0
 		return
@@ -179,6 +183,17 @@ func _watch_stuck(delta: float) -> void:
 		_wiggle = WIGGLE_TIME
 		_wiggle_dir = Vector2.from_angle(director.rng.randf() * TAU)
 		_approach = Vector2i(-1, -1)
+		_back_off()
+
+
+## Head on with a cook of an earlier seat, where neither can pass: this one gives way.
+func _back_off() -> void:
+	for other: Player in director.session.players:
+		var away := Vector2(player.position.x - other.position.x, player.position.z - other.position.z)
+		if other.slot.index < player.slot.index and away.length() < CROWDED:
+			_wiggle = BACK_OFF_TIME
+			_wiggle_dir = _out_of(away.normalized())
+			return
 
 
 ## Off a lane that something is about to cross, by the shortest way.
@@ -258,5 +273,26 @@ func _yield() -> void:
 			continue
 		var away := Vector2(player.position.x - other.position.x, player.position.z - other.position.z)
 		if away.length() < 1.1:
-			player.input.move = away.normalized() * 0.6
+			player.input.move = _out_of(away.normalized()) * 0.6
 			return
+
+
+## Backed into a corner, a cook would be pinned there by whoever wants to pass: it
+## steps out along the side that the other is not on.
+func _out_of(away: Vector2) -> Vector2:
+	if _open(Vector2(signf(away.x), 0.0)) or _open(Vector2(0.0, signf(away.y))):
+		return away
+	if absf(away.x) > absf(away.y):
+		return Vector2(0.0, -signf(away.y))
+	return Vector2(-signf(away.x), 0.0)
+
+
+## Floor on this side, a little further than the cook's own edge.
+func _open(side: Vector2) -> bool:
+	if side == Vector2.ZERO:
+		return false
+	var level: LevelConfig = director.session.level
+	var at: Vector3 = player.position + Vector3(side.x, 0.0, side.y) * (Player.RADIUS + 0.1)
+	var tile: Vector2i = director.session.tile_at(at)
+	return tile.x >= 0 and tile.y >= 0 and tile.x < level.size().x and tile.y < level.size().y \
+			and LevelValidator.is_floor(level.layout[tile.y][tile.x])
