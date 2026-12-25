@@ -5,6 +5,24 @@ Game nấu ăn co-op món Việt, 1–4 người chơi trên cùng một máy. G
 
 *Sidewalk Kitchen: a couch co-op game about cooking Vietnamese street food, for 1–4 players. Vietnamese and English.*
 
+## Hình ảnh
+
+![Màn Sài Gòn: chợ Bến Thành về đêm](docs/screenshots/sai_gon.jpg)
+
+| | |
+|---|---|
+| ![Màn Hà Nội](docs/screenshots/ha_noi.jpg)<br>Phố cổ Hà Nội | ![Màn Huế](docs/screenshots/hue.jpg)<br>Cố đô Huế |
+| ![Màn Đà Nẵng](docs/screenshots/da_nang.jpg)<br>Biển Đà Nẵng | ![Màn Hội An](docs/screenshots/hoi_an.jpg)<br>Bến sông Hội An |
+| ![Chọn quán](docs/screenshots/chon_quan.jpg)<br>Chọn quán | ![Phiếu gọi món](docs/screenshots/phieu_goi_mon.jpg)<br>Phiếu gọi món |
+
+33 phiên bản món, từ đơn giản đến đầy đủ:
+
+![Bảng 33 phiên bản món](docs/screenshots/33_mon.jpg)
+
+Bản tiếng Anh:
+
+![The dish guide in English](docs/screenshots/english_dishes.jpg)
+
 ## Chơi
 
 | | Bàn phím | Tay cầm PS5 / Xbox |
