@@ -43,9 +43,11 @@ Visuals (class_name, static functions; every call returns a fresh Node3D, origin
 - `environment(level: LevelConfig) -> Node3D`   floor, walls, decor around the kitchen, lights, WorldEnvironment.
   Optional `set_event(event_id: StringName, active: bool)` on the root (rain puddles, blackout dimming)
 - `icon(recipe_id: String) -> Texture2D` and `part_icon(key: String) -> Texture2D`   256 px transparent PNGs in assets/ui/icons/
-- `fx(fx_name: StringName, parent: Node3D, at: Vector3) -> void`   names: chop, steam, smoke, splash, dash, coins, poof
+- `fx(fx_name: StringName, parent: Node3D, at: Vector3) -> void`   names: chop, steam, smoke, splash, dash, coins, poof, land, catch
+- `throw_marker(color: Color) -> Node3D`   aim preview: `set_peak(top)`, `show_path(from, to, kind)`, `hide_path()`;
+  kind &"floor", &"station", &"player", &"lost" or &"none". Positions are global.
 CharacterVisual extends Node3D: `hand: Marker3D`, `set_motion(speed01: float)`, `set_action(a: StringName)` (&"", &"chop", &"wash", &"roll"),
-  `set_carrying(on: bool)`, `play_dash()`, `cheer()`
+  `set_carrying(on: bool)`, `play_dash()`, `cheer()`, `set_aiming(on: bool)`, `play_throw()`, `play_catch()`
 
 ## scripts/autoload, scripts/ui (owner: UI)
 PlayerSlot (class_name, RefCounted): `index: int, device: int (-1 = keyboard, -2 = bot), connected: bool`
@@ -55,7 +57,8 @@ Game: `goto_menu()`, `goto_lobby()`, `goto_level_select()`, `start_level(level_i
 AudioManager: `play(sfx_name: StringName, at: Vector3 = Vector3.INF)`, `play_music(track: StringName)`, `set_music_urgent(on: bool)`
 SaveManager: `best_stars(level_id: String) -> int`, `best_money(level_id)`, `record(result: Dictionary)`, `setting(key, default)`, `set_setting(key, value)`
 sfx names: chop, chop_done, boil, sizzle, cook_done, burn_warning, burnt, grab, place, deny, trash, pour, wash, wash_done, roll_done,
-  drip_done, serve, order_new, order_expired, dash, bump, countdown, go, time_low, finish, star, ui_move, ui_ok, ui_back, thunder
+  drip_done, serve, order_new, order_expired, dash, bump, countdown, go, time_low, finish, star, ui_move, ui_ok, ui_back, thunder,
+  throw, catch, land, splash_in
 
 ## Command line (owner: GAMEPLAY for the tool, everyone may use it)
 `tools/shot.sh <out.png> [level_id] [seconds] [players]` renders a level with bots and saves a screenshot.

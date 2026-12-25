@@ -4,6 +4,21 @@ class_name CharacterVisual extends Node3D
 var hand: Marker3D
 
 const SIZE: float = 1.08
+const THROW_TIME: float = 0.25
+const CATCH_TIME: float = 0.25
+## Where the item sits when the hands are just carrying.
+const HAND_REST := Vector3(0.0, 0.72, 0.54)
+## The item above the head at the top of a catch.
+const HAND_CATCH := Vector3(0.0, 1.95, -0.15)
+## The fist, seen from the right shoulder, and where the raised item sits from there:
+## out and up, clear of the big head and hats at any facing.
+const FIST := Vector3(0.07, -0.32, 0.04)
+const ITEM_OFF := Vector3(0.14, 0.14, 0.0)
+
+# arm and body angles of the throw: drawn back beside the head, overhead, flung forward
+const BACK_ARM := Vector3(-0.35, 0.0, 2.35)
+const OVER_ARM := Vector3(-2.6, 0.0, 0.95)
+const AHEAD_ARM := Vector3(-1.5, 0.0, 0.3)
 
 var _rig: Node3D
 var _body: Node3D
@@ -25,6 +40,10 @@ var _time: float = 0.0
 var _phase: float = 0.0
 var _dash: float = 0.0
 var _cheer: float = 0.0
+var _aiming: bool = false
+var _aim_blend: float = 0.0
+var _throw: float = 0.0
+var _catch: float = 0.0
 var _hit: float = 0.0
 var _hit_total: float = 0.0
 var _stars: Node3D
@@ -36,7 +55,7 @@ var _head_base: Vector3
 func _init(index: int = 0) -> void:
 	hand = Marker3D.new()
 	hand.name = "Hand"
-	hand.position = Vector3(0.0, 0.72, 0.54)
+	hand.position = HAND_REST
 	_rig = ArtLib.model("characters/char_%d" % posmod(index, 4))
 	_rig.scale = Vector3.ONE * SIZE
 	add_child(_rig)
@@ -83,12 +102,33 @@ func play_dash() -> void:
 	_dash = 0.25
 
 
+## Arm with the item drawn back beside the head while on.
+func set_aiming(on: bool) -> void:
+	_aiming = on
+
+
+func play_throw() -> void:
+	_throw = THROW_TIME
+	_aiming = false
+	_aim_blend = 0.0
+	_catch = 0.0
+
+
+func play_catch() -> void:
+	_catch = CATCH_TIME
+	_throw = 0.0
+
+
 ## Knocked over for `seconds`: falls on the back, sees stars, gets up. Overrides every other pose.
 func play_hit(seconds: float) -> void:
 	_hit_total = maxf(seconds, 0.3)
 	_hit = _hit_total
 	_cheer = 0.0
 	_dash = 0.0
+	_aiming = false
+	_aim_blend = 0.0
+	_throw = 0.0
+	_catch = 0.0
 	if _stars == null:
 		_stars = _make_stars()
 		add_child(_stars)
@@ -100,6 +140,7 @@ func is_hit() -> bool:
 
 func cheer() -> void:
 	_cheer = 1.4
+	_aiming = false
 
 
 func _process(delta: float) -> void:
@@ -160,6 +201,55 @@ func advance(delta: float) -> void:
 			body_rot.x = 0.15 + r * 0.06
 			head_rot.x = -0.05
 
+	# aim, throw and catch lie over walking and carrying; `held_at` is where the item goes
+	var held_at := HAND_REST
+	var held_weight: float = 0.0
+	var body_twist: float = 0.0
+	var lean: float = 0.0
+	var stretch := Vector2.ZERO  # left and right arm
+	_aim_blend = lerpf(_aim_blend, 1.0 if _aiming else 0.0, 1.0 - exp(-20.0 * delta))
+	if _aim_blend < 0.002:
+		_aim_blend = 0.0
+	var throwing: float = 0.0
+	if _throw > 0.0:
+		_throw = maxf(_throw - delta, 0.0)
+		throwing = 1.0 - _throw / THROW_TIME
+	var pose: float = maxf(_aim_blend, 1.0 - smoothstep(0.6, 1.0, throwing) if throwing > 0.0 else 0.0)
+	if pose > 0.0:
+		var swing_arm: Vector3 = BACK_ARM
+		var twist: float = 0.4
+		var tilt: float = -0.22
+		if throwing > 0.0:
+			var up: float = clampf(throwing / 0.25, 0.0, 1.0)
+			var down: float = clampf((throwing - 0.25) / 0.3, 0.0, 1.0)
+			swing_arm = BACK_ARM.lerp(OVER_ARM, up).lerp(AHEAD_ARM, down)
+			var swing: float = smoothstep(0.05, 0.55, throwing)
+			twist = lerpf(0.4, -0.35, swing)
+			tilt = lerpf(-0.22, 0.4, swing)
+		arm_r = arm_r.lerp(swing_arm, pose)
+		arm_l = arm_l.lerp(Vector3(-1.55, 0.0, -0.4) if throwing < 0.3 else Vector3(-0.5, 0.0, -0.6), pose)
+		body_twist = twist * pose
+		lean = tilt * pose
+		stretch.y = 0.6 * pose
+		leg_l = lerpf(leg_l, -0.4, pose)
+		leg_r = lerpf(leg_r, 0.4, pose)
+		held_weight = _aim_blend
+	if _catch > 0.0:
+		_catch = maxf(_catch - delta, 0.0)
+		var c: float = 1.0 - _catch / CATCH_TIME
+		var up: float = smoothstep(0.0, 0.2, c) * (1.0 - smoothstep(0.65, 1.0, c))
+		arm_l = arm_l.lerp(Vector3(-0.45, 0.0, -2.55), up)
+		arm_r = arm_r.lerp(Vector3(-0.45, 0.0, 2.55), up)
+		stretch = Vector2.ONE * 0.4 * up
+		body_pos.y += sin(c * PI) * 0.16
+		head_rot.x -= 0.18 * up
+		held_at = HAND_CATCH + Vector3(0.0, sin(c * PI) * 0.16, 0.0)
+		held_weight = up
+	body_rot.x += lean
+	body_rot.y += body_twist
+	head_rot.x -= lean * 0.6
+	head_rot.y -= body_twist * 0.9
+
 	if _cheer > 0.0:
 		_cheer -= delta
 		var hop: float = absf(sin(_cheer * 9.0))
@@ -185,6 +275,12 @@ func advance(delta: float) -> void:
 	_leg_r.rotation.x = leg_r
 	_arm_l.rotation = arm_l
 	_arm_r.rotation = arm_r
+	# short arms reach a little further so the throw shows past the big head
+	_arm_l.scale.y = 1.0 + stretch.x
+	_arm_r.scale.y = 1.0 + stretch.y
+	if held_weight > 0.0 and _catch <= 0.0:
+		held_at = _fist() + ITEM_OFF
+	hand.position = HAND_REST.lerp(held_at, held_weight)
 
 	_apply_hit(delta)
 
@@ -196,6 +292,12 @@ func advance(delta: float) -> void:
 		_blink_in = 2.0 + fposmod(_time * 1.7, 2.5)
 	for e: Node3D in _eyes:
 		e.scale.y = 0.12 if _hit > 0.0 else (0.35 if _cheer > 0.0 else lid)
+
+
+## The right fist in this node's space, following body and arm.
+func _fist() -> Vector3:
+	var at: Vector3 = _body.transform * (_arm_r.transform * FIST)
+	return _rig.transform * ((_body.get_parent() as Node3D).transform * at)
 
 
 ## Runs after the normal pose so that whatever was playing resumes by itself.
