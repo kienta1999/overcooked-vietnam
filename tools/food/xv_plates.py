@@ -194,7 +194,7 @@ def bot_gao(state):
 
 
 XEO = {
-    "cooked": ("#ffc41f", "#ee9208", "#b85c06", "#ffe37a"),
+    "cooked": ("#ffc41f", "#ee9208", "#a84a04", "#ffe37a"),
     "burnt": ("#4a2a10", "#24130a", "#120905", "#6a4018"),
 }
 
@@ -204,7 +204,7 @@ def crepe(state, open_h=0.075, rx=0.2, ry=0.19, seed=0):
     main, dark, edge, hi = [rgb(h) for h in XEO[state]]
     mat = MATTE if state == "burnt" else GLOSS
     me = Mesh()
-    na, ns = 26, 7
+    na, ns = 40, 9
 
     def layer(top, lift, under):
         rows = []
@@ -213,7 +213,7 @@ def crepe(state, open_h=0.075, rx=0.2, ry=0.19, seed=0):
             row = []
             for i in range(na + 1):
                 a = math.pi * i / na
-                j = 1 + (0.035 * noise(a * 3, seed, lift, 2.6) + (0.02 if i % 2 else -0.02)) * (1 if k == ns else 0)
+                j = 1 + (0.035 * noise(a * 3, seed, lift, 2.6) + (0.022 if i % 2 else -0.022)) * (1 if k == ns else 0)
                 x, y = math.cos(a) * rx * s * j, ry * 0.5 - math.sin(a) * ry * s * j
                 h = 0.008
                 if top:
@@ -223,8 +223,10 @@ def crepe(state, open_h=0.075, rx=0.2, ry=0.19, seed=0):
                 col = mix(main, dark, max(0, v) * 1.5)
                 if v < -0.45:
                     col = hi
-                if s > 0.72:
-                    col = mix(col, edge, (s - 0.72) * 4.0)
+                if s > 0.7:
+                    col = mix(col, edge, (s - 0.7) * 4.0)
+                    if k == ns - 1 and i % 3 == 0:
+                        col = hi  # lacy holes just inside the crisp rim
                 if under:
                     col, h = mix(hi, main, 0.3), h - 0.006
                 row.append(me.vert((x, y, h), col))
@@ -237,6 +239,18 @@ def crepe(state, open_h=0.075, rx=0.2, ry=0.19, seed=0):
     layer(False, 0.0, False)
     layer(True, open_h, False)
     layer(True, open_h, True)
+    if state == "cooked":  # crisp rim of the folded half, with lacy beads
+        lip = []
+        for i in range(na + 1):
+            a = math.pi * i / na
+            h = 0.012 + open_h * max(0.0, math.sin(a)) ** 0.55 * math.sin(math.pi * 0.62) ** 0.9
+            lip.append(Vector((math.cos(a) * rx, ry * 0.5 - math.sin(a) * ry, h)))
+        me.add(tube(lip, lambda t: 0.004 + 0.006 * math.sin(math.pi * t), 6, edge, mat, 0.6))
+        r = rnd(seed + 9)
+        for i in range(1, na, 2):
+            p = lip[i]
+            me.add(crumb(r.uniform(0.012, 0.02), edge if i % 4 == 1 else dark, 1.4),
+                   pos=(p.x * 1.02, p.y - 0.004, p.z + r.uniform(-0.004, 0.004)), rot=(0, 0, r.uniform(0, 180)))
     fold = [Vector((rx * (-0.98 + 1.96 * t / 10), ry * 0.5 + 0.003, 0.012)) for t in range(11)]
     me.add(tube(fold, lambda t: 0.004 + 0.009 * math.sin(math.pi * t), 7, dark, mat))
     return me
@@ -342,65 +356,66 @@ def ga_whole(state):
         return mix(mix(skin, dark, max(0, -z) * 0.8 + max(0, v) * 0.35), hi, max(0, z - 0.45) * 1.3)
 
     me = Mesh()
-    me.add(blob(0.15, 0.102, 0.078, 0.95, 0.95, 26, 14, col, mat, 0.03, 22), pos=(-0.035, 0, 0.078))
+    body = blob(0.15, 0.125, 0.095, 0.95, 0.95, 32, 18, col, mat, 0.025, 22)
+    for i, v in enumerate(body.v):  # two breast halves with a crease between
+        groove = math.exp(-(v.y / 0.016) ** 2) * max(0.0, v.z / 0.095)
+        v.z -= 0.016 * groove
+        body.c[i] = mix(body.c[i], dark, groove * 0.55)
+    me.add(body, pos=(-0.04, 0, 0.095))
+    leg_col = mix(skin, dark, 0.5)
     for s in (-1, 1):
-        # drumstick: thigh against the body, bone tip pointing right and up
-        path = catmull([(0.03, s * 0.07, 0.08), (0.105, s * 0.088, 0.115), (0.165, s * 0.05, 0.12),
-                        (0.215, s * 0.006, 0.125)], 16)
-        me.add(tube(path, lambda t: 0.016 + 0.046 * max(0.0, math.sin(math.pi * min(1.0, t * 1.15 + 0.12))) ** 1.5, 12,
-                    lambda t, a, s=s: mix(mix(skin, dark, 0.45 + 0.1 * s), dark, max(0, -math.sin(a)) * 0.6), mat))
+        path = catmull([(0.015, s * 0.098, 0.068), (0.095, s * 0.13, 0.1), (0.165, s * 0.095, 0.145),
+                        (0.225, s * 0.068, 0.185)], 18)
+        me.add(tube(path, lambda t: 0.015 + 0.05 * max(0.0, math.sin(math.pi * min(1.0, t * 1.2 + 0.14))) ** 1.7, 14,
+                    lambda t, a: mix(mix(leg_col, hi, max(0.0, math.sin(a)) * 0.45), dark, max(0, -math.sin(a)) * 0.5),
+                    mat))
         end = path[-1]
+        d = (path[-1] - path[-3]).normalized()
+        tip = end + d * 0.03
+        me.add(tube([end, tip], 0.012, 8, bone, mat))
         for k in (-1, 1):
-            me.add(blob(0.021, 0.019, 0.018, nu=10, nv=6, color=bone, mat=mat), pos=(end.x + 0.018, end.y + k * 0.014, end.z + 0.004))
-        wing = catmull([(-0.06, s * 0.108, 0.11), (-0.005, s * 0.142, 0.08), (-0.09, s * 0.135, 0.062),
-                        (-0.135, s * 0.095, 0.08)], 14)
-        me.add(tube(wing, lambda t: 0.029 - 0.014 * t, 8, mix(skin, dark, 0.25), mat, 0.8))
-    return _ground(Mesh().add(me, rot=(0, 0, -78)))
+            me.add(blob(0.019, 0.019, 0.018, nu=10, nv=6, color=bone, mat=mat), pos=(tip.x, tip.y + k * 0.013, tip.z))
+        wing = catmull([(-0.085, s * 0.118, 0.12), (-0.01, s * 0.16, 0.085), (-0.085, s * 0.166, 0.055),
+                        (-0.15, s * 0.118, 0.08)], 14)
+        me.add(tube(wing, lambda t: 0.031 - 0.016 * t, 9, leg_col, mat, 0.8))
+    return _ground(Mesh().add(me, rot=(0, 0, -32)))
 
 
-def shred(length, width, col, mat=GLOSS, bend=0.012):
-    """A torn strip of chicken."""
-    path = catmull([(-length / 2, 0, 0), (-length * 0.15, bend, 0.012), (length * 0.2, bend * 0.4, 0.011),
-                    (length / 2, -bend, 0)], 7)
-    return tube(path, lambda t: width * (0.55 + 0.45 * math.sin(math.pi * (0.08 + 0.84 * t))), 6, col, mat, 0.75)
+def meat_slice(skin, meat, grain, mat=GLOSS, seed=0):
+    """One slice of poached chicken, long axis along Y, the rounded skin side at +Y."""
+    pts = [(0.036, -0.062), (0.041, -0.02), (0.042, 0.025), (0.033, 0.055), (0.012, 0.07), (-0.014, 0.068),
+           (-0.034, 0.05), (-0.041, 0.015), (-0.038, -0.03), (-0.03, -0.064), (0.0, -0.072)]
 
+    def col(p, c, s):
+        x, y, _ = p
+        if s > 0.9:
+            return mix(meat, grain, 0.75)  # a warm outline keeps neighbours apart
+        return mix(meat, grain, max(0.0, math.sin(y * 120 + x * 70 + seed)) * 0.45 * s)
 
-def meat_slice(skin, meat, mat=GLOSS, seed=0):
-    """Slice across the breast: white meat, a band of golden skin down one long side."""
-    def col(x, y, z):
-        if x < -0.45:
-            return skin
-        return mix(meat, rgb("#e9bd80"), 0.55) if math.sin(y * 9 + x * 4 + seed) > 0.7 else meat
-
-    return blob(0.03, 0.06, 0.015, 0.7, 0.6, 16, 14, col, mat, 0.05, 45, seed)
+    me = slab(pts, 0.018, [(k, meat) for k in (0.0, 0.25, 0.45, 0.62, 0.77, 0.88, 0.93)], mat, col, dome=0.25)
+    rim = catmull([(0.043, 0.012, 0.011), (0.034, 0.055, 0.012), (0.011, 0.072, 0.013), (-0.016, 0.07, 0.013),
+                   (-0.036, 0.051, 0.012), (-0.043, 0.012, 0.011)], 16)
+    me.add(tube(rim, lambda t: 0.008 + 0.009 * math.sin(math.pi * t), 8, skin, mat, 0.95))
+    return me
 
 
 def sliced_chicken(state="cooked"):
-    """Com ga Hoi An: a mound of torn white strips, some with golden skin, resting on z = 0."""
+    """Com ga: six overlapping slices fanned left to right, over a mound that falls away at the sides."""
     burnt = state == "burnt"
-    skin = rgb("#2a170b") if burnt else rgb("#ffae08")
-    meat, meat2 = (rgb("#6a4526"), rgb("#2c1a0e")) if burnt else (rgb("#fffaea"), rgb("#ffe7b8"))
+    skin = rgb("#1e1008") if burnt else rgb("#ffa800")
+    meat, grain = (rgb("#6a4526"), rgb("#3a2414")) if burnt else (rgb("#ffedc4"), rgb("#e3a860"))
     mat = MATTE if burnt else GLOSS
     me = Mesh()
-    r = rnd(17)
-    n = 40
-    for i in range(n):
-        d, a = math.sqrt((i + 0.5) / n), i * 2.39996
-        x, y = math.cos(a) * d * 0.105, math.sin(a) * d * 0.072
-        z = 0.008 + 0.068 * (1 - d * d)
-        col = skin if i % 7 == 1 else (meat if i % 3 else meat2)
-        # strips lie across the mound, drooping outwards
-        me.add(shred(r.uniform(0.072, 0.1), r.uniform(0.0105, 0.015), col, mat, r.uniform(-0.016, 0.016)),
-               pos=(x, y, z), rot=(r.uniform(-12, 12), x * 190, math.degrees(a) + r.uniform(35, 145)))
-    for i in range(3):
-        me.add(meat_slice(skin, meat, mat, i), pos=((i - 1) * 0.064, -0.006 - 0.008 * abs(i - 1), 0.08 - 0.006 * abs(i - 1)),
-               rot=(14, (i - 1) * 16 - 14, -(i - 1) * 24 - 8))
+    for i in range(6):
+        t = i - 2.5
+        me.add(meat_slice(skin, meat, grain, mat, i), pos=(t * 0.048, -0.006 * t * t * 0.5, 0.032 - 0.0042 * t * t + i * 0.002),
+               rot=(8, -20 + t * 9, -t * 9))
     return me
 
 
 def ga_chopped(state):
     if state != "raw":
-        me = Mesh().add(sliced_chicken(state), scale=1.55)
+        me = Mesh().add(sliced_chicken(state), scale=1.4)
         return _soft(_ground(me), 0.22)
     skin, meat, meat2, bone = rgb("#ffdcc0"), rgb("#f59c90"), rgb("#e87874"), rgb("#fff4e0")
     me = Mesh()
@@ -515,38 +530,47 @@ def tuong_dau():
 # ---------------------------------------------------------------- rolls
 
 def steamed_roll(length=0.27, r=0.046, seed=0, filled=True):
-    """One banh cuon lying along X, base at z = 0: a soft, flat white tube with the mince showing through."""
+    """One banh cuon lying along X, base at z = 0: a soft, wide, glossy parcel with the filling showing through."""
     me = Mesh()
     rr = rnd(seed)
     n = 18
-
     if filled:
-        for i in range(26):
-            x = -0.38 * length + 0.76 * length * (i + 0.5) / 26
-            me.add(crumb(rr.uniform(0.012, 0.019), rgb(("#8a5430", "#c08a50", "#e0b486", "#4a2c1c")[i % 4]), 1.8),
-                   pos=(x, rr.uniform(-0.3, 0.3) * r, r * rr.uniform(0.8, 1.02)),
-                   rot=(rr.uniform(-30, 30), 0, rr.uniform(0, 180)))
+        ear, ear2, pork = rgb("#4a2a1c"), rgb("#70452a"), rgb("#d69c60")
+        for i in range(6):  # wood ear: dark flat curls
+            x = -0.34 * length + 0.68 * length * (i + 0.5) / 6
+            me.add(blob(0.019, 0.012, 0.007, nu=9, nv=5, color=ear if i % 2 else ear2, mat=GLOSS, bump=0.4, bf=55, seed=i + seed),
+                   pos=(x, rr.uniform(-0.45, 0.45) * r, r * 0.9), rot=(rr.uniform(-15, 15), 0, rr.uniform(0, 180)))
+        for i in range(10):
+            me.add(crumb(0.012, pork), pos=(rr.uniform(-0.4, 0.4) * length, rr.uniform(-0.5, 0.5) * r, r * 0.85),
+                   rot=(0, 0, rr.uniform(0, 180)))
+        for s in (-1, 1):  # the ends are open
+            for i in range(5):
+                me.add(crumb(0.016, ear if i % 2 else pork, 1.8),
+                       pos=(s * length * 0.5, (i - 2) * r * 0.27, r * (0.55 + 0.12 * (i % 2))), rot=(0, 0, i * 50))
 
     def rad(t):
-        return r * (0.86 + 0.14 * min(1, math.sin(math.pi * (0.05 + 0.9 * t)) * 2)) * (1 + 0.035 * math.sin(t * 19 + seed))
+        return r * (1.0 + 0.07 * math.sin(t * 17 + seed) - 0.12 * max(0.0, abs(t - 0.5) * 2 - 0.8) * 5)
 
     def col(t, a):
-        fold = 0.5 + 0.5 * math.sin(t * 13 + a * 2 + seed)
-        al = 0.7 if (filled and math.sin(a) > 0.35 and 0.07 < t < 0.93) else 0.96
-        return mix(rgb("#f4f2ea", al), rgb("#ffffff", al + 0.07), fold)
+        fold = 0.5 + 0.5 * math.sin(t * 11 + a * 2 + seed)
+        al = 0.68 if (filled and math.sin(a) > 0.5 and 0.08 < t < 0.92) else 0.94
+        return mix(rgb("#eef1ee", al), rgb("#ffffff", al + 0.06), fold)
 
-    shell = [Vector((-length / 2 + length * k / n, 0.004 * math.sin(k / n * 5 + seed), r * 0.66)) for k in range(n + 1)]
-    me.add(tube(shell, rad, 14, col, CLEAR, 0.66, 0.35))
-    seam = [p + Vector((0, -r * 0.6 + 0.008 * math.sin(k * 0.8), r * 0.54)) for k, p in enumerate(shell[2:-2])]
-    me.add(tube(seam, 0.0045, 4, rgb("#ffffff"), GLOSS, 0.7))
+    shell = [Vector((-length / 2 + length * k / n, 0.007 * math.sin(k / n * 5 + seed), r * 0.62)) for k in range(n + 1)]
+    me.add(tube(shell, rad, 16, col, CLEAR, 0.6, 0.12))
+    flap = [Vector((p.x, p.y - r * 0.82 + 0.012 * math.sin(k * 0.55 + seed), r * 0.84)) for k, p in enumerate(shell)]
+    me.add(tube(flap, lambda t: 0.004 + 0.01 * math.sin(math.pi * t), 6, rgb("#fbfaf3"), GLOSS, 0.45))
+    for t0, t1 in ((3, 8), (11, 15)):  # wet highlights
+        shine = [shell[k] + Vector((0, r * 0.3, r * 0.6)) for k in range(t0, t1)]
+        me.add(tube(shine, lambda t: 0.001 + 0.006 * math.sin(math.pi * t), 5, rgb("#ffffff"), GLOSS, 0.4))
     return me
 
 
 def cuon_nong():
     me = Mesh()
-    for i, (x, y, z, rz) in enumerate(((0.0, -0.085, 0.0, 6), (-0.01, 0.005, 0.0, -2), (0.012, 0.092, 0.0, 4),
-                                       (0.0, 0.01, 0.052, -16))):
-        me.add(steamed_roll(0.33, 0.052, i), pos=(x, y, z), rot=(0, 0, rz))
+    for i, (x, y, z, rz) in enumerate(((0.0, -0.11, 0.0, 6), (-0.01, 0.0, 0.0, -2), (0.012, 0.11, 0.0, 4),
+                                       (0.0, 0.005, 0.052, -16))):
+        me.add(steamed_roll(0.33, 0.056, i), pos=(x, y, z), rot=(0, 0, rz))
     return _soft(_ground(me), 0.3)
 
 
@@ -597,8 +621,8 @@ def plate_goi_cuon_chay():
 def pl_cuon():
     me = Mesh()
     me.add(leaf_round(0.175, 0, 4), pos=(-0.035, -0.015, BOTTOM), rot=(0, 0, 20), scale=(1.05, 1.02, 1))
-    for i, (x, y, z, rz) in enumerate(((-0.1, 0.012, 0, 100), (-0.033, -0.025, 0, 88), (0.036, -0.045, 0, 74))):
-        me.add(steamed_roll(0.26, 0.043, i), pos=(x, y, Z + 0.006), rot=(0, 0, rz))
+    for i, (x, y, z, rz) in enumerate(((-0.132, 0.015, 0, 100), (-0.035, -0.022, 0, 88), (0.058, -0.045, 0, 74))):
+        me.add(steamed_roll(0.29, 0.051, i), pos=(x, y, Z + 0.006), rot=(0, 0, rz))
     return _soft(me, 0.28)
 
 
@@ -618,9 +642,9 @@ def pl_shallot():
     cols = [rgb("#c9720c"), rgb("#e89a1c"), rgb("#8f4706")]
     r = rnd(41)
     for i in range(46):
-        x = r.uniform(-0.125, 0.065)
-        y = r.uniform(-0.07, 0.04) - (x + 0.03) * 0.3
-        me.add(crumb(r.uniform(0.01, 0.017), cols[i % 3], 1.6), pos=(x, y, Z + 0.069 + r.uniform(0, 0.006)),
+        x = r.uniform(-0.155, 0.085)
+        y = r.uniform(-0.07, 0.045) - (x + 0.03) * 0.3
+        me.add(crumb(r.uniform(0.01, 0.017), cols[i % 3], 1.6), pos=(x, y, Z + 0.072 + r.uniform(0, 0.006)),
                rot=(r.uniform(-25, 25), r.uniform(-25, 25), r.uniform(0, 180)))
     return me
 
@@ -684,7 +708,7 @@ def pl_rice_yellow():
 def pl_ga():
     """Around z = 0 = plate: the raised slices lie over the rice."""
     me = _soft(Mesh(), 0.22)
-    me.add(sliced_chicken(), pos=(-0.012, 0.0, Z + 0.076), rot=(10, 0, 0), scale=1.08)
+    me.add(sliced_chicken(), pos=(-0.012, -0.004, Z + 0.088), rot=(12, 0, 0), scale=1.02)
     return me
 
 
@@ -724,14 +748,14 @@ XEO_AT = (0.012, 0.025, Z)
 
 
 def pl_xeo():
-    return Mesh().add(crepe("cooked", 0.092, 0.198, 0.2), pos=XEO_AT, rot=(0, 0, -6))
+    return Mesh().add(crepe("cooked", 0.105, 0.232, 0.255), pos=XEO_AT, rot=(0, 0, -5))
 
 
 def pl_xeo_tom():
     """Shrimp spilling from the mouth of the crepe."""
     me = Mesh()
-    for i, (x, y, z, rz, tilt) in enumerate(((-0.11, -0.08, 0.022, 100, 16), (0.005, -0.12, 0.028, 70, 22),
-                                             (0.115, -0.077, 0.022, 130, 16))):
+    for i, (x, y, z, rz, tilt) in enumerate(((-0.125, -0.092, 0.022, 100, 16), (-0.01, -0.132, 0.028, 70, 22),
+                                             (0.108, -0.1, 0.022, 130, 16))):
         me.add(M.shrimp(rgb("#ff6a28"), rgb("#e02a0a"), rgb("#ffb48c"), rgb("#d41c08"), GLOSS, i), pos=(x, y, Z + z),
                rot=(tilt, 0, rz), scale=0.74)
     return me
@@ -750,19 +774,18 @@ def pl_xeo_gia():
     me = _soft(Mesh(), 0.12)
     r = rnd(51)
     for i in range(30):
-        x = r.uniform(-0.14, 0.14)
-        y = -0.052 - 0.045 * (1 - (x / 0.15) ** 2) + r.uniform(-0.022, 0.02)
+        x = r.uniform(-0.17, 0.16)
+        y = -0.048 - 0.066 * (1 - (x / 0.19) ** 2) + r.uniform(-0.022, 0.02)
         me.add(sprout(i), pos=(x, y, Z + 0.016 + r.uniform(0, 0.022)), rot=(0, r.uniform(-20, 10), -90 + r.uniform(-55, 55)))
     return me
 
 
 def pl_rau_xeo():
+    """A small bunch tucked into the front right corner, clear of the crepe."""
     me = Mesh()
-    me.add(lettuce(8, 0.9), pos=(-0.1, 0.11, Z), rot=(0, 0, 150))
-    me.add(lettuce(9, 0.85), pos=(0.105, 0.11, Z), rot=(0, 0, 35))
-    for i, (col, x, y, a) in enumerate(((M.MINT, -0.12, 0.11, 150), (M.BASIL, -0.05, 0.13, 95), (M.CORI, 0.11, 0.12, 40),
-                                        (M.MINT, 0.05, 0.135, 70))):
-        me.add(M.sprig(0.045, col, i + 41, 0.066, 3), pos=(x, y, Z + 0.035), rot=(0, -14, a))
+    me.add(lettuce(9, 0.62), pos=(0.15, -0.115, Z + 0.004), rot=(0, 0, -15))
+    for i, (col, a) in enumerate(((M.MINT, -55), (M.BASIL, 5), (M.CORI, 50))):
+        me.add(M.sprig(0.03, col, i + 41, 0.048, 2), pos=(0.155, -0.115, Z + 0.022), rot=(0, -14, a))
     return me
 
 
