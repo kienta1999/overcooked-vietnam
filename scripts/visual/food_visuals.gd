@@ -260,6 +260,12 @@ static func _plate(left: Array[String], out: Array) -> void:
 	if _take(left, "goi_cuon") != "":
 		out.append(_at("plate_goi_cuon"))
 		return
+	if _take(left, "goi_cuon_chay") != "":
+		out.append(_at("plate_goi_cuon_chay"))
+		return
+	for dish_plate: Dictionary in XV_PLATES:
+		if _plate_xv(dish_plate, left, out):
+			return
 	var bread: bool = _take(left, "banh_mi") != ""
 	if bread:
 		out.append(_at("bm_bread"))
@@ -272,6 +278,39 @@ static func _plate(left: Array[String], out: Array) -> void:
 			count += 1
 	if bread and count == 4:
 		out.append(_at("bm_garnish", Vector3(0, base, 0)))
+
+
+## Xuyen Viet plates. "sign": ids only this dish puts on a plate. "parts": id -> piece, each with its own
+## place, so nothing moves when the next part arrives. "garnish" only on the fullest version ("full" ids).
+const XV_PLATES: Array[Dictionary] = [
+	{"sign": ["cuon_nong", "nuoc_cham"], "parts": {"cuon_nong": "pl_cuon", "cha": "pl_cha", "nuoc_cham": "pl_cham"},
+		"full": ["cuon_nong", "cha", "nuoc_cham"], "garnish": "pl_shallot"},
+	{"sign": ["nem_lui", "banh_trang", "tuong_dau"], "parts": {"nem_lui": "pl_nem", "banh_trang": "pl_paper",
+		"rau": "pl_rau_nem", "tuong_dau": "pl_peanut"}},
+	{"sign": ["com_nghe", "ga"], "parts": {"com_nghe": "pl_rice_yellow", "ga": "pl_ga", "dua_leo": "pl_cuke_ga",
+		"rau": "pl_rau_ga"}, "full": ["com_nghe", "ga", "dua_leo", "rau"], "garnish": "pl_onion"},
+	{"sign": ["bot_xeo", "tom", "gia"], "parts": {"bot_xeo": "pl_xeo", "tom": "pl_xeo_tom", "gia": "pl_xeo_gia",
+		"rau": "pl_rau_xeo"}},
+	{"sign": ["com_tam", "suon", "trung"], "parts": {"com_tam": "pl_rice_white", "suon": "pl_suon",
+		"trung": "pl_egg", "dua_leo": "pl_cuke_tam"}, "full": ["com_tam", "suon", "trung", "dua_leo"],
+		"garnish": "pl_tam_garnish"},
+]
+
+
+static func _plate_xv(dish_plate: Dictionary, left: Array[String], out: Array) -> bool:
+	var ids: Array = left.map(func(key: String) -> String: return key.get_slice(":", 0))
+	if not dish_plate["sign"].any(func(id: String) -> bool: return ids.has(id)):
+		return false
+	var full: Array = dish_plate.get("full", [])
+	var complete: bool = not full.is_empty() and full.all(func(id: String) -> bool: return ids.has(id))
+	for id: String in dish_plate["parts"]:
+		if _take(left, id) != "":
+			# sliced chicken lies on the rice, or flat on the plate without it
+			var drop: float = -0.085 if id == "ga" and not ids.has("com_nghe") else 0.0
+			out.append(_at(dish_plate["parts"][id], Vector3(0, drop, 0)))
+	if complete:
+		out.append(_at(dish_plate["garnish"]))
+	return true
 
 
 static func _cup(left: Array[String], out: Array) -> void:
@@ -331,6 +370,11 @@ static func _roll(left: Array[String], out: Array) -> void:
 	if _take(left, "goi_cuon") != "":
 		out.append(_at("goi_cuon", Vector3(0, 0.025, 0)))
 		return
-	for pair: Array in [["banh_trang", "roll_paper"], ["bun", "roll_bun"], ["rau", "roll_rau"], ["tom", "roll_shrimp"]]:
+	for id: String in ["cuon_nong", "goi_cuon_chay"]:
+		if _take(left, id) != "":
+			out.append(_at(id, Vector3(0, 0.025, 0)))
+			return
+	for pair: Array in [["banh_trang", "roll_paper"], ["bun", "roll_bun"], ["rau", "roll_rau"], ["tom", "roll_shrimp"],
+			["bot_gao", "roll_sheet"], ["thit_bam", "roll_thit"]]:
 		if _take(left, pair[0]) != "":
 			out.append(_at(pair[1]))

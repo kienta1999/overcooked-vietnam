@@ -1,7 +1,7 @@
 extends Node3D
 ## Contact sheet from the game camera angle.
 ## gd_render --resolution 1920x1080 res://tools/food/sheet.tscn -- <mode> <out.png>
-## modes: items, dishes, steps, dirty, xv_a_items, xv_a_dishes, xv_a_steps
+## modes: items, dishes, steps, dirty, xv_items, xv_dishes, xv_steps (plates), xv_a_items, xv_a_dishes, xv_a_steps (bowls)
 
 const ITEMS: Array[String] = [
 	"banh_pho:whole:raw", "banh_pho:whole:cooked", "banh_pho:whole:burnt", "bun:whole:raw", "bun:whole:cooked",
@@ -27,10 +27,11 @@ func _ready() -> void:
 	var mode: String = args[0] if args.size() > 0 else "items"
 	var out: String = args[1] if args.size() > 1 else "/tmp/sheet.png"
 	var cells: Array = _cells(mode)
-	var cols: int = {"items": 8, "dishes": 3, "steps": 8, "dirty": 4,
+	var cols: int = {"items": 8, "dishes": 3, "steps": 8, "dirty": 4, "xv_items": 7, "xv_dishes": 3, "xv_steps": 8,
 		"xv_a_items": 8, "xv_a_dishes": 4, "xv_a_steps": 8}[mode]
 	var step: Vector2 = {"items": Vector2(0.56, 0.56), "dishes": Vector2(0.68, 0.68), "steps": Vector2(0.62, 0.66),
-		"dirty": Vector2(0.64, 0.64), "xv_a_items": Vector2(0.56, 0.56), "xv_a_dishes": Vector2(0.66, 0.66),
+		"dirty": Vector2(0.64, 0.64), "xv_items": Vector2(0.56, 0.52), "xv_dishes": Vector2(0.62, 0.62),
+		"xv_steps": Vector2(0.62, 0.62), "xv_a_items": Vector2(0.56, 0.56), "xv_a_dishes": Vector2(0.66, 0.66),
 		"xv_a_steps": Vector2(0.62, 0.66)}[mode]
 	var rows: int = ceili(cells.size() / float(cols))
 	for i: int in cells.size():
@@ -95,6 +96,15 @@ func _dish(vessel: String, parts: Array, dirty: bool = false) -> Node3D:
 	var typed: Array[String] = []
 	typed.assign(parts)
 	return Visuals.dish(vessel, typed, dirty)
+
+
+func _book() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/recipes.json"))
+
+
+func _recipe(id: String) -> Node3D:
+	var recipe: Dictionary = _book()[id]
+	return _dish(recipe["vessel"], recipe["parts"])
 
 
 func _cells(mode: String) -> Array:
@@ -162,6 +172,40 @@ func _cells(mode: String) -> Array:
 				["cup", [th, ice]], ["cup", [sr, ice]], ["cup", [sr, th, "nuoc_dua"]], ["cup", ["nuoc_dua", ice]],
 			]:
 				out.append(_dish(d[0], d[1]))
+		"xv_items":
+			for id: String in ["suon", "bot_gao", "thit_bam", "nem_lui", "ga", "bot_xeo"]:
+				for state: String in ["raw", "cooked", "burnt"]:
+					out.append(Visuals.item(id + ":whole:" + state))
+			for key: String in ["ga:chopped:raw", "ga:chopped:cooked", "ga:chopped:burnt", "com_tam", "com_nghe",
+					"tuong_dau", "cuon_nong", "goi_cuon_chay"]:
+				out.append(Visuals.item(key))
+		"xv_dishes":
+			# versions of one dish side by side, three cells to a row
+			for row: Array in [
+				["com_tam_suon", "com_tam_suon_trung", "com_tam"], ["com_ga_khong_rau", "com_ga"],
+				["banh_xeo_chay", "banh_xeo"], ["banh_cuon_khong_cha", "banh_cuon"],
+				["nem_lui_khong_rau", "nem_lui"], ["goi_cuon_rau", "goi_cuon_tom"],
+				["banh_mi_pate", "banh_mi_cha", "banh_mi_thit"],
+			]:
+				for i: int in 3:
+					out.append(_recipe(row[i]) if i < row.size() else Node3D.new())
+		"xv_steps":
+			var book: Dictionary = _book()
+			var seen: Dictionary = {}
+			for id: String in ["com_tam", "com_ga", "banh_xeo", "nem_lui", "banh_cuon", "cuon_nong"]:
+				var parts: Array = book[id]["parts"]
+				for mask: int in range(1, 1 << parts.size()):
+					var subset: Array = []
+					for i: int in parts.size():
+						if mask & (1 << i):
+							subset.append(parts[i])
+					var vessel: String = book[id]["vessel"]
+					if not seen.has([vessel, subset]):
+						seen[[vessel, subset]] = true
+						out.append(_dish(vessel, subset))
+			out.append(_dish("roll", ["cuon_nong"]))
+			out.append(_dish("roll", ["goi_cuon_chay"]))
+			print("subsets built: ", out.size())
 		"dirty":
 			for v: String in ["bowl", "plate", "cup"]:
 				out.append(_dish(v, [], true))
