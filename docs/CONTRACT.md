@@ -59,3 +59,9 @@ sfx names: chop, chop_done, boil, sizzle, cook_done, burn_warning, burnt, grab, 
 
 ## Command line (owner: GAMEPLAY for the tool, everyone may use it)
 `tools/shot.sh <out.png> [level_id] [seconds] [players]` renders a level with bots and saves a screenshot.
+
+## Added with levels 6–10
+- `GameData.HEATERS`, `STOCKS`, `PREPS`: station codes that cook, that give a ready part, and that need work; `prep_kind()`, `heater_code()`, `stock_code()`.
+- `LevelConfig.starts`, `start_of(recipe_id)`; `RecipeBook.is_roll()`, `is_useful()`.
+- `StationVisuals.make(code, variant := -1)`: the variant is for previews; in a level the counter picks its own.
+- `FxVisuals.steam_loop` has a `strong` flag. Sound `whisk`.

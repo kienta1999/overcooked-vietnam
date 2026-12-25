@@ -70,3 +70,33 @@ Additions to the contract (nothing renamed):
 - `Station.on_grab(player)` returns false when nothing could be done (the session then plays `deny` and rumbles).
 - `PlayerInput.new(device, slot)`: when a slot is given the device follows it, so a replacement pad takes over mid level. A disconnected slot stops its cook.
 - `BotDirector.attach(session)` drives every seat whose device is -2.
+## Xuyên Việt (levels 6–10, ten more dishes, simple and complex versions)
+
+Rules:
+
+- Every orderable version is its own recipe with a `family` and a `tier` (1–3). A served vessel must match the ordered version's parts exactly.
+- A level's `starts` says when each version may first be ordered, so a shop opens with the simple ones.
+- Star thresholds assume one order per interval from `first_order_at`, each worth the weighted average price of the versions started by then.
+- Frying and steaming reuse the cooking rules of pots and grills; whisking works like chopping.
+- Interactive tiles stay out of the last two spots of the near row, where the money and clock panels cover them.
+
+Food:
+
+- Bowls and glasses are built by `tools/food/xv_bowls.py`, plates and rolls by `xv_plates.py`.
+- Each ingredient has a fixed spot per dish, so nothing moves as parts are added. A plate with only shared parts (`cha`, `dua_leo`, `rau`) uses the bánh mì positions until a part unique to a dish arrives, so those pieces can move once.
+- Garnish appears only on the fullest version of a dish.
+- `ICONS_ONLY="a,b*" tools/food/make_icons.sh` rebuilds only the matching icons.
+
+Stations and places:
+
+- Counter decorations (about 60% of plain counters, never on the near row) are chosen by level id and tile. They keep the centre clear and cast no shadow.
+- `python3 tools/art/gen_stations.py <names>` and `gen_env.py <names>` rebuild only those models.
+- The camera sees about five units behind the kitchen, so landmarks are miniatures. A theme's `fog` is depth fog that starts behind the kitchen.
+- Moving props (boats, lanterns, foam) use `EnvironmentArt.add_floater`.
+
+Interface and languages:
+
+- `UiLanguage` holds the language list and the first-launch rule: a system set to `vi` gets Vietnamese, everything else English; a saved choice wins. Tests set `UiLanguage.system_language`.
+- To add a language: a column in `data/i18n/strings.csv`, its code in `UiLanguage.CODES`, a `LANG_<CODE>` row, and the `.translation` path in `project.godot`.
+- Every dish family needs `FAMILY_<ID>` and `ABOUT_<ID>` strings.
+- A custom-drawn Control is culled by its own rectangle, so `UiStreet` is sized to everything it draws.
