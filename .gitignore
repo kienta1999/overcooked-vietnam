@@ -3,3 +3,4 @@ build/
 *.tmp
 /shots/
 .claude/worktrees/
+__pycache__/

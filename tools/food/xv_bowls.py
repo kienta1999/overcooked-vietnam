@@ -265,12 +265,11 @@ def jelly_cube(size, col, seed=0):
 
 
 def thach_whole():
-    def col(x, y, z):
-        c = J_GREEN if z < -0.3 else J_WHITE if z < 0.35 else J_RED
-        return mix(c, rgb("#ffffff"), max(0, abs(x) + abs(y) + abs(z) - 1.9) * 0.6)
-
-    me = blob(0.165, 0.12, 0.075, 0.22, 0.22, 40, 22, col, GLOSS)
-    return ground(Mesh().add(me, rot=(0, 0, 14)))
+    """Three big blocks in the colours of the cubes they are cut into. One striped slab looked like melon."""
+    me = Mesh()
+    for i, (x, y, rz) in enumerate(((-0.105, 0.035, 12), (0.02, -0.055, -14), (0.115, 0.06, 20))):
+        me.add(jelly_cube(0.135, (J_GREEN, J_WHITE, J_RED)[i], i), pos=(x, y, 0.0675), rot=(0, 0, rz))
+    return me
 
 
 def thach_chopped():

@@ -420,11 +420,11 @@ def glass_in(z):
 
 
 def glass(dirty=False):
-    body, rim, base = rgb("#d8f2ff", 0.1), rgb("#f4fdff", 0.85), rgb("#bfe2f2", 0.55)
+    body, rim, base = rgb("#b4e6f5", 0.2), rgb("#52c3d9", 0.97), rgb("#8fd3e8", 0.7)
     if dirty:
         body = rgb("#cdbf9c", 0.26)
     prof = [(0, 0.004, base), (0.11, 0.0, base), (0.118, 0.008, rgb("#e8f8ff", 0.75)), (0.119, 0.03, base),
-            (0.121, 0.055, body), (0.13, 0.25, body), (0.139, 0.4, body), (0.142, 0.414, rim), (0.137, 0.422, rim),
+            (0.121, 0.055, body), (0.13, 0.25, body), (0.138, 0.385, body), (0.141, 0.392, rim), (0.143, 0.414, rim), (0.137, 0.422, rim),
             (0.13, 0.414, rim), (0.129, 0.4, body), (0.1105, 0.11, body), (0.105, 0.042, body), (0.09, 0.031, base),
             (0, 0.03, base)]
     me = lathe(prof, 40, CLEAR)

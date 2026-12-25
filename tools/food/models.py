@@ -313,7 +313,7 @@ def loaf(crust, crust_dark, crumb, mat=MATTE, puff=1.0, nu=48, nv=16):
 
 
 def banh_mi(state):
-    cols = {"raw": (rgb("#f7e5bd"), rgb("#ecd29b"), rgb("#fdf3da"), MATTE, 0.94),
+    cols = {"raw": (rgb("#f3c878"), rgb("#d8984a"), rgb("#ffefc4"), MATTE, 0.94),
             "cooked": (rgb("#eea23a"), rgb("#b45a12"), rgb("#ffe4a4"), GLOSS, 1.06),
             "burnt": (rgb("#3e2415"), rgb("#170e09"), rgb("#6e4a2c"), MATTE, 1.0)}[state]
     return Mesh().add(loaf(*cols), rot=(0, 0, 14))
