@@ -34,8 +34,9 @@ static func play(fx_name: StringName, parent: Node3D, at: Vector3) -> void:
 
 
 ## Continuous steam or smoke for a station; toggle with `emitting`.
-static func steam_loop(tint: Color) -> CPUParticles3D:
-	var p := _base(_puff(tint.darkened(0.06), 0.26), 6, 1.4)
+## `strong` is the thick plume of the steamer, rising from a ring so the food stays visible.
+static func steam_loop(tint: Color, strong: bool = false) -> CPUParticles3D:
+	var p := _base(_puff(tint.darkened(0.06), 0.3 if strong else 0.26), 14 if strong else 6, 1.4)
 	p.one_shot = false
 	p.explosiveness = 0.0
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -49,6 +50,15 @@ static func steam_loop(tint: Color) -> CPUParticles3D:
 	p.scale_amount_max = 1.1
 	p.scale_amount_curve = _curve([0.35, 1.0, 1.35])
 	p.color_ramp = _fade(0.34)
+	if strong:
+		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		p.emission_ring_axis = Vector3.UP
+		p.emission_ring_radius = 0.34
+		p.emission_ring_inner_radius = 0.24
+		p.emission_ring_height = 0.05
+		p.initial_velocity_min = 0.45
+		p.initial_velocity_max = 0.7
+		p.color_ramp = _fade(0.55)
 	p.emitting = false
 	return p
 
