@@ -1,0 +1,72 @@
+{
+  "banh_pho": {
+    "code": "a",
+    "chop": false,
+    "heat": "boil"
+  },
+  "thit_bo": {
+    "code": "b",
+    "chop": true,
+    "heat": ""
+  },
+  "hanh": {
+    "code": "h",
+    "chop": true,
+    "heat": ""
+  },
+  "bun": {
+    "code": "n",
+    "chop": false,
+    "heat": "boil"
+  },
+  "gio_heo": {
+    "code": "g",
+    "chop": false,
+    "heat": "boil"
+  },
+  "cha": {
+    "code": "c",
+    "chop": true,
+    "heat": ""
+  },
+  "banh_mi": {
+    "code": "m",
+    "chop": false,
+    "heat": "grill"
+  },
+  "pate": {
+    "code": "p",
+    "chop": false,
+    "heat": ""
+  },
+  "dua_leo": {
+    "code": "d",
+    "chop": true,
+    "heat": ""
+  },
+  "rau": {
+    "code": "r",
+    "chop": false,
+    "heat": ""
+  },
+  "banh_trang": {
+    "code": "t",
+    "chop": false,
+    "heat": ""
+  },
+  "tom": {
+    "code": "o",
+    "chop": false,
+    "heat": "boil"
+  },
+  "sua_dac": {
+    "code": "s",
+    "chop": false,
+    "heat": ""
+  },
+  "da": {
+    "code": "i",
+    "chop": false,
+    "heat": ""
+  }
+}

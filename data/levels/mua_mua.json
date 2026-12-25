@@ -1,0 +1,41 @@
+{
+  "id": "mua_mua",
+  "duration": 240,
+  "interval": 20,
+  "weights": {
+    "pho_bo": 2,
+    "bun_bo": 2,
+    "banh_mi_thit": 2,
+    "goi_cuon_tom": 2,
+    "ca_phe_sua_da": 2
+  },
+  "dishes": {
+    "bowl": 4,
+    "plate": 4,
+    "cup": 3
+  },
+  "events": [
+    {
+      "id": "leak",
+      "every": 40,
+      "duration": 15,
+      "warning": 2
+    },
+    {
+      "id": "blackout",
+      "every": 60,
+      "duration": 8,
+      "warning": 2
+    }
+  ],
+  "layout": [
+    "#abhngcTCCTmpdr#",
+    "P..............G",
+    "P.1..~~..~~..2.G",
+    "P....TTRRTT....V",
+    "F....TTTTTT....V",
+    "H.3..~~..~~..4.T",
+    "W..............T",
+    "#UXBBDDLKKtosiT#"
+  ]
+}

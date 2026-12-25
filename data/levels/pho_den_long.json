@@ -1,0 +1,23 @@
+{
+  "id": "pho_den_long",
+  "duration": 210,
+  "interval": 22,
+  "weights": {
+    "bun_bo": 1,
+    "goi_cuon_tom": 1
+  },
+  "dishes": {
+    "bowl": 3,
+    "plate": 3
+  },
+  "events": [],
+  "layout": [
+    "#ngcTCCTotrTX#",
+    "P............T",
+    "P.1........2.V",
+    "P....TRRT....V",
+    "H.3........4.T",
+    "W............T",
+    "#UTBBTTTDDTTT#"
+  ]
+}

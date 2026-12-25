@@ -1,0 +1,23 @@
+{
+  "id": "cho_dem",
+  "duration": 210,
+  "interval": 22,
+  "weights": {
+    "pho_bo": 1,
+    "goi_cuon_tom": 1
+  },
+  "dishes": {
+    "bowl": 3,
+    "plate": 3
+  },
+  "events": [],
+  "layout": [
+    "#abhCCT..TotrnX#",
+    "P.....T..T.....R",
+    "P.1..........2.R",
+    "F.....T..T.....T",
+    "T.3..........4.V",
+    "W.....T..T.....V",
+    "#UBBTTT..TDDTPP#"
+  ]
+}

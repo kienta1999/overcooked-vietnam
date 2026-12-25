@@ -1,0 +1,17 @@
+{
+  "id": "xe_banh_mi",
+  "duration": 180,
+  "interval": 14,
+  "weights": {
+    "banh_mi_thit": 3,
+    "ca_phe_sua_da": 2
+  },
+  "dishes": {},
+  "events": [],
+  "layout": [
+    "#mpcdrTCCTX#",
+    "G..1....2..V",
+    "G..3....4..V",
+    "#KKLsiTDDTT#"
+  ]
+}

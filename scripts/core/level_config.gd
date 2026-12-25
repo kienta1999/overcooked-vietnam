@@ -1,0 +1,37 @@
+class_name LevelConfig extends RefCounted
+## Static description of one level, read from data/levels/<id>.json.
+
+var id: String
+var duration: float
+var interval: float
+var weights: Dictionary
+var dishes: Dictionary
+var events: Array
+var layout: PackedStringArray
+
+
+static func all_ids() -> Array[String]:
+	var ids: Array[String] = []
+	ids.assign((load("res://data/levels/index.json") as JSON).data as Array)
+	return ids
+
+
+static func load_level(level_id: String) -> LevelConfig:
+	var d: Dictionary = (load("res://data/levels/%s.json" % level_id) as JSON).data
+	var c := LevelConfig.new()
+	c.id = d.id
+	c.duration = d.duration
+	c.interval = d.interval
+	c.weights = d.weights
+	c.dishes = d.dishes
+	c.events = d.events
+	c.layout = PackedStringArray(d.layout as Array)
+	return c
+
+
+func size() -> Vector2i:
+	return Vector2i(layout[0].length(), layout.size())
+
+
+func tile_position(col: int, row: int) -> Vector3:
+	return Vector3(col - (size().x - 1) / 2.0, 0.0, row - (size().y - 1) / 2.0)

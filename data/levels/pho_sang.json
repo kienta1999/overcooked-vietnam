@@ -1,0 +1,19 @@
+{
+  "id": "pho_sang",
+  "duration": 180,
+  "interval": 22,
+  "weights": {
+    "pho_bo": 1
+  },
+  "dishes": {},
+  "events": [],
+  "layout": [
+    "#TabhTCCTX#",
+    "T.........T",
+    "P.1.....2.V",
+    "P...TTT...V",
+    "F.3.....4.T",
+    "T.........T",
+    "#TTBBTTTTT#"
+  ]
+}

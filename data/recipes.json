@@ -1,0 +1,65 @@
+{
+  "pho_bo": {
+    "vessel": "bowl",
+    "price": 50,
+    "patience": 90,
+    "parts": [
+      "banh_pho:whole:cooked",
+      "thit_bo:chopped:raw",
+      "hanh:chopped:raw",
+      "nuoc_pho"
+    ]
+  },
+  "bun_bo": {
+    "vessel": "bowl",
+    "price": 55,
+    "patience": 100,
+    "parts": [
+      "bun:whole:cooked",
+      "gio_heo:whole:cooked",
+      "cha:chopped:raw",
+      "nuoc_hue"
+    ]
+  },
+  "banh_mi_thit": {
+    "vessel": "plate",
+    "price": 25,
+    "patience": 75,
+    "parts": [
+      "banh_mi:whole:cooked",
+      "pate:whole:raw",
+      "cha:chopped:raw",
+      "dua_leo:chopped:raw",
+      "rau:whole:raw"
+    ]
+  },
+  "goi_cuon_tom": {
+    "vessel": "plate",
+    "price": 40,
+    "patience": 90,
+    "parts": [
+      "goi_cuon"
+    ]
+  },
+  "ca_phe_sua_da": {
+    "vessel": "cup",
+    "price": 20,
+    "patience": 60,
+    "parts": [
+      "ca_phe",
+      "sua_dac:whole:raw",
+      "da:whole:raw"
+    ]
+  },
+  "goi_cuon": {
+    "vessel": "roll",
+    "price": 0,
+    "patience": 0,
+    "parts": [
+      "banh_trang:whole:raw",
+      "tom:whole:cooked",
+      "bun:whole:cooked",
+      "rau:whole:raw"
+    ]
+  }
+}
