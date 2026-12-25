@@ -15,7 +15,7 @@ func build_content() -> void:
 	_row("SET_FULLSCREEN", "fullscreen", toggle, off_on, true)
 	_row("SET_VSYNC", "vsync", toggle, off_on, true)
 	_row("SET_QUALITY", "quality", [0, 1, 2], ["OPT_LOW", "OPT_MEDIUM", "OPT_HIGH"], 2)
-	_row("SET_LANGUAGE", "language", ["vi", "en"], ["LANG_VI", "LANG_EN"], "vi")
+	_row("SET_LANGUAGE", "language", UiLanguage.CODES, UiLanguage.name_keys(), UiLanguage.current())
 	_row("SET_FPS", "show_fps", toggle, off_on, false)
 	_row("SET_UNLOCK", "unlock_all", toggle, off_on, false)
 	button("MENU_BACK", Rect2(760, 905, 400, 80), back)

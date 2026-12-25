@@ -10,7 +10,8 @@ func build_content() -> void:
 	title_key = "MENU_HOWTO"
 	plate_rect = Rect2(360, 60, 1200, 960)
 	stage.add_child(UiCanvas.new(_paint, Rect2(Vector2.ZERO, STAGE)))
-	button("MENU_BACK", Rect2(760, 905, 400, 80), back)
+	button("MENU_BACK", Rect2(540, 905, 400, 80), back)
+	button("MENU_DISHES", Rect2(980, 905, 400, 80), _open_dishes)
 
 
 func _paint(c: UiCanvas) -> void:
@@ -30,3 +31,10 @@ func _paint(c: UiCanvas) -> void:
 		UiStyle.text(c, at, str(i + 1), 26, UiStyle.INK, UiStyle.title_font())
 		UiStyle.text(c, at + Vector2(38, 0), tr("HOWTO_%d" % (i + 1)), 28, UiStyle.INK, UiStyle.soft_font(),
 			HORIZONTAL_ALIGNMENT_LEFT, 0, UiStyle.INK, 1000)
+
+
+func _open_dishes() -> void:
+	var back_to := focused()
+	var guide := UiDishGuide.new()
+	guide.closed.connect(func() -> void: focus_item(back_to, true))
+	add_child(guide)

@@ -230,6 +230,21 @@ def s_thunder(v):
     return y * roll * np.minimum(1, (2.4 - x) / .3)
 
 
+def s_whisk(v):
+    """Wires ticking round a steel bowl: light bright taps over a soft swirl, no thud (unlike chop)."""
+    state = rng.bit_generator.state  # leave every other sound exactly as it was
+    d = 0.24
+    x = t(d)
+    swirl = noise(d, 2200, 6500) * np.sin(np.pi * x / d) * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * x))
+    parts = [(0, swirl, .35)]
+    for i, f in enumerate((2350, 2900, 2600)):
+        tink = (sine(f + 90 * v, .07) + .5 * sine((f + 90 * v) * 1.53, .07)) * env(.07, .001, 60)
+        parts.append((.012 + i * .072, tink, .55 - .08 * i))
+    out = mix(*parts)
+    rng.bit_generator.state = state
+    return out
+
+
 SFX = {  # name: (function, variants, peak)
     "chop": (s_chop, 3, .7), "chop_done": (s_chop_done, 1, .6), "boil": (s_boil, 1, .45),
     "sizzle": (s_sizzle, 1, .4), "cook_done": (s_cook_done, 1, .65), "burn_warning": (s_burn_warning, 1, .55),
@@ -240,6 +255,7 @@ SFX = {  # name: (function, variants, peak)
     "bump": (s_bump, 3, .6), "countdown": (s_countdown, 1, .65), "go": (s_go, 1, .7), "time_low": (s_time_low, 1, .55),
     "finish": (s_finish, 1, .75), "star": (s_star, 1, .65), "ui_move": (s_ui_move, 3, .3), "ui_ok": (s_ui_ok, 1, .5),
     "ui_back": (s_ui_back, 1, .45), "thunder": (s_thunder, 1, .75),
+    "whisk": (s_whisk, 3, .45),
 }
 
 
