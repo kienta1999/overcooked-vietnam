@@ -9,10 +9,27 @@ Game nấu ăn co-op món Việt, 1–4 người chơi trên cùng một máy. G
 
 ![Màn Sài Gòn: chợ Bến Thành về đêm](docs/screenshots/sai_gon.jpg)
 
+### Khu phố (màn 1–5)
+
 | | |
 |---|---|
-| ![Màn Hà Nội](docs/screenshots/ha_noi.jpg)<br>Phố cổ Hà Nội | ![Màn Huế](docs/screenshots/hue.jpg)<br>Cố đô Huế |
-| ![Màn Đà Nẵng](docs/screenshots/da_nang.jpg)<br>Biển Đà Nẵng | ![Màn Hội An](docs/screenshots/hoi_an.jpg)<br>Bến sông Hội An |
+| ![1. Quán phở sáng](docs/screenshots/pho_sang.jpg)<br>1. Quán phở sáng | ![2. Xe bánh mì](docs/screenshots/xe_banh_mi.jpg)<br>2. Xe bánh mì |
+| ![3. Chợ đêm](docs/screenshots/cho_dem.jpg)<br>3. Chợ đêm | ![4. Phố đèn lồng](docs/screenshots/pho_den_long.jpg)<br>4. Phố đèn lồng |
+| ![5. Mùa mưa](docs/screenshots/mua_mua.jpg)<br>5. Mùa mưa |  |
+
+### Xuyên Việt (màn 6–10)
+
+| | |
+|---|---|
+| ![6. Phố cổ Hà Nội](docs/screenshots/ha_noi.jpg)<br>6. Phố cổ Hà Nội | ![7. Cố đô Huế](docs/screenshots/hue.jpg)<br>7. Cố đô Huế |
+| ![8. Biển Đà Nẵng](docs/screenshots/da_nang.jpg)<br>8. Biển Đà Nẵng | ![9. Bến sông Hội An](docs/screenshots/hoi_an.jpg)<br>9. Bến sông Hội An |
+| ![10. Hẻm Sài Gòn](docs/screenshots/sai_gon.jpg)<br>10. Hẻm Sài Gòn |  |
+
+### Màn hình khác
+
+| | |
+|---|---|
+| ![Màn hình chính](docs/screenshots/man_hinh_chinh.jpg)<br>Màn hình chính | ![Sảnh chờ](docs/screenshots/sanh_cho.jpg)<br>Sảnh chờ |
 | ![Chọn quán](docs/screenshots/chon_quan.jpg)<br>Chọn quán | ![Phiếu gọi món](docs/screenshots/phieu_goi_mon.jpg)<br>Phiếu gọi món |
 
 33 phiên bản món, từ đơn giản đến đầy đủ:
