@@ -16,13 +16,14 @@
     "plate": 4
   },
   "events": [],
+  "hazard": {"id": "boat", "rows": [2, 4], "dock": 4.0, "cross": 2.5},
   "layout": [
-    "#kdrCCTTxo5X#",
-    "P...........S",
-    "P.1..TTT..2.S",
-    "P...........S",
-    "Y.3..TTT..4.V",
+    "#kdrC---xo5X#",
+    "P....---....S",
+    "P.1..---..2.S",
+    "Y....---....S",
+    "P.3..---..4.V",
     "W...........V",
-    "#UTDDDTTDDTT#"
+    "#TUDD---DDTT#"
   ]
 }

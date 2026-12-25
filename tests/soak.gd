@@ -33,7 +33,8 @@ func play_whole_level(level_id: String, players: int) -> void:
 	if results.is_empty():
 		return
 	var r: Dictionary = results[0]
-	gut.p("%s: %s, longest stall %.1f s" % [level_id, r, director.longest_stall])
+	var hits: Array = s.players.map(func(p: Player) -> int: return p.hits)
+	gut.p("%s: %s, longest stall %.1f s, hits %s" % [level_id, r, director.longest_stall, hits])
 	assert_gte(int(r.stars), 1, "at least one star")
 	assert_eq(wrong_counts, 0, "no vessel lost or duplicated")
 	assert_lt(longest_burnt, 30.0, "nothing left burnt on the fire")

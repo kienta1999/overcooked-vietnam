@@ -1,13 +1,17 @@
 class_name LevelValidator extends RefCounted
 ## Checks that a level layout can actually be played.
 
-const FLOOR_CHARS: String = ".~1234"
+const FLOOR_CHARS: String = ".~=1234"
 const STATION_CHARS: String = "TCPGSEAFHJYNQOIZKRBDLVUWX"
 const VESSEL_STACK: Dictionary = {"bowl": "B", "plate": "D", "cup": "L"}
 
 
 static func is_floor(c: String) -> bool:
 	return FLOOR_CHARS.contains(c)
+
+
+## Water: no floor and no station, only an invisible wall.
+const WATER_CHAR: String = "-"
 
 
 ## Returns human readable problems, empty when the level is fine.
@@ -33,7 +37,7 @@ static func validate(level: LevelConfig, book: RecipeBook = null) -> Array[Strin
 				spawns[c] = Vector2i(col, row)
 			elif STATION_CHARS.contains(c) or GameData.id_for_code(c) != "":
 				codes[c] = true
-			elif not (c == "." or c == "~" or c == "#"):
+			elif not (c == "." or c == "~" or c == "=" or c == "#" or c == WATER_CHAR):
 				errors.append("unknown char '%s' at %d,%d" % [c, col, row])
 	if spawns.size() != 4:
 		errors.append("expected 4 spawns, found %d" % spawns.size())
@@ -41,6 +45,7 @@ static func validate(level: LevelConfig, book: RecipeBook = null) -> Array[Strin
 		return errors
 	_check_reachable(level, spawns, errors)
 	_check_starts(level, errors)
+	_check_hazard(level, errors)
 	_check_needs(level, book, codes, errors)
 	return errors
 
@@ -73,7 +78,7 @@ static func _check_reachable(level: LevelConfig, spawns: Dictionary, errors: Arr
 	for row: int in level.layout.size():
 		for col: int in level.layout[row].length():
 			var c: String = level.layout[row][col]
-			if is_floor(c) or c == "#":
+			if is_floor(c) or c == "#" or c == WATER_CHAR:
 				continue
 			var ok: bool = false
 			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
@@ -81,6 +86,27 @@ static func _check_reachable(level: LevelConfig, spawns: Dictionary, errors: Arr
 					ok = true
 			if not ok:
 				errors.append("station '%s' at %d,%d cannot be reached" % [c, col, row])
+
+
+## A train or scooter needs a lane; each boat row needs water with a bank on both sides.
+static func _check_hazard(level: LevelConfig, errors: Array[String]) -> void:
+	if level.hazard.is_empty():
+		return
+	var id: String = String(level.hazard.get("id", ""))
+	match id:
+		"train", "scooter":
+			if not "".join(level.layout).contains("="):
+				errors.append("%s without a lane '='" % id)
+		"boat":
+			for row: Variant in level.hazard.get("rows", []):
+				var line: String = level.layout[int(row)]
+				var left: int = line.find(WATER_CHAR)
+				var right: int = line.rfind(WATER_CHAR)
+				if left < 0 or not is_floor(_char_at(level, Vector2i(left - 1, int(row)))) \
+						or not is_floor(_char_at(level, Vector2i(right + 1, int(row)))):
+					errors.append("boat row %d needs water between two banks" % int(row))
+		_:
+			errors.append("unknown hazard '%s'" % id)
 
 
 static func _check_starts(level: LevelConfig, errors: Array[String]) -> void:

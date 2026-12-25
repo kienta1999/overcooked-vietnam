@@ -3,7 +3,8 @@ class_name UiHud extends CanvasLayer
 
 const MARGIN := Vector2(58, 34)  # 3 % safe area at 1920x1080
 const TICKET_GAP := 12.0
-const EVENT_KEYS := {&"leak": ["EVENT_LEAK_WARN", "EVENT_LEAK_ON"], &"blackout": ["EVENT_DARK_WARN", "EVENT_DARK_ON"]}
+const EVENT_KEYS := {&"leak": ["EVENT_LEAK_WARN", "EVENT_LEAK_ON"], &"blackout": ["EVENT_DARK_WARN", "EVENT_DARK_ON"],
+		&"train": ["EVENT_TRAIN_WARN", "EVENT_TRAIN_ON"], &"scooter": ["EVENT_SCOOTER_WARN", "EVENT_SCOOTER_ON"]}
 
 var session: Node
 var tickets: Dictionary = {}  # order uid -> UiTicket

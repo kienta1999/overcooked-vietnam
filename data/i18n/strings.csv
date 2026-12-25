@@ -170,6 +170,10 @@ EVENT_LEAK_WARN,Sắp dột mưa!,Leak coming!,要漏雨了！,雨漏りしそ�
 EVENT_LEAK_ON,"Trời dột, sàn trơn!",Leaking: slippery floor!,漏雨了，地面湿滑！,雨漏り中、床がすべる！,"비가 새요, 바닥 미끄럼 주의!",หลังคารั่ว พื้นลื่น!
 EVENT_DARK_WARN,Điện chập chờn!,Power flickering!,电压不稳！,電気がチカチカ！,전기가 깜빡여요!,ไฟกะพริบ!
 EVENT_DARK_ON,"Mất điện, bếp đứng!",Blackout: stoves stopped!,停电了，炉灶停火！,停電！コンロが止まった！,정전! 화구가 멈췄어요!,ไฟดับ เตาหยุดทำงาน!
+EVENT_TRAIN_WARN,"Tàu tới, tránh đường ray!","Train coming, clear the tracks!",火车来了，离开铁轨！,列車が来る、線路から離れて！,"기차가 와요, 선로에서 비키세요!",รถไฟมาแล้ว ออกจากราง!
+EVENT_TRAIN_ON,Tàu đang qua!,Train passing!,火车通过中！,列車通過中！,기차 통과 중!,รถไฟกำลังผ่าน!
+EVENT_SCOOTER_WARN,"Xe máy tới, né ra!","Scooter coming, step aside!",摩托车来了，快让开！,バイクが来る、よけて！,"오토바이가 와요, 비키세요!",มอเตอร์ไซค์มา หลบเร็ว!
+EVENT_SCOOTER_ON,Coi chừng xe!,Watch the road!,小心车辆！,バイクに注意！,차 조심!,ระวังรถ!
 TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate,从食材箱拿河粉,食材箱からフォーの麺を取る,재료 상자에서 쌀국수 면을 꺼내세요,หยิบเส้นเฝอจากลังวัตถุดิบ
 TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait,把河粉放进煮锅，等它煮熟,麺を鍋に入れて、ゆで上がるまで待つ,면을 냄비에 넣고 익을 때까지 기다리세요,ใส่เส้นลงหม้อต้มแล้วรอจนสุก
 TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở đã chín vào,Take a bowl and add the cooked noodles,拿一个碗，装入煮好的河粉,どんぶりを取って、ゆでた麺を入れる,그릇을 들고 익은 면을 담으세요,หยิบชามแล้วใส่เส้นที่สุกแล้ว
