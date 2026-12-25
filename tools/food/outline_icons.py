@@ -35,7 +35,7 @@ def sticker(path):
     canvas = Image.new("RGBA", (BIG, BIG))
     canvas.paste(im, ((BIG - im.width) // 2, (BIG - im.height) // 2))
     alpha = np.asarray(canvas.getchannel("A"), dtype=np.float32) / 255
-    solid = np.clip(alpha * 4, 0, 1)
+    solid = np.clip(alpha * 12, 0, 1)  # glass counts as solid too
     out = Image.new("RGBA", (BIG, BIG))
     for r, col in ((DARK_R, DARK), (WHITE_R, (255, 252, 244))):
         layer = Image.new("RGBA", (BIG, BIG), col + (0,))
