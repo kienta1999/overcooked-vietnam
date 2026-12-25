@@ -201,7 +201,7 @@ func _tidy(bot: Player) -> Array:
 		return _grab(_free(null, bot, "X", "", true))
 	if bot.held is DishState:
 		return _grab(_free(null, bot, "W" if (bot.held as DishState).dirty else "T", ""))
-	return []
+	return _grab(_abandoned())
 
 
 func _with_item(job: BotJob, bot: Player, item: ItemState) -> Array:
@@ -273,6 +273,9 @@ func _empty_handed(job: BotJob, bot: Player) -> Array:
 		var at: Station = _station_of(item)
 		if at is HeaterStation and item.heat != ItemState.Heat.RAW:
 			return _grab(at)
+	var forgotten: Station = _abandoned()
+	if forgotten != null:
+		return _grab(forgotten)
 	# 2. Put slow things on the fire first.
 	for part: String in all_parts:
 		var wish: ItemState = ItemState.from_key(part)
@@ -480,6 +483,17 @@ func _claimed_by_other(job: BotJob, s: Station) -> bool:
 		if b.job != null and b.job != job and b.job.claims.values().has(s):
 			return true
 	return false
+
+
+## A stove or board blocked by food that no job knows any more: its cook lost the order meanwhile.
+func _abandoned() -> Station:
+	for s: Station in session.stations:
+		var item: ItemState = s.held as ItemState
+		if item == null or not (s is HeaterStation or s is BoardStation):
+			continue
+		if not _brains.any(func(b: BotBrain) -> bool: return b.job != null and b.job.items.values().has(item)):
+			return s
+	return null
 
 
 func _owned(dish: DishState) -> bool:
