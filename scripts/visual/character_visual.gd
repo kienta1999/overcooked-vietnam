@@ -1,19 +1,178 @@
 class_name CharacterVisual extends Node3D
-## STUB - owner: ART.
+## Cook character with procedural animation. Faces +Z, about 1.4 m tall.
+
 var hand: Marker3D
-func _init() -> void:
-	var m := MeshInstance3D.new()
-	var c := CapsuleMesh.new()
-	c.radius = 0.35
-	c.height = 1.4
-	m.mesh = c
-	m.position.y = 0.7
-	add_child(m)
+
+const SIZE: float = 1.08
+
+var _rig: Node3D
+var _body: Node3D
+var _head: Node3D
+var _eyes: Array[Node3D] = []
+var _arm_l: Node3D
+var _arm_r: Node3D
+var _leg_l: Node3D
+var _leg_r: Node3D
+var _knife: Node3D
+var _sponge: Node3D
+
+var _speed: float = 0.0
+var _speed_smooth: float = 0.0
+var _action: StringName = &""
+var _carrying: bool = false
+var _carry_blend: float = 0.0
+var _time: float = 0.0
+var _phase: float = 0.0
+var _dash: float = 0.0
+var _cheer: float = 0.0
+var _blink_in: float = 2.0
+var _body_base: Vector3
+var _head_base: Vector3
+
+
+func _init(index: int = 0) -> void:
 	hand = Marker3D.new()
-	hand.position = Vector3(0, 0.8, 0.5)
+	hand.name = "Hand"
+	hand.position = Vector3(0.0, 0.72, 0.54)
+	_rig = ArtLib.model("characters/char_%d" % posmod(index, 4))
+	_rig.scale = Vector3.ONE * SIZE
+	add_child(_rig)
 	add_child(hand)
-func set_motion(_speed01: float) -> void: pass
-func set_action(_a: StringName) -> void: pass
-func set_carrying(_on: bool) -> void: pass
-func play_dash() -> void: pass
-func cheer() -> void: pass
+	_body = ArtLib.find(_rig, "Body")
+	_head = ArtLib.find(_rig, "Head")
+	_eyes = [ArtLib.find(_rig, "EyeL"), ArtLib.find(_rig, "EyeR")]
+	_arm_l = ArtLib.find(_rig, "ArmL")
+	_arm_r = ArtLib.find(_rig, "ArmR")
+	_leg_l = ArtLib.find(_rig, "LegL")
+	_leg_r = ArtLib.find(_rig, "LegR")
+	_knife = ArtLib.find(_rig, "Knife")
+	_sponge = ArtLib.find(_rig, "Sponge")
+	_body_base = _body.position
+	_head_base = _head.position
+	_knife.owner = null
+	_sponge.owner = null
+	_knife.reparent(_arm_r, false)
+	_knife.position = Vector3(0.1, -0.31, 0.06)
+	_sponge.reparent(_arm_r, false)
+	_sponge.position = Vector3(0.08, -0.34, 0.08)
+	_knife.visible = false
+	_sponge.visible = false
+	_time = index * 0.73
+	_blink_in = 1.0 + index * 0.6
+
+
+func set_motion(speed01: float) -> void:
+	_speed = clampf(speed01, 0.0, 1.0)
+
+
+func set_action(a: StringName) -> void:
+	_action = a
+	if _knife != null:
+		_knife.visible = a == &"chop"
+		_sponge.visible = a == &"wash"
+
+
+func set_carrying(on: bool) -> void:
+	_carrying = on
+
+
+func play_dash() -> void:
+	_dash = 0.25
+
+
+func cheer() -> void:
+	_cheer = 1.4
+
+
+func _process(delta: float) -> void:
+	advance(delta)
+
+
+## Steps the animation; also used by previews to freeze a pose.
+func advance(delta: float) -> void:
+	_time += delta
+	var k: float = 1.0 - exp(-14.0 * delta)
+	_speed_smooth = lerpf(_speed_smooth, _speed, k)
+	_carry_blend = lerpf(_carry_blend, 1.0 if _carrying else 0.0, k)
+	_phase += delta * lerpf(6.0, 15.0, _speed_smooth)
+	var run: float = smoothstep(0.02, 0.35, _speed_smooth)
+	var idle: float = 1.0 - run
+	var step: float = sin(_phase)
+	var breathe: float = sin(_time * 2.4)
+
+	var body_pos: Vector3 = _body_base
+	var body_rot := Vector3.ZERO
+	var body_scale := Vector3.ONE
+	# the head tips back a little so faces read from the high camera
+	var head_rot := Vector3(-0.22 + sin(_time * 1.1) * 0.03 * idle, sin(_time * 0.7) * 0.12 * idle, 0.0)
+	body_pos.y += breathe * 0.008 * idle + absf(cos(_phase)) * 0.055 * run
+	body_scale.y += breathe * 0.012 * idle
+	body_rot.x = 0.17 * run * _speed_smooth
+	body_rot.z = step * 0.07 * run
+	head_rot.x -= 0.12 * run
+
+	var leg_l := step * 0.85 * run
+	var leg_r := -step * 0.85 * run
+	var arm_l := Vector3(-step * 0.8 * run, 0.0, -0.10 - 0.015 * breathe)
+	var arm_r := Vector3(step * 0.8 * run, 0.0, 0.10 + 0.015 * breathe)
+
+	if _carry_blend > 0.001:
+		arm_l = arm_l.lerp(Vector3(-1.45, 0.0, 0.16), _carry_blend)
+		arm_r = arm_r.lerp(Vector3(-1.45, 0.0, -0.16), _carry_blend)
+
+	match _action:
+		&"chop":
+			var c: float = fposmod(_time * 3.2, 1.0)
+			var lift: float = c / 0.7 if c < 0.7 else 1.0 - (c - 0.7) / 0.3
+			arm_r = Vector3(-0.85 - lift * 0.9, 0.0, -0.05)
+			arm_l = Vector3(-1.0, 0.0, 0.28)
+			body_rot.x = 0.16 - lift * 0.05
+			head_rot.x = -0.05
+		&"wash":
+			var w: float = _time * 11.0
+			arm_r = Vector3(-1.05 + sin(w) * 0.16, 0.0, -0.18 + cos(w) * 0.2)
+			arm_l = Vector3(-1.05, 0.0, 0.25)
+			body_rot.x = 0.2
+			body_rot.z += sin(w) * 0.03
+			head_rot.x = -0.05
+		&"roll":
+			var r: float = sin(_time * 6.0)
+			arm_l = Vector3(-1.05 + r * 0.3, 0.0, 0.18)
+			arm_r = Vector3(-1.05 + r * 0.3, 0.0, -0.18)
+			body_rot.x = 0.15 + r * 0.06
+			head_rot.x = -0.05
+
+	if _cheer > 0.0:
+		_cheer -= delta
+		var hop: float = absf(sin(_cheer * 9.0))
+		body_pos.y += hop * 0.14
+		arm_l = Vector3(-0.25, 0.0, -2.35 - hop * 0.25)
+		arm_r = Vector3(-0.25, 0.0, 2.35 + hop * 0.25)
+		head_rot = Vector3(-0.32, 0.0, sin(_cheer * 9.0) * 0.08)
+
+	var rig_scale := Vector3.ONE * SIZE
+	if _dash > 0.0:
+		_dash -= delta
+		var d: float = clampf(_dash / 0.25, 0.0, 1.0)
+		rig_scale *= Vector3(1.0 - 0.18 * d, 1.0 - 0.14 * d, 1.0 + 0.34 * d)
+		body_rot.x += 0.35 * d
+
+	_rig.scale = rig_scale
+	_body.position = body_pos
+	_body.rotation = body_rot
+	_body.scale = body_scale
+	_head.position = _head_base
+	_head.rotation = head_rot
+	_leg_l.rotation.x = leg_l
+	_leg_r.rotation.x = leg_r
+	_arm_l.rotation = arm_l
+	_arm_r.rotation = arm_r
+
+	_blink_in -= delta
+	var lid: float = 1.0
+	if _blink_in < 0.12:
+		lid = 0.12
+	if _blink_in < 0.0:
+		_blink_in = 2.0 + fposmod(_time * 1.7, 2.5)
+	for e: Node3D in _eyes:
+		e.scale.y = 0.35 if _cheer > 0.0 else lid

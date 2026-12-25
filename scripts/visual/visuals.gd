@@ -17,21 +17,12 @@ static func item(key: String) -> Node3D:
 static func dish(_vessel: String, parts: Array[String], dirty: bool) -> Node3D:
 	return _box(Vector3(0.45, 0.1 + 0.05 * parts.size(), 0.45), Color.SADDLE_BROWN if dirty else Color.WHITE)
 static func station(code: String) -> Node3D:
-	var n := _box(Vector3(1, 0.9, 1), Color.from_hsv((code.hash() % 100) / 100.0, 0.4, 0.7))
-	var t := Marker3D.new()
-	t.name = "Top"
-	t.position.y = 0.9
-	n.add_child(t)
-	return n
-static func character(_index: int) -> CharacterVisual:
-	return CharacterVisual.new()
-static func environment(_level: LevelConfig) -> Node3D:
-	var n := Node3D.new()
-	var l := DirectionalLight3D.new()
-	l.rotation_degrees = Vector3(-55, 30, 0)
-	l.shadow_enabled = true
-	n.add_child(l)
-	return n
+	return StationVisuals.make(code)
+static func character(index: int) -> CharacterVisual:
+	return CharacterVisual.new(index)
+static func environment(level: LevelConfig) -> Node3D:
+	return EnvironmentVisuals.make(level)
 static func icon(_recipe_id: String) -> Texture2D: return PlaceholderTexture2D.new()
 static func part_icon(_key: String) -> Texture2D: return PlaceholderTexture2D.new()
-static func fx(_fx_name: StringName, _parent: Node3D, _at: Vector3) -> void: pass
+static func fx(fx_name: StringName, parent: Node3D, at: Vector3) -> void:
+	FxVisuals.play(fx_name, parent, at)
