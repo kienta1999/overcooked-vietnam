@@ -82,5 +82,5 @@ func _title(value: String, head: Rect2) -> void:
 	var cut := (words.size() + 1) / 2
 	var lines: Array[String] = [" ".join(words.slice(0, cut)), " ".join(words.slice(cut))]
 	for i in 2:
-		UiStyle.text(self, head.get_center() + Vector2(0, -24 + i * 46), lines[i], 42, Color.WHITE, font,
+		UiStyle.text(self, head.get_center() + Vector2(0, -16 + i * 44), lines[i], 38, Color.WHITE, font,
 			HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, head.size.x - 24)

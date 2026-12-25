@@ -1,6 +1,7 @@
 extends Node
 ## Screenshot tour of every screen:
-## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang]
+## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang] [menus|play]
+## Software rendering is slow: "menus" and "play" are each half of the tour.
 
 var out := "/tmp/shots"
 
@@ -52,53 +53,16 @@ func shot(name_: String) -> void:
 
 
 func _run() -> void:
-	Game.goto_menu()
-	await wait(0.8)
-	await shot("01_title")
-	Game.screen.call("_open_settings")
-	await wait(0.4)
-	await shot("02_settings")
-	(Game.screen.get_child(-1) as UiOverlay).back()
-	Game.screen.call("_open_howto")
-	await wait(0.4)
-	await shot("03_howto")
-	Game.screen.get_child(-1).call("_open_dishes")
-	await wait(0.4)
-	await shot("03_howto_dishes")
-	(Game.screen.get_child(-1).get_child(-1) as UiOverlay).back()
-	(Game.screen.get_child(-1) as UiOverlay).back()
-	Game.screen.call("_open_howto")
-	Game.goto_lobby()
-	await wait(0.5)
-	await shot("04_lobby_empty")
+	var part: String = OS.get_cmdline_user_args()[2] if OS.get_cmdline_user_args().size() > 2 else ""
+	if part != "play":
+		await _menus()
+	if part == "menus":
+		get_tree().quit()
+		return
 	PlayerManager.join(0)
 	PlayerManager.join(-1)
-	UiInput.last_device = 0
-	await wait(1.0)
-	await shot("05_lobby_two")
-	PlayerManager.join(1)
-	PlayerManager.join(2)
-	await wait(1.0)
-	await shot("06_lobby_four")
 	Game.goto_level_select()
 	await wait(0.6)
-	await shot("07_level_select")
-	var select := Game.screen as UiLevelSelect
-	for n: int in [3, 5, 7, 9]:
-		select._centre = true
-		select.focus_item(select.cards[n], true)
-		await wait(1.2)
-		await shot("07_level_select_%02d" % (n + 1))
-	SaveManager.set_setting("unlock_all", true)
-	Game.goto_level_select()
-	await wait(0.6)
-	select = Game.screen as UiLevelSelect
-	for n: int in [6, 9]:
-		select._centre = true
-		select.focus_item(select.cards[n], true)
-		await wait(1.2)
-		await shot("07_open_%02d" % (n + 1))
-	SaveManager.set_setting("unlock_all", false)
 	var loading := UiLoading.new()
 	loading.level_id = "cho_dem"
 	get_tree().root.add_child(loading)
@@ -107,8 +71,8 @@ func _run() -> void:
 	await wait(0.6)
 	await shot("08_loading")
 	loading.queue_free()
-	PlayerManager.remove(PlayerManager.slots[3])
-	PlayerManager.remove(PlayerManager.slots[2])
+	while PlayerManager.slots.size() > 2:
+		PlayerManager.remove(PlayerManager.slots[-1])
 	await Game.start_level("pho_sang")
 	while Game.screen_name != &"level":
 		await get_tree().process_frame
@@ -174,3 +138,53 @@ func _run() -> void:
 	await wait(2.2)
 	await shot("15_results")
 	get_tree().quit()
+
+
+func _menus() -> void:
+	Game.goto_menu()
+	await wait(0.8)
+	await shot("01_title")
+	Game.screen.call("_open_settings")
+	await wait(0.4)
+	await shot("02_settings")
+	(Game.screen.get_child(-1) as UiOverlay).back()
+	Game.screen.call("_open_howto")
+	await wait(0.4)
+	await shot("03_howto")
+	Game.screen.get_child(-1).call("_open_dishes")
+	await wait(0.4)
+	await shot("03_howto_dishes")
+	(Game.screen.get_child(-1).get_child(-1) as UiOverlay).back()
+	(Game.screen.get_child(-1) as UiOverlay).back()
+	Game.screen.call("_open_howto")
+	Game.goto_lobby()
+	await wait(0.5)
+	await shot("04_lobby_empty")
+	PlayerManager.join(0)
+	PlayerManager.join(-1)
+	UiInput.last_device = 0
+	await wait(1.0)
+	await shot("05_lobby_two")
+	PlayerManager.join(1)
+	PlayerManager.join(2)
+	await wait(1.0)
+	await shot("06_lobby_four")
+	Game.goto_level_select()
+	await wait(0.6)
+	await shot("07_level_select")
+	var select := Game.screen as UiLevelSelect
+	for n: int in [3, 5, 7, 9]:
+		select._centre = true
+		select.focus_item(select.cards[n], true)
+		await wait(1.2)
+		await shot("07_level_select_%02d" % (n + 1))
+	SaveManager.set_setting("unlock_all", true)
+	Game.goto_level_select()
+	await wait(0.6)
+	select = Game.screen as UiLevelSelect
+	for n: int in [6, 9]:
+		select._centre = true
+		select.focus_item(select.cards[n], true)
+		await wait(1.2)
+		await shot("07_open_%02d" % (n + 1))
+	SaveManager.set_setting("unlock_all", false)

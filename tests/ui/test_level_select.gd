@@ -149,3 +149,12 @@ func test_card_shows_the_fullest_version_of_each_dish() -> void:
 	assert_eq(UiData.family_dishes(["pho_khong", "pho_bo_khong_rau", "pho_bo", "ca_phe_den", "ca_phe_sua_da"]),
 		["pho_bo", "ca_phe_sua_da"])
 	assert_eq(UiData.family_dishes(["goi_cuon_rau", "bun_bo_cha"]), ["goi_cuon_rau", "bun_bo_cha"])
+
+
+func test_scenery_is_not_culled_when_scrolled() -> void:
+	var select := await _open()
+	var scenery := select.street.get_child(0) as UiStreet
+	for i in 10:
+		var view := Rect2(Vector2.ZERO, select.get_viewport_rect().size)
+		assert_true(scenery.get_global_rect().encloses(view), "shop %d: %s in %s" % [i + 1, view, scenery.get_global_rect()])
+		await pad(JOY_BUTTON_DPAD_RIGHT)

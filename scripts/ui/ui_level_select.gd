@@ -75,8 +75,8 @@ func build() -> void:
 	stage.add_child(UiCanvas.new(_paint_title, Rect2(0, 0, 1920, 180)))
 	_strip = UiCanvas.new(_paint_strip, Rect2(0, 826, 1920, 80))
 	stage.add_child(_strip)
-	prev_button = _arrow(Rect2(12, 470, 72, 120), -1)
-	next_button = _arrow(Rect2(1836, 470, 72, 120), 1)
+	prev_button = _arrow(Rect2(366, 828, 72, 72), -1)
+	next_button = _arrow(Rect2(1482, 828, 72, 72), 1)
 	back_button = button("MENU_BACK", Rect2(100, 920, 300, 80), Game.goto_lobby)
 	var bar := UiHintBar.new([["move", "HINT_MOVE"], ["accept", "HINT_SELECT"], ["back", "HINT_BACK"]])
 	bar.position = Vector2(0, 928)
@@ -130,8 +130,8 @@ func _process(delta: float) -> void:
 	prev_button.visible = scroll > 1.0
 	next_button.visible = scroll < max_scroll() - 1.0
 	var nudge := absf(sin(Time.get_ticks_msec() * 0.004)) * 6.0
-	prev_button.position.x = 12.0 - nudge + 3.0
-	next_button.position.x = 1836.0 + nudge - 3.0
+	prev_button.position.x = 369.0 - nudge
+	next_button.position.x = 1479.0 + nudge
 	if scroll != before or card != _last_card:
 		_strip.queue_redraw()
 	if card != null:
@@ -161,8 +161,8 @@ func _arrow(rect: Rect2, direction: int) -> Button:
 	b.pressed.connect(step.bind(direction, false))
 	b.draw.connect(func() -> void:
 		var c := b.size / 2.0
-		b.draw_polyline(PackedVector2Array([c + Vector2(-10 * direction, -24), c + Vector2(14 * direction, 0),
-			c + Vector2(-10 * direction, 24)]), UiStyle.CHILI, 11.0, true))
+		b.draw_polyline(PackedVector2Array([c + Vector2(-8 * direction, -18), c + Vector2(11 * direction, 0),
+			c + Vector2(-8 * direction, 18)]), UiStyle.CHILI, 11.0, true))
 	for state: String in ["normal", "hover", "pressed"]:
 		var style := UiStyle.box(UiStyle.MUSTARD if state == "pressed" else UiStyle.PAPER, UiStyle.INK, 5, 30, 8)
 		b.add_theme_stylebox_override(state, style)

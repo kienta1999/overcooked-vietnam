@@ -3,7 +3,7 @@ class_name UiStreet extends Control
 ## the winding road, a small landmark beside every shop and the region signposts.
 ## Drawn once; the parent moves it. It overhangs the street so wide windows stay covered.
 
-const SPILL := Vector2(640, 260)
+const SPILL := Vector2(1000, 500)
 const VIEW_H := 1080.0
 
 var _ids: Array[String]
@@ -18,6 +18,9 @@ func _init(ids: Array[String], spots: Array[Vector2], signs: Array[Dictionary], 
 	_signs = signs
 	_world_w = world_w
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# a Control is culled by its own rectangle, so it has to span everything it draws
+	position = -SPILL
+	size = Vector2(world_w, VIEW_H) + SPILL * 2.0
 
 
 func _notification(what: int) -> void:
@@ -26,6 +29,7 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(SPILL)  # everything below is in street coordinates
 	_blocks()
 	_river()
 	_road()
