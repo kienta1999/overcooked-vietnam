@@ -18,6 +18,11 @@ static func character(index: int) -> CharacterVisual:
 	return CharacterVisual.new(index)
 
 
+## &"train", &"scooter" (variant 0..3) or &"boat" (has a Top marker). Front +Z, origin on the floor.
+static func hazard(kind: StringName, variant: int = 0) -> Node3D:
+	return HazardVisuals.make(kind, variant)
+
+
 static func environment(level: LevelConfig) -> Node3D:
 	return EnvironmentVisuals.make(level)
 

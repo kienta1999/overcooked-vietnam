@@ -24,11 +24,11 @@ def prop(*parts):
 
 
 def stool(colour=RED):
-    parts = [rbox(0, 0.42, 0, 0.36, 0.06, 0.36, 0.028, 2).paint(colour, SATIN),
+    parts = [rbox(0, 0.42, 0, 0.36, 0.06, 0.36, 0.028, 1).paint(colour, SATIN),
              cyl(0, 0.453, 0, 0.055, 0.008, 12, 0.002).paint("#9c2d22", SATIN)]
     for x in (-1, 1):
         for z in (-1, 1):
-            parts.append(tube([(x * 0.13, 0.41, z * 0.13), (x * 0.18, 0.0, z * 0.18)], [0.038, 0.028], 7)
+            parts.append(tube([(x * 0.13, 0.41, z * 0.13), (x * 0.18, 0.0, z * 0.18)], [0.038, 0.028], 6)
                          .paint(colour, SATIN, ao=0.25))
     for x, z, sx, sz in ((0, -0.15, 0.3, 0.025), (0, 0.15, 0.3, 0.025), (-0.15, 0, 0.025, 0.3), (0.15, 0, 0.025, 0.3)):
         parts.append(rbox(x, 0.17, z, sx, 0.035, sz, 0.01, 1).paint(colour, SATIN))
@@ -38,12 +38,12 @@ def stool(colour=RED):
 def table_set():
     """Low steel table with bowls, chopsticks and a condiment tray."""
     parts = [cyl(0, 0.6, 0, 0.46, 0.05, 28, 0.02).paint(STEEL, METAL),
-             torus(0, 0.6, 0, 0.455, 0.014, seg=30, sides=5).paint("#aab4bb", METAL)]
+             torus(0, 0.6, 0, 0.455, 0.014, seg=22, sides=4).paint("#aab4bb", METAL)]
     for a in range(4):
         x, z = math.sin(a * math.pi / 2 + 0.78), math.cos(a * math.pi / 2 + 0.78)
         parts.append(tube([(x * 0.25, 0.58, z * 0.25), (x * 0.34, 0.0, z * 0.34)], 0.025, 7).paint("#8e99a0", METAL))
     for x, z in ((-0.2, 0.12), (0.2, -0.1)):
-        parts.append(lathe([(0, 0), (0.06, 0), (0.12, 0.08), (0.108, 0.088), (0.05, 0.03), (0, 0.028)], 16)
+        parts.append(lathe([(0, 0), (0.06, 0), (0.12, 0.08), (0.108, 0.088), (0.05, 0.03), (0, 0.028)], 10)
                      .move(x, 0.625, z).paint("#fbf6ea", SATIN))
         parts.append(cyl(x, 0.68, z, 0.095, 0.01, 16, 0.002).paint("#eea83a", WET, ao=0))
         for s in (0, 0.035):
@@ -92,12 +92,12 @@ def plant_bush(seed=1, flowers=None):
     for _ in range(11):
         x, y, z = rnd.uniform(-0.16, 0.16), rnd.uniform(0.42, 0.66), rnd.uniform(-0.16, 0.16)
         r = rnd.uniform(0.11, 0.18)
-        parts.append(ellipsoid(x, y, z, r, r * 0.85, r, seg=10, rings=7).paint(rnd.choice(greens), ao=0.35))
+        parts.append(ellipsoid(x, y, z, r, r * 0.85, r, seg=8, rings=5).paint(rnd.choice(greens), ao=0.35))
     if flowers:
         for _ in range(12):
             a, b = rnd.uniform(0, math.tau), rnd.uniform(0.1, 1.2)
             parts.append(ellipsoid(0.27 * math.cos(b) * math.sin(a), 0.56 + 0.22 * math.sin(b),
-                                   0.27 * math.cos(b) * math.cos(a), 0.045, 0.035, 0.045, seg=8, rings=5)
+                                   0.27 * math.cos(b) * math.cos(a), 0.045, 0.035, 0.045, seg=6, rings=3)
                          .paint(flowers, SATIN, ao=0))
     return parts
 
@@ -122,9 +122,9 @@ def bamboo(seed=3):
         x, z = -0.3 + i * 0.12, rnd.uniform(-0.07, 0.07)
         h = rnd.uniform(1.0, 1.5)
         parts.append(tube([(x, 0.3, z), (x + rnd.uniform(-0.05, 0.05), h, z)], 0.022, 6).paint("#8fb43e", SATIN))
-        for k in range(6):
-            ly = leaf(0.24, 0.028, "#4f9e3f" if k % 2 else "#73b84a", 0.35)
-            parts.append(ly.rot(ry=rnd.uniform(0, 360)).move(x, h - k * 0.12, z))
+        for k in range(4):
+            ly = leaf(0.27, 0.034, "#4f9e3f" if k % 2 else "#73b84a", 0.35)
+            parts.append(ly.rot(ry=rnd.uniform(0, 360)).move(x, h - k * 0.17, z))
     return parts
 
 

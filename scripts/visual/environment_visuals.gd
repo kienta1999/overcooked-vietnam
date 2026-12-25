@@ -80,6 +80,7 @@ var _rng := RandomNumberGenerator.new()
 var _hx: float
 var _hz: float
 var _theme: Dictionary
+var _lane: Dictionary
 
 
 static func make(level: LevelConfig) -> Node3D:
@@ -166,8 +167,12 @@ func _build(level: LevelConfig) -> Node3D:
 	_root.name = "Environment"
 	_lit = ArtLib.material(1.5).duplicate() as ShaderMaterial
 	_root.lamp_material = _lit
+	_lane = HazardVisuals.lanes(level)
 	_lights()
 	_floor(level)
+	_root.hazard_signs = HazardVisuals.ground(self, level, _lane)
+	if _root.hazard_signs != null:
+		_root.add_child(_root.hazard_signs)
 	match level.id:
 		"xe_banh_mi":
 			_cart_level()
@@ -335,13 +340,33 @@ func _floor(level: LevelConfig) -> void:
 	var wet: int = WET if level.id == "mua_mua" else MATTE
 	_tiles(-_hx - 14.0, _hx + 14.0, -_hz - 11.0, _hz + 8.0, -0.02, Vector2(1.6, 0.8), g,
 			Color(g[0]).darkened(0.22), wet, 0.03, true)
-	_tiles(-_hx, _hx, -_hz, _hz, 0.0, Vector2(1.0, 1.0), _theme.floor, Color(_theme.grout),
-			SATIN if level.id == "mua_mua" else MATTE, 0.035)
+	# the kitchen floor and its kerb stop at a lane or the river
+	var xs: Array[Vector2] = _split(-_hx, _hx, _lane.get("rail", _lane.get("river", Vector2.ZERO)))
+	var zs: Array[Vector2] = _split(-_hz, _hz, _lane.get("street", Vector2.ZERO))
+	for x: Vector2 in xs:
+		for z: Vector2 in zs:
+			_tiles(x.x, x.y, z.x, z.y, 0.0, Vector2(1.0, 1.0), _theme.floor, Color(_theme.grout),
+					SATIN if level.id == "mua_mua" else MATTE, 0.035)
 	# raised kerb around the kitchen
 	var trim := Color(_theme.grout).lightened(0.12)
 	for s: float in [-1.0, 1.0]:
-		_box(Vector3(s * (_hx + 0.09), 0.0, 0), Vector3(0.16, 0.08, _hz * 2 + 0.34), trim, SATIN)
-		_box(Vector3(0, 0.0, s * (_hz + 0.09)), Vector3(_hx * 2 + 0.02, 0.08, 0.16), trim, SATIN)
+		for z: Vector2 in _split(-_hz - 0.17, _hz + 0.17, _lane.get("street", Vector2.ZERO)):
+			_box(Vector3(s * (_hx + 0.09), 0.0, (z.x + z.y) * 0.5), Vector3(0.16, 0.08, z.y - z.x), trim, SATIN)
+		for x: Vector2 in _split(-_hx - 0.01, _hx + 0.01, _lane.get("rail", _lane.get("river", Vector2.ZERO))):
+			_box(Vector3((x.x + x.y) * 0.5, 0.0, s * (_hz + 0.09)), Vector3(x.y - x.x, 0.08, 0.16), trim, SATIN)
+
+
+## The range a..b without the gap; a zero gap leaves it whole.
+func _split(a: float, b: float, gap: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if gap == Vector2.ZERO:
+		out.append(Vector2(a, b))
+		return out
+	if gap.x > a:
+		out.append(Vector2(a, gap.x))
+	if gap.y < b:
+		out.append(Vector2(gap.y, b))
+	return out
 
 
 ## A shop wall running along x at depth z, with plinth and cornice.

@@ -167,7 +167,7 @@ def tube_house(variant):
     parts += plant_pot(w * 0.34, y, 0.2, 0.065, green="#6a9a4c", seed=variant + 3)
     if h > 1.75:
         parts.append(box(0, h - 0.13, 0.02, w * 0.5, 0.12, 0.03, trim))
-    parts += roof(0, h + 0.05, -0.3, w + 0.14, 0.86, 0.36, tile, ribs=0.15, gable=wall)
+    parts += roof(0, h + 0.05, -0.3, w + 0.14, 0.86, 0.36, tile, ribs=0.24, gable=wall)
     return parts
 
 
@@ -208,7 +208,7 @@ def flower_bike():
     for bx, by, r in ((-0.5, 0.6, 0.27), (0.5, 0.66, 0.17)):
         parts.append(lathe([(0, 0), (r * 0.7, 0), (r, r * 0.6), (r * 0.9, r * 0.66), (0, r * 0.5)], 14)
                      .move(bx, by, 0).paint("#b8904e", ao=0.3))
-        for _ in range(int(r * 80)):
+        for _ in range(int(r * 55)):
             a, d = rnd.uniform(0, TAU), rnd.random() ** 0.6 * r * 0.95
             x, z = bx + math.cos(a) * d, math.sin(a) * d * 0.8
             yy = by + r * 0.75 + (r - d) * 0.9 + rnd.uniform(-0.03, 0.05)
@@ -216,45 +216,6 @@ def flower_bike():
             c = rnd.choice(("#f4f1e4", "#f4f1e4", "#f2bf3c", "#e2739a", "#a97ac4", "#e8584a"))
             parts.append(ball(x, yy, z, 0.06, 0.038, 0.06, c, SATIN, 0, 6, 3))
             parts.append(ball(x, yy + 0.028, z, 0.022, 0.016, 0.022, "#e8a82a", SATIN, 0, 4, 3))
-    return parts
-
-
-def loco():
-    """Front of a small diesel locomotive, nose toward +Z."""
-    red, cream = "#a8443a", "#e8d9a8"
-    parts = [box(0, 0.3, 0, 1.3, 0.22, 2.4, "#33373e", SATIN, r=0.04),
-             rbox(0, 0.86, -0.35, 1.26, 0.92, 1.7, 0.14, 2).paint(red, SATIN, ao=0.25),
-             rbox(0, 0.66, 0.78, 1.1, 0.52, 0.66, 0.16, 2).paint(red, SATIN, ao=0.25),
-             box(0, 0.66, -0.35, 1.28, 0.12, 1.72, cream, SATIN),
-             box(0, 0.66, 0.79, 1.12, 0.12, 0.66, cream, SATIN),
-             rbox(0, 1.36, -0.38, 1.16, 0.1, 1.66, 0.04, 1).paint("#4a4e56", SATIN),
-             box(0, 0.22, 1.24, 1.36, 0.14, 0.12, "#e0b23a", SATIN, r=0.03)]
-    for s in (-1, 1):
-        parts.append(box(s * 0.3, 1.07, 0.512, 0.44, 0.3, 0.02, "#bfe0ea", WET, 0.2))
-        parts.append(ball(s * 0.34, 0.48, 1.11, 0.085, 0.085, 0.04, "#fff1b8", GLOW, 0))
-        parts.append(ball(s * 0.45, 0.3, 1.32, 0.09, 0.09, 0.07, "#9aa1a8", METAL))
-        for k in range(5):
-            parts.append(box(s * 0.56 - s * 0.06 * k, 0.12, 1.24, 0.03, 0.16, 0.04, "#2b2e34"))
-        for z in (-0.95, -0.35, 0.65):
-            parts.append(cyl(0, 0, 0, 0.17, 0.08, 14, 0.02).rot(rz=90).move(s * 0.55, 0.19, z).paint("#24262c", METAL))
-        for z in (-0.95, -0.5):
-            parts.append(box(s * 0.635, 1.02, z, 0.015, 0.3, 0.3, "#bfe0ea", WET))
-    parts.append(ball(0, 1.45, 0.4, 0.09, 0.08, 0.09, "#fff1b8", GLOW, 0))
-    parts.append(cyl(0.25, 1.5, -0.7, 0.11, 0.22, 10, 0.03).paint("#2f3238", METAL))
-    return parts
-
-
-def rail_track():
-    """Two metres of track running along Z."""
-    parts = [box(0, -0.005, 0, 1.36, 0.02, 2.0, "#6d6862", r=0.0)]
-    for i in range(7):
-        parts.append(box(0, 0.025, -0.86 + i * 0.286, 1.24, 0.045, 0.13, "#5b4436"))
-    for s in (-1, 1):
-        parts.append(box(s * 0.44, 0.075, 0, 0.06, 0.06, 2.0, "#a7adb4", METAL, r=0.012))
-    rnd = random.Random(9)
-    for _ in range(14):
-        parts.append(ball(rnd.uniform(-0.66, 0.66), 0.01, rnd.uniform(-0.98, 0.98), 0.04, 0.025, 0.035,
-                          rnd.choice(("#8d877e", "#a49d92", "#77716a")), seg=6, rings=4))
     return parts
 
 
@@ -578,7 +539,7 @@ def old_house(variant):
         parts += shutters(x, 0.46 if variant != 1 else 0.86, 0.008, 0.22, 0.26, "#3f6b5a", lit=True)
     if variant == 1:
         parts.append(box(0, 0.74, 0.07, w + 0.06, 0.05, 0.18, "#6e4a34"))
-    parts += roof(0, h - 0.01, -0.27, w + 0.22, 0.86, 0.34, ("#6e4a40", "#64453d", "#784f42")[variant], lift=0.07, ribs=0.2,
+    parts += roof(0, h - 0.01, -0.27, w + 0.22, 0.86, 0.34, ("#6e4a40", "#64453d", "#784f42")[variant], lift=0.07, ribs=0.3,
                   ridge="#8a685a", gable=wall)
     return parts
 
@@ -703,7 +664,7 @@ def alley_house(variant):
         if level > h - 0.45:
             break
         parts.append(box(0, level - 0.04, 0.14, w - 0.06, 0.07, 0.3, "#3c3c5a"))
-        parts += rail(-w / 2 + 0.08, w / 2 - 0.08, level, 0.27, "#9a9ac0", 0.12, 0.19)
+        parts += rail(-w / 2 + 0.08, w / 2 - 0.08, level, 0.27, "#9a9ac0", 0.19, 0.19)
         for i in range(2):
             x = (-0.22 + i * 0.44) * w
             lit = rnd.random() < 0.7
@@ -725,7 +686,7 @@ def benthanh_gate():
     for s in (-1, 1):
         parts.append(box(s * 1.55, 0.44, -0.32, 1.7, 0.88, 0.6, cream, ao=0.3))
         parts.append(box(s * 1.55, 0.9, -0.3, 1.78, 0.07, 0.68, trim))
-        parts += roof(s * 1.6, 0.93, -0.32, 1.75, 0.82, 0.3, red, ribs=0.13, hip=0.12, ridge="#8a3c30")
+        parts += roof(s * 1.6, 0.93, -0.32, 1.75, 0.82, 0.3, red, ribs=0.24, hip=0.12, ridge="#8a3c30")
         for x in (0.98, 1.55, 2.12):
             parts.append(arch(s * x, 0.0, -0.02, 0.4, 0.62, "#ffc672", 0.015, GLOW))
             parts.append(arch(s * x, 0.0, -0.025, 0.5, 0.68, trim, 0.012))
@@ -748,15 +709,15 @@ def benthanh_gate():
     # tower with the clock
     parts.append(box(0, 1.82, -0.25, 0.86, 0.48, 0.5, cream))
     parts.append(box(0, 2.08, -0.25, 0.96, 0.07, 0.6, trim))
-    face = cyl(0, 0, 0, 0.2, 0.04, 24, 0.01).rot(rx=90).move(0, 1.82, 0.015).paint("#fff6dc", GLOW, ao=0)
+    face = cyl(0, 0, 0, 0.2, 0.04, 16, 0.01).rot(rx=90).move(0, 1.82, 0.015).paint("#fff6dc", GLOW, ao=0)
     parts.append(face)
-    parts.append(torus(0, 0, 0, 0.205, 0.022, seg=24, sides=6).rot(rx=90).move(0, 1.82, 0.035).paint("#4a3a2c", SATIN))
+    parts.append(torus(0, 0, 0, 0.205, 0.022, seg=16, sides=4).rot(rx=90).move(0, 1.82, 0.035).paint("#4a3a2c", SATIN))
     for k in range(12):
         a = TAU * k / 12
         parts.append(box(math.sin(a) * 0.16, 1.82 + math.cos(a) * 0.16, 0.04, 0.02, 0.02, 0.008, "#3a2c22"))
     parts.append(tube([(0, 1.82, 0.05), (0.0, 1.95, 0.05)], 0.011, 5).paint("#2a2028"))
     parts.append(tube([(0, 1.82, 0.05), (0.09, 1.8, 0.05)], 0.011, 5).paint("#2a2028"))
-    parts += roof(0, 2.11, -0.25, 1.05, 0.72, 0.3, red, hip=0.75, ribs=0.12, ridge="#8a3c30")
+    parts += roof(0, 2.11, -0.25, 1.05, 0.72, 0.3, red, hip=0.75, ribs=0.2, ridge="#8a3c30")
     parts.append(tube([(0, 2.4, -0.25), (0, 2.58, -0.25)], [0.035, 0.012], 6).paint("#d8b060", METAL))
     return parts
 
@@ -819,7 +780,7 @@ def city_block(variant):
 MODELS = {
     "tube_house0": lambda: tube_house(0), "tube_house1": lambda: tube_house(1),
     "tube_house2": lambda: tube_house(2), "tube_house3": lambda: tube_house(3),
-    "speaker_pole": speaker_pole, "flower_bike": flower_bike, "shoulder_pole": shoulder_pole, "loco": loco, "rail_track": rail_track,
+    "speaker_pole": speaker_pole, "flower_bike": flower_bike, "shoulder_pole": shoulder_pole,
     "sign_buncha": lambda: sign("BÚN CHẢ", "#8f3a30", "#ffe9b0", 1.5, 0.4),
     "sign_banhcuon": lambda: sign("BÁNH CUỐN NÓNG", "#2f6458", "#fff1c0", 2.2, 0.36),
     "sign_cftrung": lambda: sign("CÀ PHÊ TRỨNG", "#5a3424", "#ffe9c2", 1.9, 0.38),

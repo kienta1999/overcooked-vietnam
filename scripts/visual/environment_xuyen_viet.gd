@@ -70,12 +70,13 @@ func _sign_on_posts(name: String, at: Vector3, width: float, scale: float = 1.0)
 # ---- Hà Nội: misty old quarter and the train street ------------------------
 
 func _ha_noi() -> void:
-	var track_x: float = _hx + 2.05
+	# the line leaves the old quarter through a gap in the houses, straight behind the kitchen
+	const GAP: float = 1.45
 	# plain roofs farther back close the gaps between the house fronts
 	var x: float = -_hx - 8.0
 	var i: int = 0
 	while x < _hx + 9.0:
-		if absf(x - track_x) > 1.3:
+		if absf(x) > GAP + 0.3:
 			var h: float = 0.55 + 0.12 * ((i * 3) % 4)
 			var wall: String = ["#b9b3a2", "#a7b3ac", "#bfae9c"][i % 3]
 			_b._box(_back(x, 3.6, h * 0.5), Vector3(0.98, h, 0.5), Color(wall))
@@ -84,35 +85,37 @@ func _ha_noi() -> void:
 						Color(["#94645a", "#8a5e55", "#7f6a62"][i % 3]), EnvironmentVisuals.MATTE, 0.0, side * 0.45)
 		x += 1.05
 		i += 1
-	x = -_hx - 6.6
+	x = -_hx - 3.9
 	i = 0
 	var widths: Array = [1.34, 1.14, 1.42, 1.2]
-	while x < _hx + 7.0:
+	while x < _hx + 3.9:
 		var k: int = [0, 1, 2, 3, 1, 0, 3, 2][i % 8]
 		var scale: float = [1.0, 0.95, 1.03, 0.97, 0.92][i % 5]
 		var w: float = float(widths[k]) * scale
-		if x + w > track_x - 0.8 and x < track_x + 0.8:
-			x = track_x + 0.8
+		if x + w > -GAP and x < GAP:
+			# shrink the last house before the line rather than leaving a hole
+			if -GAP - x > 0.7:
+				_put("tube_house%d" % k, _back((x - GAP) * 0.5, 1.85), 0.0, (-GAP - x) / float(widths[k]))
+			x = GAP
 		_put("tube_house%d" % k, _back(x + w * 0.5, 1.85 + 0.17 * (i % 3)), 0.0, scale)
 		x += w + 0.03
 		i += 1
 	_sign_on_posts("sign_cftrung", _back(-3.6, 1.1, 0.95), 1.9, 1.08)
-	_put("sign_banhcuon", _back(0.15, 1.4, 1.05), 0.0, 1.12)
-	_sign_on_posts("sign_buncha", _back(4.5, 1.1, 0.95), 1.5, 1.2)
+	_sign_on_posts("sign_banhcuon", _back(-2.55, 1.3, 1.3), 2.2, 0.85)
+	_sign_on_posts("sign_buncha", _back(3.3, 1.1, 0.95), 1.5, 1.2)
 	# pavement life in front of the houses
-	_put("flower_bike", _back(-1.5, 0.95), 4.0, 1.05)
-	_put("speaker_pole", _back(2.45, 1.25))
-	_put("shoulder_pole", _back(2.95, 0.95), -8.0)
-	_put("shoulder_pole", _back(-5.2, 1.05), 12.0)
-	for px: float in [-5.7, 1.55, _hx - 0.8]:
+	_put("flower_bike", _back(-4.9, 0.95), 4.0, 1.05)
+	_put("speaker_pole", _back(1.85, 1.25))
+	_put("shoulder_pole", _back(4.7, 0.95), -8.0)
+	for px: float in [-5.9, _hx - 0.8]:
 		_put("plant_bush", _back(px, 1.55), 0.0, 0.7)
 	for s: float in [-1.0, 1.0]:
-		_put("stool_blue" if s < 0 else "stool_red", _back(1.3 * s + 0.6, 1.2), 20.0 * s, 0.9)
+		_put("stool_blue" if s < 0 else "stool_red", _back(2.45 * s, 0.95), 20.0 * s, 0.9)
 	# tangled wires from pole to pole
-	var nodes: Array[Vector3] = [_back(-_hx - 1.4, 0.7, 2.55), _back(-3.9, 1.6, 2.15), _back(2.45, 1.25, 2.22),
-			_back(track_x + 1.2, 1.3, 2.6)]
+	var nodes: Array[Vector3] = [_back(-_hx - 1.4, 0.7, 2.55), _back(-3.9, 1.6, 2.15), _back(1.85, 1.25, 2.22),
+			_back(_hx + 1.4, 1.0, 2.55)]
 	_put("pole", _back(-_hx - 1.4, 0.7), 0.0, 0.8)
-	_put("pole", _back(track_x + 1.2, 1.3), 0.0, 0.8)
+	_put("pole", _back(_hx + 1.4, 1.0), 0.0, 0.8)
 	_b._rod(_back(-3.9, 1.6), _back(-3.9, 1.6, 2.15), 0.04, Color("#5b5a58"), 6)
 	for n: int in nodes.size() - 1:
 		for k: int in 5:
@@ -121,22 +124,14 @@ func _ha_noi() -> void:
 			var mid: Vector3 = (a + c) * 0.5 + Vector3(0, -_b._rng.randf_range(0.08, 0.5), _b._rng.randf_range(-0.1, 0.1))
 			_b._rod(a, mid, 0.008, Color("#26282e"), 3)
 			_b._rod(mid, c, 0.008, Color("#26282e"), 3)
-	# the train street on the right
-	var z: float = -_hz - 5.0
-	while z < _hz + 3.0:
-		_put("rail_track", Vector3(track_x, 0.0, z))
-		z += 2.0
-	_put("loco", Vector3(track_x, 0.02, -_hz + 0.1), 0.0, 1.05)
-	_smoke(Vector3(track_x + 0.26, 1.75, -_hz - 0.65))
-	for pz: float in [0.6, 1.9]:
-		_put("plant_yellow" if pz < 1.0 else "plant_flower", Vector3(_hx + 0.75, 0, pz), 0.0, 0.7)
-	_put("stool_red", Vector3(track_x + 1.25, 0, 0.3), 15.0)
-	_put("stool_blue", Vector3(track_x + 1.3, 0, 1.2), -10.0)
+	# pavement corner on the right
+	_b._table_group(Vector3(_hx + 1.75, 0, -0.9), "stool_red")
+	_put("stool_blue", Vector3(_hx + 1.2, 0, 1.3), -30.0)
+	_put("plant_banana", Vector3(_hx + 2.9, 0, -2.4), 0.0, 0.9)
+	_put("plant_flower", Vector3(_hx + 0.75, 0, 2.7), 0.0, 0.7)
 	# bún chả and coffee corner on the left
 	_b._table_group(Vector3(-_hx - 1.65, 0, -0.45), "stool_blue")
-	_b._table_group(Vector3(-_hx - 1.85, 0, 2.45), "stool_red")
-	_put("shoulder_pole", Vector3(-_hx - 1.25, 0, 0.9), 62.0)
-	_put("flower_bike", Vector3(-_hx - 1.2, 0, -2.4), 40.0, 0.9)
+	_put("stool_red", Vector3(-_hx - 1.25, 0, 0.9), 62.0)
 	_put("plant_banana", Vector3(-_hx - 3.0, 0, -2.0), 0.0, 0.9)
 	for s: float in [-1.0, 1.0]:
 		_put("plant_bush", Vector3(s * (_hx + 0.7), 0, _hz + 0.4), 0.0, 0.8)
@@ -144,41 +139,7 @@ func _ha_noi() -> void:
 	_b._lamp(_back(0.2, 0.9, 1.6), 0.55, 4.0)
 	_b._lamp(_back(-4.6, 0.9, 1.6), 0.45, 3.5)
 	_b._lamp(Vector3(-_hx - 1.2, 1.8, 0.2), 0.45, 3.5)
-	_b._lamp(_back(track_x, -0.9, 1.0), 0.5, 3.0)
-
-
-## Slow pale puffs above the locomotive.
-func _smoke(at: Vector3) -> void:
-	var p := CPUParticles3D.new()
-	p.name = "Smoke"
-	var puff := SphereMesh.new()
-	puff.radius = 0.13
-	puff.height = 0.26
-	puff.radial_segments = 8
-	puff.rings = 4
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.vertex_color_use_as_albedo = true
-	puff.material = m
-	p.mesh = puff
-	p.amount = 9
-	p.lifetime = 2.8
-	p.preprocess = 3.0
-	p.direction = Vector3(0.25, 1, -0.3)
-	p.spread = 8.0
-	p.gravity = Vector3.ZERO
-	p.initial_velocity_min = 0.25
-	p.initial_velocity_max = 0.35
-	p.scale_amount_min = 0.7
-	p.scale_amount_max = 1.2
-	var fade := Gradient.new()
-	fade.set_color(0, Color(0.93, 0.94, 0.95, 0.6))
-	fade.set_color(1, Color(0.93, 0.94, 0.95, 0.0))
-	p.color_ramp = fade
-	p.position = at
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_b._root.add_child(p)
+	_b._lamp(Vector3(_hx + 1.2, 1.8, 0.2), 0.45, 3.5)
 
 
 # ---- Huế: the citadel gate over a lotus pond --------------------------------
@@ -324,18 +285,26 @@ func _foam(back: float, width: float, color: String, drift: Vector3, speed: floa
 func _hoi_an() -> void:
 	const QUAY: float = 0.95
 	const BANK: float = 3.7
-	_flat(-_hx - 14.0, _hx + 14.0, -_hz - BANK, -_hz - QUAY, -0.012, "#2b5266", EnvironmentVisuals.WET)
-	_b._box(_back(0, QUAY, 0.0), Vector3(_hx * 2 + 26.0, 0.14, 0.2), Color("#a08474"))
+	var channel: Vector2 = _b._lane.get("river", Vector2.ZERO)
+	var river: ShaderMaterial = HazardVisuals.water_material((channel.y - channel.x) * 0.5, -_hz - QUAY - 0.9)
+	_b._root.add_child(HazardVisuals.water(-_hx - 14.0, _hx + 14.0, -_hz - BANK, -_hz - QUAY, -0.008, river))
+	# the quay opens where the river turns into the kitchen
+	for part: Vector2 in _b._split(-_hx - 13.0, _hx + 13.0, channel):
+		_b._box(Vector3((part.x + part.y) * 0.5, 0.0, -_hz - QUAY), Vector3(part.y - part.x, 0.14, 0.2), Color("#a08474"))
+	if channel != Vector2.ZERO:
+		for s: float in [-1.0, 1.0]:
+			var ex: float = (channel.x if s < 0 else channel.y) - s * 0.07
+			_b._box(Vector3(ex, 0.03, -_hz - 0.55), Vector3(0.14, 0.11, 0.85), Color("#b59c88"))
 	_b._box(_back(0, BANK, 0.04), Vector3(_hx * 2 + 26.0, 0.2, 0.2), Color("#8a7268"))
 	# sunset streaks on the water
 	for i: int in 34:
-		var p: Vector3 = _back(_b._rng.randf_range(-_hx - 2.0, _hx + 2.0), _b._rng.randf_range(1.25, 3.4), -0.008)
+		var p: Vector3 = _back(_b._rng.randf_range(-_hx - 2.0, _hx + 2.0), _b._rng.randf_range(1.25, 3.4), -0.002)
 		var c: String = ["#d9885a", "#b86a70", "#57849a", "#f0b060"][i % 4]
 		_b._disc(p, _b._rng.randf_range(0.2, 0.55), 0.022, Color(c), EnvironmentVisuals.WET)
 	# old town on the far bank
-	var x: float = -_hx - 7.0
+	var x: float = -_hx - 4.0
 	var i: int = 0
-	while x < _hx + 7.5:
+	while x < _hx + 4.2:
 		_put("old_house%d" % [0, 1, 2, 0, 2, 1][i % 6], _back(x, BANK + 0.35), 0.0, 0.74)
 		if i % 4 == 1:
 			_put("bamboo", _back(x + 0.6, BANK + 0.15), 0.0, 0.55)
@@ -404,8 +373,9 @@ func _sai_gon() -> void:
 	# the alley on the left
 	var i: int = 0
 	x = -2.9
+	var reach: float = _hx + 4.0
 	var widths: Array = [1.5, 1.3, 1.6, 1.2]
-	while x > -_hx - 7.0:
+	while x > -reach:
 		var k: int = [2, 0, 1, 3][i % 4]
 		var w: float = float(widths[k]) * 0.82
 		_put("alley_house%d" % k, _back(x - w * 0.5, 2.15 + 0.2 * (i % 2)), 0.0, 0.82)
@@ -421,15 +391,15 @@ func _sai_gon() -> void:
 	_put("city_block2", _back(6.8, 3.6), 0.0, 0.8)
 	x = 6.9
 	i = 0
-	while x < _hx + 7.0:
+	while x < reach:
 		var k: int = [1, 3, 0, 2][i % 4]
 		var w: float = float(widths[k]) * 0.82
 		_put("alley_house%d" % k, _back(x + w * 0.5, 2.1 + 0.2 * (i % 2)), 0.0, 0.82)
 		x += w + 0.05
 		i += 1
-	x = -_hx - 6.0
+	x = -reach
 	i = 0
-	while x < _hx + 7.0:
+	while x < reach:
 		_put("city_block%d" % (i % 3), _back(x, 4.1), 0.0, 0.7)
 		x += 1.25
 		i += 1
@@ -438,23 +408,18 @@ func _sai_gon() -> void:
 	var blades: Array = [["blade_bun", -6.25], ["blade_oc", -2.95], ["blade_pho", 6.9], ["blade_che", 8.55]]
 	for blade: Array in blades:
 		_put(blade[0], _back(float(blade[1]), 1.45, 0.3), 0.0, 1.15)
-	_put("scooter", _back(-5.6, 1.25), 12.0, 0.66)
-	_put("scooter_red", _back(2.6, 1.0), 172.0, 0.66)
 	_put("plant_banana", _back(-2.3, 1.7), 0.0, 0.62)
 	_put("plant_banana", _back(2.3, 2.1), 0.0, 0.7)
 	for s: float in [-1.0, 1.0]:
-		# parked scooters along the kerb
-		for k: int in 2:
-			_put("scooter_red" if (k + int(s)) % 2 == 0 else "scooter",
-					Vector3(s * (_hx + 1.15), 0, -2.0 + k * 1.05), 8.0 * s + (0.0 if s < 0 else 180.0), 0.9)
 		_put("plant_bush", Vector3(s * (_hx + 0.6), 0, 1.75), 0.0, 0.7)
-		_put("plant_flower", Vector3(s * (_hx + 0.7), 0, _hz + 0.4), 0.0, 0.8)
+		_put("plant_banana", Vector3(s * (_hx + 0.9), 0, _hz + 0.2), 0.0, 0.8)
 		_put("plant_banana", Vector3(s * (_hx + 3.1), 0, -2.0), 0.0, 0.9)
-		_b._table_group(Vector3(s * (_hx + 2.0), 0, 2.45), "stool_red" if s < 0 else "stool_blue")
-		_b._box(Vector3(s * (_hx + 2.35), 0.0, -0.3), Vector3(0.1, 0.05, 5.4), Color("#77799a"))
-	_put("neon_caphe", Vector3(-_hx - 1.05, 0, 0.85), 8.0, 0.74)
-	_put("neon_saigon", Vector3(_hx + 1.05, 0, 0.85), -8.0, 0.88)
-	_put("crates", Vector3(-_hx - 1.3, 0, 1.75), 25.0, 0.7)
+		_put("stool_red" if s < 0 else "stool_blue", Vector3(s * (_hx + 1.7), 0, 2.45), 25.0 * s)
+		for part: Vector2 in _b._split(-3.0, 2.4, _b._lane.get("street", Vector2.ZERO)):
+			_b._box(Vector3(s * (_hx + 2.35), 0.0, (part.x + part.y) * 0.5), Vector3(0.1, 0.05, part.y - part.x),
+					Color("#77799a"))
+	_put("neon_caphe", Vector3(-_hx - 1.05, 0, -1.0), 8.0, 0.74)
+	_put("neon_saigon", Vector3(_hx + 1.05, 0, -1.0), -8.0, 0.88)
 	_b._lamp(_back(0, 0.7, 1.7), 0.95, 4.2)
 	_b._lamp(_back(-4.4, 0.6, 1.3), 1.1, 4.5, Color("#ff5aa8"))
 	_b._lamp(_back(4.6, 0.6, 1.3), 1.1, 4.5, Color("#4ad8ff"))

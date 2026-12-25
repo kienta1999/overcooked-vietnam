@@ -7,7 +7,7 @@ const POOL_SIZE := 16
 ## The same sound asked for twice within this many milliseconds plays once.
 const REPEAT_MS := 70
 const STEADY: Array[StringName] = [&"countdown", &"go", &"time_low", &"finish", &"star", &"cook_done",
-	&"order_new", &"order_expired", &"ui_ok", &"ui_back"]
+	&"order_new", &"order_expired", &"ui_ok", &"ui_back", &"train_horn", &"train_pass", &"boat_dock"]
 const URGENT_PITCH := 1.12
 const MUSIC_DB := -6.0
 

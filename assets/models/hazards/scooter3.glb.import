@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bf6nuknmbof8c"
-path="res://.godot/imported/rail_track.glb-aa3354071f8b4ef4b47561e59769556f.scn"
+uid="uid://cbuotbaaflv04"
+path="res://.godot/imported/scooter3.glb-d63a8b852a2f1901d0920edbfde31f79.scn"
 
 [deps]
 
-source_file="res://assets/models/decor/rail_track.glb"
-dest_files=["res://.godot/imported/rail_track.glb-aa3354071f8b4ef4b47561e59769556f.scn"]
+source_file="res://assets/models/hazards/scooter3.glb"
+dest_files=["res://.godot/imported/scooter3.glb-d63a8b852a2f1901d0920edbfde31f79.scn"]
 
 [params]
 
