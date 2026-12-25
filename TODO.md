@@ -9,9 +9,9 @@
 ## Known gaps
 - `cho_dem` is over the 300k triangle budget by the engine's primitive counter (about 620k with shadow passes).
 - Level 2 (`xe_banh_mi`): the near counter partly hides players and the aisle is only two tiles deep.
-- `sai_gon` sits right at the 300k triangle budget.
 - `ga` (whole chicken) is the most toy-like food model.
-- Bots have only been soaked with four players on levels 6–10.
+- Bots never use the boats in Hội An and dodge every train and scooter, so how fair those are needs human players.
+- The Chinese, Japanese, Korean and Thai texts need a native reader.
 - The first load of a level compiles shaders; no progress bar.
 - Exe is unsigned, so Windows SmartScreen warns.
 

@@ -1,7 +1,8 @@
 # Bếp Vỉa Hè
 
 Game nấu ăn co-op món Việt, 1–4 người chơi trên cùng một máy. Godot 4.8, GDScript.
-10 màn, 14 món với 33 phiên bản từ đơn giản đến đầy đủ. Tiếng Việt và tiếng Anh.
+10 màn, 14 món với 33 phiên bản từ đơn giản đến đầy đủ. Tiếng Việt, Anh, Trung, Nhật, Hàn, Thái.
+Hà Nội có tàu chạy giữa bếp, Hội An có thuyền chở đồ qua sông, Sài Gòn có xe máy cắt ngang.
 
 *Sidewalk Kitchen: a couch co-op game about cooking Vietnamese street food, for 1–4 players. In Vietnamese, English, Chinese, Japanese, Korean and Thai.*
 
@@ -25,6 +26,12 @@ Game nấu ăn co-op món Việt, 1–4 người chơi trên cùng một máy. G
 | ![8. Biển Đà Nẵng](docs/screenshots/da_nang.jpg)<br>8. Biển Đà Nẵng | ![9. Bến sông Hội An](docs/screenshots/hoi_an.jpg)<br>9. Bến sông Hội An |
 | ![10. Hẻm Sài Gòn](docs/screenshots/sai_gon.jpg)<br>10. Hẻm Sài Gòn |  |
 
+### Vật cản
+
+| | |
+|---|---|
+| ![Bị tàu tông ở Hà Nội](docs/screenshots/tau_ha_noi.jpg)<br>Hà Nội: không né kịp tàu | ![Bị xe máy tông lúc mất điện](docs/screenshots/xe_may_sai_gon.jpg)<br>Sài Gòn: xe máy, lại còn mất điện |
+
 ### Màn hình khác
 
 | | |
@@ -35,6 +42,10 @@ Game nấu ăn co-op món Việt, 1–4 người chơi trên cùng một máy. G
 33 phiên bản món, từ đơn giản đến đầy đủ:
 
 ![Bảng 33 phiên bản món](docs/screenshots/33_mon.jpg)
+
+Sáu ngôn ngữ (*six languages*):
+
+![Màn hình chính bằng sáu thứ tiếng](docs/screenshots/sau_ngon_ngu.jpg)
 
 Bản tiếng Anh:
 
