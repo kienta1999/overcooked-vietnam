@@ -79,3 +79,41 @@ and then a "Xuyên Việt" half marked by region. Keyboard, pad and mouse. Focus
 - STATIONS: tools/art/gen_stations.py, station_visuals.gd, station_art.gd, fx_visuals.gd, assets/models/stations (incl. the 13 crates)
 - WORLD: environment_visuals.gd, environment_art.gd, tools/art/gen_env.py, assets/models/decor, kitchen_camera fit check
 Notes for docs/DECISIONS.md: put them in your final report instead of editing the file, to avoid conflicts.
+
+## Simple and complex versions of a dish (added by the user, applies to ALL levels, old and new)
+As in Overcooked: orders start simple, and fuller versions of the same dish join later while simple ones keep coming.
+`data/recipes.json` now has `family` (the dish) and `tier` (1 simple .. 3 full) for every recipe, plus 18 simpler versions
+and the roll `goi_cuon_chay`. A simple version is often a subset of a fuller one, so:
+- Serving compares the exact part set. A plain pho is ready to serve AND can still take beef. Same on the rolling mat:
+  a mat with a matching set can be rolled, or can still take another part. The result is the recipe that matches exactly.
+- Serving a fuller dish for a simple order is wrong, and the other way round (exact match, as today).
+- Level field `starts`: recipe id -> second from which it may be ordered; absent = 0. Star thresholds must account for it.
+  Until the player has served nothing, orders come only from recipes with start 0. The weight table stays as it is.
+
+| level | from the start | joins later (seconds) |
+|---|---|---|
+| pho_sang | pho_khong | pho_bo_khong_rau 45, pho_bo 90 |
+| xe_banh_mi | ca_phe_den, banh_mi_pate | banh_mi_cha 45, ca_phe_sua_da 45, banh_mi_thit 80 |
+| cho_dem | pho_bo_khong_rau, goi_cuon_rau | pho_bo 60, goi_cuon_tom 60 |
+| pho_den_long | bun_bo_cha, goi_cuon_rau | bun_bo 60, goi_cuon_tom 60 |
+| mua_mua | pho_bo_khong_rau, banh_mi_cha, ca_phe_den | bun_bo 40, goi_cuon_tom 40, pho_bo 80, banh_mi_thit 80, ca_phe_sua_da 80 |
+| ha_noi | bun_cha_khong_rau, banh_cuon_khong_cha, ca_phe_sua | bun_cha 60, ca_phe_trung 60, banh_cuon 90 |
+| hue | nem_lui_khong_rau, bun_bo_cha | nem_lui 50, bun_bo 80 |
+| da_nang | mi_quang_khong_tom, che_thach | che_sau_rieng 50, mi_quang 80 |
+| hoi_an | com_ga_khong_rau, banh_xeo_chay | banh_xeo 50, com_ga 80 |
+| sai_gon | com_tam_suon, hu_tieu_khong_tom, ca_phe_den | com_tam_suon_trung 50, ca_phe_sua_da 50, hu_tieu 90, com_tam 90 |
+
+Fuller versions get at least as much weight as simple ones once they have joined.
+
+Extra work per owner:
+- GAMEPLAY: `starts` in LevelConfig, OrderQueue, LevelValidator, ScoreKeeper; exact matching; bots aim at one exact version
+  (never overfill, never roll early); level files as in the table; tests for all of it, 33 recipes cookable by one bot
+  (a level may be adapted in a test to get at a recipe).
+- UI: tickets show the exact version clearly at a glance (dish icon of that version, its parts, and 1-3 small tier marks);
+  level cards show one icon per family (the highest tier), not every version. Tutorial of level 1: the first order is now
+  pho_khong, so teach noodles, boil, bowl, broth, serve first; teach chopping when the first beef order arrives, then scallion.
+- FOOD-A: icons `dish_<id>.png` for pho_khong, pho_bo_khong_rau, bun_bo_cha, ca_phe_den, ca_phe_sua, bun_cha_khong_rau,
+  mi_quang_khong_tom, che_thach, hu_tieu_khong_tom. Versions must be told apart at ticket size. Garnish only on the fullest.
+- FOOD-B: icons for banh_mi_pate, banh_mi_cha, goi_cuon_rau, banh_cuon_khong_cha, nem_lui_khong_rau, com_ga_khong_rau,
+  banh_xeo_chay, com_tam_suon, com_tam_suon_trung; model + icon `goi_cuon_chay` and the plate `goi_cuon_chay`
+  (clearly green, no pink shrimp).
