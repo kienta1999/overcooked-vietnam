@@ -11,6 +11,24 @@ var _sun_energy: float
 var _ambient_energy: float
 var _sun_color: Color
 var _tween: Tween
+var _floaters: Array[Dictionary] = []
+var _time: float = 0.0
+
+
+func _ready() -> void:
+	set_process(not _floaters.is_empty())
+
+
+## Gentle endless bobbing for a prop group (boats, lanterns, foam).
+func add_floater(node: Node3D, amplitude: Vector3, speed: float, phase: float) -> void:
+	_floaters.append({"node": node, "at": node.position, "amp": amplitude, "speed": speed, "phase": phase})
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	for f: Dictionary in _floaters:
+		(f.node as Node3D).position = f.at + (f.amp as Vector3) * sin(_time * float(f.speed) + float(f.phase))
 
 
 func remember_lighting() -> void:
