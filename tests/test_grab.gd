@@ -204,3 +204,91 @@ func test_finite_stacks_share_stock() -> void:
 			if st.code == "B":
 				assert_true(st.on_grab(endless.players[0]))
 				break
+
+
+func _in(level_id: String) -> void:
+	s = make_session(level_id, 1)
+	p = s.players[0]
+
+
+func test_whisk_and_useless_states() -> void:
+	_in("ha_noi")
+	var board: Station = _station("C")
+	var whisk: Station = _station("A")
+	var pan: Station = _station("S")
+	p.set_held(_item("trung:whole:raw"))
+	assert_false(board.on_grab(p), "eggs are whisked, not chopped")
+	assert_true(whisk.on_grab(p))
+	assert_eq(whisk.on_interact(p, 1.0 / 60.0), &"chop")
+	for i: int in 3 * 60:
+		whisk.on_interact(p, 1.0 / 60.0)
+	assert_eq((whisk.held as ItemState).key(), "trung:chopped:raw")
+	assert_true(whisk.on_grab(p))
+	assert_false(pan.on_grab(p), "a whisked egg cannot be fried")
+	p.set_held(_item("trung:whole:cooked"))
+	assert_false(whisk.on_grab(p), "a fried egg cannot be whisked")
+	p.set_held(_item("cha:whole:raw"))
+	assert_false(whisk.on_grab(p), "cha is chopped")
+
+
+func test_chicken_in_either_order() -> void:
+	_in("hoi_an")
+	for key: String in ["ga:whole:raw", "ga:chopped:raw"]:
+		assert_true((_station("P") as HeaterStation).can_accept(_item(key)), key)
+	for key: String in ["ga:whole:raw", "ga:whole:cooked"]:
+		assert_true((_station("C") as BoardStation).can_accept(_item(key)), key)
+
+
+func test_steam_mat_and_sauce() -> void:
+	_in("ha_noi")
+	var mat: RollStation = _station("R") as RollStation
+	for key: String in ["bot_gao:whole:cooked", "thit_bam:whole:cooked"]:
+		p.set_held(_item(key))
+		assert_true(mat.on_grab(p))
+	p.set_held(_item("rau:whole:raw"))
+	assert_false(mat.on_grab(p), "rolls do not mix")
+	p.set_held(null)
+	for i: int in 3 * 60 + 1:
+		mat.on_interact(p, 1.0 / 60.0)
+	assert_eq((mat.held as ItemState).key(), "cuon_nong")
+	p.set_held(_dish("plate"))
+	assert_true(mat.on_grab(p))
+	assert_true(_station("N").on_grab(p))
+	assert_false(_station("N").on_grab(p), "one scoop")
+	assert_eq((p.held as DishState).parts, ["cuon_nong", "nuoc_cham"] as Array[String])
+
+
+func test_a_matching_mat_can_roll_or_grow() -> void:
+	_in("cho_dem")
+	var mat: RollStation = _station("R") as RollStation
+	for key: String in ["banh_trang:whole:raw", "bun:whole:cooked", "rau:whole:raw"]:
+		p.set_held(_item(key))
+		assert_true(mat.on_grab(p))
+	assert_true(mat.is_ready_to_roll(), "vegetable roll")
+	for i: int in 60:
+		mat.on_interact(p, 1.0 / 60.0)
+	p.set_held(_item("tom:whole:cooked"))
+	assert_true(mat.on_grab(p), "still takes the shrimp")
+	assert_eq(mat.progress(), -1.0, "rolling starts over")
+	p.set_held(null)
+	for i: int in 3 * 60 + 1:
+		mat.on_interact(p, 1.0 / 60.0)
+	assert_eq((mat.held as ItemState).key(), "goi_cuon")
+
+
+func test_every_stock_gives_its_part() -> void:
+	for pair: Array in [["da_nang", "Q", "bowl"], ["da_nang", "I", "cup"], ["hue", "Z", "plate"],
+			["hoi_an", "Y", "plate"], ["sai_gon", "J", "plate"], ["sai_gon", "O", "bowl"], ["ha_noi", "N", "bowl"]]:
+		_in(pair[0])
+		p.set_held(_dish(pair[2]))
+		assert_true(_station(pair[1]).on_grab(p), pair[1])
+		assert_eq((p.held as DishState).parts, [GameData.STOCKS[pair[1]]] as Array[String])
+
+
+func test_a_fuller_dish_does_not_serve_a_simple_order() -> void:
+	var window: Station = _station("V")
+	s.queue.orders.append(Order.new("pho_khong", 60.0, 99))
+	p.set_held(_dish("bowl", ["banh_pho:whole:cooked", "thit_bo:chopped:raw", "nuoc_pho"]))
+	assert_false(window.on_grab(p))
+	p.set_held(_dish("bowl", ["banh_pho:whole:cooked", "nuoc_pho"]))
+	assert_true(window.on_grab(p))

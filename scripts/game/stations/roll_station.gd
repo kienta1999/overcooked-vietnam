@@ -1,6 +1,7 @@
 class_name RollStation extends Station
 ## R: collect the parts of a roll recipe, then hold interact. `held` is a DishState with
-## vessel "roll" until it is rolled, then an ItemState named after the recipe.
+## vessel "roll" until it is rolled, then an ItemState named after the recipe. A mat that
+## already matches a recipe can be rolled, or still take parts for a fuller one.
 
 var _roll_time: float = GameData.num("roll_time")
 var _rolled: float = 0.0
@@ -58,8 +59,8 @@ func progress() -> float:
 
 
 func _held_changed() -> void:
-	if not is_ready_to_roll():
-		_rolled = 0.0
+	# Any change to what is on the mat starts the rolling over.
+	_rolled = 0.0
 	_show()
 
 

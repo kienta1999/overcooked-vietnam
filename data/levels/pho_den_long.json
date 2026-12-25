@@ -3,8 +3,14 @@
   "duration": 210,
   "interval": 22,
   "weights": {
-    "bun_bo": 1,
-    "goi_cuon_tom": 1
+    "bun_bo_cha": 1,
+    "goi_cuon_rau": 1,
+    "bun_bo": 2,
+    "goi_cuon_tom": 2
+  },
+  "starts": {
+    "bun_bo": 60,
+    "goi_cuon_tom": 60
   },
   "dishes": {
     "bowl": 3,

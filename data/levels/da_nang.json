@@ -3,8 +3,14 @@
   "duration": 210,
   "interval": 20,
   "weights": {
-    "mi_quang": 1,
-    "che_sau_rieng": 1
+    "mi_quang_khong_tom": 1,
+    "che_thach": 1,
+    "che_sau_rieng": 2,
+    "mi_quang": 2
+  },
+  "starts": {
+    "che_sau_rieng": 50,
+    "mi_quang": 80
   },
   "dishes": {
     "bowl": 3,

@@ -3,9 +3,17 @@
   "duration": 240,
   "interval": 22,
   "weights": {
+    "bun_cha_khong_rau": 1,
+    "banh_cuon_khong_cha": 1,
+    "ca_phe_sua": 1,
     "bun_cha": 2,
-    "banh_cuon": 2,
-    "ca_phe_trung": 2
+    "ca_phe_trung": 2,
+    "banh_cuon": 2
+  },
+  "starts": {
+    "bun_cha": 60,
+    "ca_phe_trung": 60,
+    "banh_cuon": 90
   },
   "dishes": {
     "bowl": 3,

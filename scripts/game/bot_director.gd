@@ -142,12 +142,12 @@ func _new_job() -> BotJob:
 		if session.book.is_roll(part):
 			job.roll_id = part
 			job.roll_parts = session.book.parts_of(part)
-	# A finished or half finished dish left on a counter may serve this order.
+	# A finished or half finished dish left on a counter may serve this order: take the fullest.
 	for s: Station in session.stations:
 		var dish: DishState = s.held as DishState
 		if s.code == "T" and dish != null and not dish.dirty and dish.vessel == job.vessel and not _owned(dish) and _fits(job, dish):
-			job.dish = dish
-			break
+			if job.dish == null or dish.parts.size() > job.dish.parts.size():
+				job.dish = dish
 	return job
 
 
@@ -253,7 +253,8 @@ func _empty_handed(job: BotJob, bot: Player) -> Array:
 	# 4. The rolling mat.
 	var mat: RollStation = job.claims.get("roll") as RollStation
 	if mat != null:
-		if mat.is_ready_to_roll():
+		# Not before every part this version wants: a smaller roll would match too early.
+		if mat.held is DishState and session.book.match_recipe("roll", (mat.held as DishState).parts) == job.roll_id:
 			return [mat, true]
 		if mat.held is ItemState:
 			job.items[StringName(job.roll_id)] = mat.held

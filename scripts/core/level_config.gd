@@ -5,6 +5,8 @@ var id: String
 var duration: float
 var interval: float
 var weights: Dictionary
+## Recipe id -> second from which it may be ordered; absent = from the start.
+var starts: Dictionary
 var dishes: Dictionary
 var events: Array
 var layout: PackedStringArray
@@ -23,10 +25,15 @@ static func load_level(level_id: String) -> LevelConfig:
 	c.duration = d.duration
 	c.interval = d.interval
 	c.weights = d.weights
+	c.starts = d.get("starts", {})
 	c.dishes = d.dishes
 	c.events = d.events
 	c.layout = PackedStringArray(d.layout as Array)
 	return c
+
+
+func start_of(recipe_id: String) -> float:
+	return float(starts.get(recipe_id, 0.0))
 
 
 func size() -> Vector2i:

@@ -3,8 +3,14 @@
   "duration": 210,
   "interval": 22,
   "weights": {
-    "pho_bo": 1,
-    "goi_cuon_tom": 1
+    "pho_bo_khong_rau": 1,
+    "goi_cuon_rau": 1,
+    "pho_bo": 2,
+    "goi_cuon_tom": 2
+  },
+  "starts": {
+    "pho_bo": 60,
+    "goi_cuon_tom": 60
   },
   "dishes": {
     "bowl": 3,

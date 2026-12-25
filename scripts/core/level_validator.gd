@@ -40,6 +40,7 @@ static func validate(level: LevelConfig, book: RecipeBook = null) -> Array[Strin
 	if not errors.is_empty():
 		return errors
 	_check_reachable(level, spawns, errors)
+	_check_starts(level, errors)
 	_check_needs(level, book, codes, errors)
 	return errors
 
@@ -80,6 +81,18 @@ static func _check_reachable(level: LevelConfig, spawns: Dictionary, errors: Arr
 					ok = true
 			if not ok:
 				errors.append("station '%s' at %d,%d cannot be reached" % [c, col, row])
+
+
+static func _check_starts(level: LevelConfig, errors: Array[String]) -> void:
+	for id: String in level.starts:
+		if not level.weights.has(id):
+			errors.append("start for %s, which has no weight" % id)
+		elif level.start_of(id) < 0.0 or level.start_of(id) >= level.duration:
+			errors.append("start of %s is outside the level" % id)
+	for id: String in level.weights:
+		if level.start_of(id) <= 0.0:
+			return
+	errors.append("nothing can be ordered at the start")
 
 
 static func _check_needs(level: LevelConfig, book: RecipeBook, codes: Dictionary, errors: Array[String]) -> void:

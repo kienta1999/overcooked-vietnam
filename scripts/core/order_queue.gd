@@ -11,7 +11,10 @@ var orders: Array[Order] = []
 var book: RecipeBook
 var interval: float = 0.0
 var patience_scale: float = 1.0
+var _level: LevelConfig
 var _weights: Dictionary = {}
+var _elapsed: float = 0.0
+var _served_any: bool = false
 var _rng := RandomNumberGenerator.new()
 var _next_in: float = 0.0
 var _started: bool = false
@@ -31,7 +34,10 @@ func setup(level: LevelConfig, player_count: int, rng_seed: int) -> void:
 	orders.clear()
 	interval = interval_for(level, player_count)
 	patience_scale = GameData.num("solo_patience") if player_count == 1 else 1.0
+	_level = level
 	_weights = level.weights
+	_elapsed = 0.0
+	_served_any = false
 	if rng_seed == 0:
 		_rng.randomize()
 	else:
@@ -44,6 +50,7 @@ func setup(level: LevelConfig, player_count: int, rng_seed: int) -> void:
 
 
 func tick(delta: float) -> void:
+	_elapsed += delta
 	var i: int = 0
 	while i < orders.size():
 		var o: Order = orders[i]
@@ -71,6 +78,7 @@ func try_serve(recipe_id: String) -> bool:
 	if best == null:
 		return false
 	orders.erase(best)
+	_served_any = true
 	var price: int = book.price(recipe_id)
 	order_served.emit(best, price, tip_for(price, best.ratio()))
 	return true
@@ -93,15 +101,26 @@ func _add(recipe_id: String) -> void:
 	order_added.emit(o)
 
 
-func _pick() -> String:
-	var banned: String = _last if _repeat >= 2 and _weights.size() > 1 else ""
-	var total: float = 0.0
+## Fuller dishes join at their start time, and only once something has been served.
+func _open() -> Array[String]:
+	var out: Array[String] = []
 	for id: String in _weights:
+		var start: float = _level.start_of(id)
+		if start <= 0.0 or (_served_any and start <= _elapsed + EPS):
+			out.append(id)
+	return out
+
+
+func _pick() -> String:
+	var open: Array[String] = _open()
+	var banned: String = _last if _repeat >= 2 and open.size() > 1 else ""
+	var total: float = 0.0
+	for id: String in open:
 		if id != banned:
 			total += float(_weights[id])
 	var roll: float = _rng.randf() * total
 	var picked: String = ""
-	for id: String in _weights:
+	for id: String in open:
 		if id == banned:
 			continue
 		picked = id
