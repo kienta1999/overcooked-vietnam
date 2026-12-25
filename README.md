@@ -3,7 +3,7 @@
 Game nấu ăn co-op món Việt, 1–4 người chơi trên cùng một máy. Godot 4.8, GDScript.
 10 màn, 14 món với 33 phiên bản từ đơn giản đến đầy đủ. Tiếng Việt và tiếng Anh.
 
-*Sidewalk Kitchen: a couch co-op game about cooking Vietnamese street food, for 1–4 players. Vietnamese and English.*
+*Sidewalk Kitchen: a couch co-op game about cooking Vietnamese street food, for 1–4 players. In Vietnamese, English, Chinese, Japanese, Korean and Thai.*
 
 ## Hình ảnh
 

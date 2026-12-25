@@ -79,6 +79,10 @@ func _title(value: String, head: Rect2) -> void:
 	if font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x <= head.size.x - 24:
 		UiStyle.text(self, head.get_center(), value, 44, Color.WHITE, font)
 		return
+	if words.size() == 1:  # Japanese, Chinese and Thai names have no spaces: one smaller line
+		UiStyle.text(self, head.get_center(), value, 44, Color.WHITE, font,
+			HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, head.size.x - 24)
+		return
 	var cut := (words.size() + 1) / 2
 	var lines: Array[String] = [" ".join(words.slice(0, cut)), " ".join(words.slice(cut))]
 	for i in 2:

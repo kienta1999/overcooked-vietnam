@@ -1,223 +1,208 @@
-keys,vi,en
-GAME_TITLE,Bếp Vỉa Hè,Sidewalk Kitchen
-GAME_TAGLINE,Cùng nhau nấu món Việt,Cook Vietnamese food together
-MENU_PLAY,Chơi,Play
-MENU_HOWTO,Cách chơi,How to play
-MENU_DISHES,Món ăn,The dishes
-MENU_SETTINGS,Cài đặt,Settings
-MENU_QUIT,Thoát,Quit
-MENU_BACK,Quay lại,Back
-HINT_MOVE,Di chuyển,Move
-HINT_SELECT,Chọn,Select
-HINT_BACK,Quay lại,Back
-HINT_JOIN,Vào chơi,Join
-HINT_LEAVE,Rời,Leave
-HINT_START,Bắt đầu,Start
-LOBBY_TITLE,Ai vào bếp?,Who is cooking?
-LOBBY_START,Bắt đầu,Start
-LOBBY_JOIN,Bấm để vào,Press to join
-LOBBY_READY,Sẵn sàng!,Ready!
-PLAYER_N,P%d,P%d
-DEVICE_KB,Bàn phím,Keyboard
-DEVICE_PAD,Tay cầm,Controller
-SELECT_TITLE,Chọn quán,Pick a shop
-SELECT_BEST,Cao nhất: %s,Best: %s
-SELECT_NEW,Chưa mở hàng,Not played yet
-SELECT_LOCKED,Cần 1 sao ở quán trước,Earn 1 star at the shop before
-SELECT_HOOD,Khu phố,Our street
-SELECT_JOURNEY,Xuyên Việt,Across Vietnam
-REGION_NORTH,Miền Bắc,North
-REGION_CENTRAL,Miền Trung,Central
-REGION_SOUTH,Miền Nam,South
-LEVEL_PHO_SANG,Quán phở sáng,Morning phở stall
-LEVEL_XE_BANH_MI,Xe bánh mì,Bánh mì cart
-LEVEL_CHO_DEM,Chợ đêm,Night market
-LEVEL_PHO_DEN_LONG,Phố đèn lồng,Lantern street
-LEVEL_MUA_MUA,Mùa mưa,Rainy season
-LEVEL_HA_NOI,Phố cổ Hà Nội,Hanoi Old Quarter
-LEVEL_HUE,Cố đô Huế,Imperial Huế
-LEVEL_DA_NANG,Biển Đà Nẵng,Đà Nẵng beach
-LEVEL_HOI_AN,Bến sông Hội An,Hội An riverside
-LEVEL_SAI_GON,Hẻm Sài Gòn,Saigon alley
-DISH_PHO_BO,Phở bò,Phở bò
-DISH_BUN_BO,Bún bò,Bún bò
-DISH_BANH_MI_THIT,Bánh mì thịt,Bánh mì thịt
-DISH_GOI_CUON_TOM,Gỏi cuốn,Shrimp gỏi cuốn
-DISH_CA_PHE_SUA_DA,Cà phê sữa đá,Cà phê sữa đá
-DISH_BUN_CHA,Bún chả,Bún chả
-DISH_BANH_CUON,Bánh cuốn,Bánh cuốn
-DISH_CA_PHE_TRUNG,Cà phê trứng,Cà phê trứng
-DISH_NEM_LUI,Nem lụi,Nem lụi
-DISH_MI_QUANG,Mì Quảng,Mì Quảng
-DISH_CHE_SAU_RIENG,Chè sầu riêng,Durian chè
-DISH_COM_GA,Cơm gà Hội An,Cơm gà Hội An
-DISH_BANH_XEO,Bánh xèo,Bánh xèo
-DISH_COM_TAM,Cơm tấm,Cơm tấm
-DISH_HU_TIEU,Hủ tiếu,Hủ tiếu
-DISH_PHO_KHONG,Phở không,Plain phở
-DISH_PHO_BO_KHONG_RAU,Phở bò không rau,"Phở bò, no greens"
-DISH_BUN_BO_CHA,Bún bò chả,Bún bò chả
-DISH_BANH_MI_PATE,Bánh mì pa tê,Pâté bánh mì
-DISH_BANH_MI_CHA,Bánh mì chả,Chả bánh mì
-DISH_GOI_CUON_RAU,Gỏi cuốn chay,Veggie gỏi cuốn
-DISH_CA_PHE_DEN,Cà phê đen đá,Black cà phê đá
-DISH_CA_PHE_SUA,Cà phê sữa,Cà phê sữa
-DISH_BUN_CHA_KHONG_RAU,Bún chả không rau,"Bún chả, no herbs"
-DISH_BANH_CUON_KHONG_CHA,Bánh cuốn không chả,"Bánh cuốn, no chả"
-DISH_NEM_LUI_KHONG_RAU,Nem lụi không rau,"Nem lụi, no herbs"
-DISH_MI_QUANG_KHONG_TOM,Mì Quảng không tôm,"Mì Quảng, no shrimp"
-DISH_CHE_THACH,Chè thạch,Jelly chè
-DISH_COM_GA_KHONG_RAU,Cơm gà không rau,"Cơm gà, no greens"
-DISH_BANH_XEO_CHAY,Bánh xèo chay,Veggie bánh xèo
-DISH_COM_TAM_SUON,Cơm tấm sườn,Pork chop cơm tấm
-DISH_COM_TAM_SUON_TRUNG,Cơm tấm sườn trứng,Pork and egg cơm tấm
-DISH_HU_TIEU_KHONG_TOM,Hủ tiếu không tôm,"Hủ tiếu, no shrimp"
-DISH_PHO_KHONG,Phở không,Plain phở
-DISH_PHO_BO_KHONG_RAU,Phở bò không rau,"Phở bò, no greens"
-DISH_BUN_BO_CHA,Bún bò chả,Bún bò chả
-DISH_BANH_MI_PATE,Bánh mì pa tê,Pâté bánh mì
-DISH_BANH_MI_CHA,Bánh mì chả,Chả bánh mì
-DISH_GOI_CUON_RAU,Gỏi cuốn chay,Veggie gỏi cuốn
-DISH_CA_PHE_DEN,Cà phê đen đá,Black cà phê đá
-DISH_CA_PHE_SUA,Cà phê sữa nóng,Cà phê sữa
-DISH_BUN_CHA_KHONG_RAU,Bún chả không rau,"Bún chả, no herbs"
-DISH_BANH_CUON_KHONG_CHA,Bánh cuốn không chả,"Bánh cuốn, no chả"
-DISH_NEM_LUI_KHONG_RAU,Nem lụi không rau,"Nem lụi, no herbs"
-DISH_MI_QUANG_KHONG_TOM,Mì Quảng không tôm,"Mì Quảng, no shrimp"
-DISH_CHE_THACH,Chè không sầu,Jelly chè
-DISH_COM_GA_KHONG_RAU,Cơm gà không rau,"Cơm gà, no greens"
-DISH_BANH_XEO_CHAY,Bánh xèo chay,Veggie bánh xèo
-DISH_COM_TAM_SUON,Cơm tấm sườn,Pork chop cơm tấm
-DISH_COM_TAM_SUON_TRUNG,Cơm tấm sườn trứng,Pork and egg cơm tấm
-DISH_HU_TIEU_KHONG_TOM,Hủ tiếu không tôm,"Hủ tiếu, no shrimp"
-ING_BANH_PHO,Bánh phở,Rice noodles
-ING_THIT_BO,Thịt bò,Beef
-ING_HANH,Hành,Scallion
-ING_BUN,Sợi bún,Vermicelli
-ING_GIO_HEO,Giò heo,Pork knuckle
-ING_CHA,Chả,Pork sausage
-ING_BANH_MI,Bánh mì,Baguette
-ING_PATE,Pa tê,Pâté
-ING_DUA_LEO,Dưa leo,Cucumber
-ING_RAU,Rau thơm,Herbs
-ING_BANH_TRANG,Tráng bánh,Rice paper
-ING_TOM,Tôm,Shrimp
-ING_SUA_DAC,Sữa đặc,Condensed milk
-ING_DA,Đá,Ice
-ING_NUOC_PHO,Nước phở,Phở broth
-ING_NUOC_HUE,Nước lèo,Huế broth
-ING_CA_PHE,Cà phê,Coffee
-ING_GOI_CUON,Gỏi cuốn,Gỏi cuốn
-ING_GOI_CUON_CHAY,Gỏi cuốn chay,Veggie gỏi cuốn
-ING_THIT_NUONG,Thịt nướng,Pork patties
-ING_BOT_GAO,Bột gạo,Rice batter
-ING_THIT_BAM,Thịt băm,Minced pork
-ING_TRUNG,Trứng,Egg
-ING_NEM_LUI,Nem lụi,Pork skewers
-ING_SOI_MI,Sợi mì Quảng,Mì Quảng noodles
-ING_SAU_RIENG,Sầu riêng,Durian
-ING_THACH,Thạch,Jelly
-ING_GA,Thịt gà,Chicken
-ING_BOT_XEO,Bột bánh xèo,Bánh xèo batter
-ING_GIA,Giá,Bean sprouts
-ING_SUON,Sườn,Pork chop
-ING_HU_TIEU_KHO,Sợi hủ tiếu,Hủ tiếu noodles
-ING_NUOC_CHAM,Nước chấm,Dipping sauce
-ING_NUOC_QUANG,Nước mì Quảng,Mì Quảng broth
-ING_NUOC_HU_TIEU,Nước hủ tiếu,Hủ tiếu broth
-ING_NUOC_DUA,Nước cốt dừa,Coconut milk
-ING_TUONG_DAU,Tương đậu phộng,Peanut sauce
-ING_COM_TAM,Cơm tấm,Broken rice
-ING_COM_NGHE,Cơm nghệ,Turmeric rice
-ING_GOI_CUON_CHAY,Cuốn chay,Veggie gỏi cuốn
-ING_CUON_NONG,Bánh cuốn nóng,Hot bánh cuốn
-SET_MUSIC,Nhạc,Music
-SET_SFX,Hiệu ứng âm thanh,Sound effects
-SET_VIBRATION,Rung tay cầm,Controller vibration
-SET_FULLSCREEN,Toàn màn hình,Fullscreen
-SET_VSYNC,Đồng bộ dọc (VSync),VSync
-SET_QUALITY,Chất lượng đồ hoạ,Graphics quality
-SET_LANGUAGE,Ngôn ngữ,Language
-SET_FPS,Hiện FPS,Show FPS
-SET_UNLOCK,Mở tất cả màn,Unlock all levels
-OPT_OFF,Tắt,Off
-OPT_ON,Bật,On
-OPT_LOW,Thấp,Low
-OPT_MEDIUM,Vừa,Medium
-OPT_HIGH,Cao,High
-LANG_VI,Tiếng Việt,Tiếng Việt
-LANG_EN,English,English
-CTRL_MOVE,Di chuyển,Move
-CTRL_GRAB,"Lấy, đặt, chọn","Pick up, put down, select"
-CTRL_WORK,"Giữ để thái, đánh trứng, rửa, cuốn","Hold to chop, whisk, wash, roll"
-CTRL_DASH,"Lướt nhanh, quay lại","Dash, go back"
-CTRL_PAUSE,Tạm dừng,Pause
-PAD_PS,PlayStation,PlayStation
-PAD_XBOX,Xbox,Xbox
-PAD_KB,Bàn phím,Keyboard
-HOWTO_HEAD,Một ca nấu,One shift
-HOWTO_1,"Làm đúng y phiếu đơn, thiếu hay thừa đều không được.","Match the order ticket exactly: nothing missing, nothing extra."
-HOWTO_2,"Giữ nút để thái, đánh trứng; luộc, nướng, chiên, hấp trên bếp cho chín.","Hold to chop or whisk; boil, grill, fry or steam on the stoves."
-HOWTO_3,"Ráp món vào tô, đĩa hoặc ly rồi mang ra quầy giao.","Assemble in a bowl, plate or cup and take it to the counter."
-HOWTO_4,"Giao càng sớm, tiền tip càng nhiều.",The faster you serve the bigger the tip.
-PAUSE_TITLE,Tạm dừng,Paused
-PAUSE_RESUME,Tiếp tục,Resume
-PAUSE_RESTART,Chơi lại,Restart
-PAUSE_QUIT,Nghỉ ca,End shift
-LOADING,Đang dọn bếp...,Setting up the kitchen...
-TIP_1,Đừng để nồi quá lâu kẻo cháy.,Do not leave the pot too long or it burns.
-TIP_2,"Chia việc ra: người thái, người bưng.","Split the work: one chops, one carries."
-TIP_3,Lướt nhanh giúp đến quầy kịp giờ.,A quick dash gets you to the counter in time.
-RESULT_WIN,Hết giờ!,Shift over!
-RESULT_LOSE,"Ế quá, làm lại!","Slow day, try again!"
-RESULT_SERVED,Món đã giao,Dishes served
-RESULT_TIPS,Tiền tip,Tips
-RESULT_EXPIRED,Đơn hết giờ,Orders missed
-RESULT_MONEY,Tổng tiền,Total
-RESULT_RETRY,Chơi lại,Retry
-RESULT_NEXT,Quán kế,Next shop
-RESULT_SELECT,Chọn quán,Shops
-HUD_GO,Bắt đầu!,Go!
-HUD_TIP,Tip +%s,Tip +%s
-HUD_RECONNECT,Kết nối lại tay cầm P%d,Reconnect controller P%d
-HUD_TAKEOVER,Hoặc bấm nút này trên một tay cầm khác,Or press this button on another controller
-EVENT_LEAK_WARN,Sắp dột mưa!,Leak coming!
-EVENT_LEAK_ON,"Trời dột, sàn trơn!",Leaking: slippery floor!
-EVENT_DARK_WARN,Điện chập chờn!,Power flickering!
-EVENT_DARK_ON,"Mất điện, bếp đứng!",Blackout: stoves stopped!
-TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate
-TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait
-TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở đã chín vào,Take a bowl and add the cooked noodles
-TUT_BROTH,Cầm tô tới nồi nước phở để chan,Carry the bowl to the broth pot and ladle
-TUT_SERVE,Mang tô phở ra quầy giao,Take the phở to the serving counter
-TUT_BEEF,"Khách gọi phở bò: đặt thịt bò lên thớt, giữ để thái rồi bỏ vào tô","Phở bò ordered: hold to chop beef on the board, then add it to the bowl"
-TUT_SCALLION,Phiếu có hành: thái hành trên thớt rồi bỏ vào tô,"This one wants scallion: chop it on the board, then add it to the bowl"
-TUT_DONE,Ngon lắm! Cứ thế mà làm tiếp.,Delicious! Keep them coming.
-FAMILY_PHO_BO,Phở,Phở
-ABOUT_PHO_BO,Bánh phở chan nước dùng bò ninh xương,Rice noodle soup in a slow-cooked beef broth
-FAMILY_BUN_BO,Bún bò Huế,Bún bò Huế
-ABOUT_BUN_BO,"Bún cay thơm sả, có giò heo và chả",Spicy lemongrass noodle soup with pork
-FAMILY_BANH_MI_THIT,Bánh mì,Bánh mì
-ABOUT_BANH_MI_THIT,"Ổ bánh giòn kẹp pa tê, chả, rau","Crisp baguette with pâté, pork and pickles"
-FAMILY_GOI_CUON_TOM,Gỏi cuốn,Gỏi cuốn
-ABOUT_GOI_CUON_TOM,"Bánh tráng cuốn bún, rau, tôm","Fresh rice-paper rolls, served cold"
-FAMILY_CA_PHE,Cà phê,Cà phê
-ABOUT_CA_PHE,"Cà phê phin đậm: đá, sữa đặc hoặc trứng","Strong drip coffee: iced, with milk or egg"
-FAMILY_BUN_CHA,Bún chả,Bún chả
-ABOUT_BUN_CHA,"Thịt nướng than, bún và nước chấm",Grilled pork with noodles and dipping sauce
-FAMILY_BANH_CUON,Bánh cuốn,Bánh cuốn
-ABOUT_BANH_CUON,Bánh bột gạo hấp mỏng cuốn thịt băm,Thin steamed rice sheets rolled around pork
-FAMILY_NEM_LUI,Nem lụi,Nem lụi
-ABOUT_NEM_LUI,"Nem nướng que, cuốn bánh tráng, chấm tương","Pork grilled on skewers, wrapped, with peanut sauce"
-FAMILY_MI_QUANG,Mì Quảng,Mì Quảng
-ABOUT_MI_QUANG,"Mì nghệ sợi to, chan ít nước dùng",Turmeric noodles with just a splash of broth
-FAMILY_CHE_SAU_RIENG,Chè,Chè
-ABOUT_CHE_SAU_RIENG,"Món ngọt ly đá: thạch, sầu riêng, cốt dừa",Iced sweet dessert with coconut milk
-FAMILY_COM_GA,Cơm gà Hội An,Cơm gà Hội An
-ABOUT_COM_GA,Cơm nghệ vàng với gà xé,Turmeric rice topped with chicken
-FAMILY_BANH_XEO,Bánh xèo,Bánh xèo
-ABOUT_BANH_XEO,Bánh bột gạo nghệ chiên giòn,Sizzling crispy crêpe with bean sprouts
-FAMILY_COM_TAM,Cơm tấm,Cơm tấm
-ABOUT_COM_TAM,Cơm gạo tấm với sườn nướng,Broken rice with a grilled pork chop
-FAMILY_HU_TIEU,Hủ tiếu,Hủ tiếu
-ABOUT_HU_TIEU,"Sợi dai, nước trong ngọt, kiểu Sài Gòn","Saigon noodle soup in a clear, sweet broth"
+keys,vi,en,zh,ja,ko,th
+GAME_TITLE,Bếp Vỉa Hè,Sidewalk Kitchen,街边小厨,路上キッチン,길거리 주방,ครัวริมทาง
+GAME_TAGLINE,Cùng nhau nấu món Việt,Cook Vietnamese food together,一起做越南美食,みんなで作るベトナム料理,다 함께 만드는 베트남 요리,มาทำอาหารเวียดนามด้วยกัน
+MENU_PLAY,Chơi,Play,开始游戏,プレイ,플레이,เล่น
+MENU_HOWTO,Cách chơi,How to play,玩法说明,遊び方,게임 방법,วิธีเล่น
+MENU_DISHES,Món ăn,The dishes,菜品图鉴,料理図鑑,요리 도감,เมนูอาหาร
+MENU_SETTINGS,Cài đặt,Settings,设置,設定,설정,ตั้งค่า
+MENU_QUIT,Thoát,Quit,退出,終了,종료,ออก
+MENU_BACK,Quay lại,Back,返回,戻る,뒤로,กลับ
+HINT_MOVE,Di chuyển,Move,移动,移動,이동,เคลื่อนที่
+HINT_SELECT,Chọn,Select,选择,決定,선택,เลือก
+HINT_BACK,Quay lại,Back,返回,戻る,뒤로,กลับ
+HINT_JOIN,Vào chơi,Join,加入,参加,참가,เข้าร่วม
+HINT_LEAVE,Rời,Leave,离开,抜ける,나가기,ออก
+HINT_START,Bắt đầu,Start,开始,スタート,시작,เริ่ม
+LOBBY_TITLE,Ai vào bếp?,Who is cooking?,谁来掌勺？,料理するのは誰？,누가 요리할까요?,ใครจะเข้าครัว?
+LOBBY_START,Bắt đầu,Start,开始,スタート,시작,เริ่ม
+LOBBY_JOIN,Bấm để vào,Press to join,按键加入,押して参加,눌러서 참가,กดเพื่อเข้าร่วม
+LOBBY_READY,Sẵn sàng!,Ready!,准备好了！,準備OK！,준비 완료!,พร้อมแล้ว!
+PLAYER_N,P%d,P%d,P%d,P%d,P%d,P%d
+DEVICE_KB,Bàn phím,Keyboard,键盘,キーボード,키보드,คีย์บอร์ด
+DEVICE_PAD,Tay cầm,Controller,手柄,コントローラー,컨트롤러,จอย
+SELECT_TITLE,Chọn quán,Pick a shop,选择店铺,お店を選ぶ,가게 선택,เลือกร้าน
+SELECT_BEST,Cao nhất: %s,Best: %s,最高：%s,ベスト：%s,최고: %s,สูงสุด: %s
+SELECT_NEW,Chưa mở hàng,Not played yet,尚未开张,未プレイ,아직 안 함,ยังไม่เคยเล่น
+SELECT_LOCKED,Cần 1 sao ở quán trước,Earn 1 star at the shop before,上一家店获得1星后解锁,前のお店で★1つ獲得,이전 가게에서 별 1개 필요,ต้องได้ 1 ดาวจากร้านก่อนหน้า
+SELECT_HOOD,Khu phố,Our street,老街坊,ご近所,우리 동네,ย่านของเรา
+SELECT_JOURNEY,Xuyên Việt,Across Vietnam,纵贯越南,ベトナム縦断,베트남 일주,ทั่วเวียดนาม
+REGION_NORTH,Miền Bắc,North,北部,北部,북부,ภาคเหนือ
+REGION_CENTRAL,Miền Trung,Central,中部,中部,중부,ภาคกลาง
+REGION_SOUTH,Miền Nam,South,南部,南部,남부,ภาคใต้
+LEVEL_PHO_SANG,Quán phở sáng,Morning phở stall,清晨河粉店,朝のフォー屋台,아침 쌀국수집,ร้านเฝอยามเช้า
+LEVEL_XE_BANH_MI,Xe bánh mì,Bánh mì cart,法棍餐车,バインミー屋台,반미 수레,รถเข็นบั๋นหมี่
+LEVEL_CHO_DEM,Chợ đêm,Night market,夜市,ナイトマーケット,야시장,ตลาดกลางคืน
+LEVEL_PHO_DEN_LONG,Phố đèn lồng,Lantern street,灯笼街,ランタン通り,등불 거리,ถนนโคมไฟ
+LEVEL_MUA_MUA,Mùa mưa,Rainy season,雨季,雨季,우기,ฤดูฝน
+LEVEL_HA_NOI,Phố cổ Hà Nội,Hanoi Old Quarter,河内老城区,ハノイ旧市街,하노이 구시가지,ย่านเมืองเก่าฮานอย
+LEVEL_HUE,Cố đô Huế,Imperial Huế,顺化古都,古都フエ,고도 후에,นครเว้
+LEVEL_DA_NANG,Biển Đà Nẵng,Đà Nẵng beach,岘港海滩,ダナンビーチ,다낭 해변,ชายหาดดานัง
+LEVEL_HOI_AN,Bến sông Hội An,Hội An riverside,会安河畔,ホイアンの川辺,호이안 강변,ริมน้ำฮอยอัน
+LEVEL_SAI_GON,Hẻm Sài Gòn,Saigon alley,西贡小巷,サイゴンの路地裏,사이공 골목,ตรอกไซ่ง่อน
+DISH_PHO_BO,Phở bò,Phở bò,牛肉河粉,牛肉フォー,소고기 쌀국수,เฝอเนื้อ
+DISH_BUN_BO,Bún bò,Bún bò,顺化牛肉粉,ブンボーフエ,분보후에,บุ๋นบ่อเว้
+DISH_BANH_MI_THIT,Bánh mì thịt,Bánh mì thịt,越式法棍,バインミー,반미,บั๋นหมี่หมู
+DISH_GOI_CUON_TOM,Gỏi cuốn,Shrimp gỏi cuốn,鲜虾夏卷,エビの生春巻き,새우 월남쌈,ปอเปี๊ยะสดกุ้ง
+DISH_CA_PHE_SUA_DA,Cà phê sữa đá,Cà phê sữa đá,冰炼乳咖啡,練乳アイスコーヒー,연유 아이스커피,กาแฟนมเย็น
+DISH_BUN_CHA,Bún chả,Bún chả,烤肉米线,ブンチャー,분짜,บุ๋นจ่า
+DISH_BANH_CUON,Bánh cuốn,Bánh cuốn,越式肠粉,バインクオン,반꾸온,บั๋นก๋วน
+DISH_CA_PHE_TRUNG,Cà phê trứng,Cà phê trứng,鸡蛋咖啡,エッグコーヒー,에그 커피,กาแฟไข่
+DISH_NEM_LUI,Nem lụi,Nem lụi,香茅烤肉串,ネムルイ,넴루이,แหนมเนือง
+DISH_MI_QUANG,Mì Quảng,Mì Quảng,广南面,ミークアン,미꽝,หมี่กว๋าง
+DISH_CHE_SAU_RIENG,Chè sầu riêng,Durian chè,榴莲糖水,ドリアンのチェー,두리안 쩨,แจ่ทุเรียน
+DISH_COM_GA,Cơm gà Hội An,Cơm gà Hội An,会安鸡饭,ホイアン風チキンライス,호이안 치킨라이스,ข้าวไก่ฮอยอัน
+DISH_BANH_XEO,Bánh xèo,Bánh xèo,越式煎饼,バインセオ,반쎄오,ขนมเบื้องญวน
+DISH_COM_TAM,Cơm tấm,Cơm tấm,碎米饭,コムタム,껌땀,ข้าวหัก
+DISH_HU_TIEU,Hủ tiếu,Hủ tiếu,西贡粿条,フーティウ,후띠에우,ก๋วยเตี๋ยวไซ่ง่อน
+DISH_PHO_KHONG,Phở không,Plain phở,河粉（无肉）,具なしフォー,기본 쌀국수,เฝอเปล่า
+DISH_PHO_BO_KHONG_RAU,Phở bò không rau,"Phở bò, no greens",牛肉河粉（不加葱）,牛肉フォー（ねぎ抜き）,소고기 쌀국수 (파 빼고),เฝอเนื้อ ไม่ใส่ผัก
+DISH_BUN_BO_CHA,Bún bò chả,Bún bò chả,顺化粉（扎肉）,ブンボーフエ（ハム）,분보후에 (햄),บุ๋นบ่อเว้หมูยอ
+DISH_BANH_MI_PATE,Bánh mì pa tê,Pâté bánh mì,肝酱法棍,パテのバインミー,파테 반미,บั๋นหมี่ปาเต
+DISH_BANH_MI_CHA,Bánh mì chả,Chả bánh mì,扎肉法棍,ハムのバインミー,햄 반미,บั๋นหมี่หมูยอ
+DISH_GOI_CUON_RAU,Gỏi cuốn chay,Veggie gỏi cuốn,素夏卷,野菜の生春巻き,채소 월남쌈,ปอเปี๊ยะสดผัก
+DISH_CA_PHE_DEN,Cà phê đen đá,Black cà phê đá,冰黑咖啡,ブラックアイスコーヒー,블랙 아이스커피,กาแฟดำเย็น
+DISH_CA_PHE_SUA,Cà phê sữa nóng,Cà phê sữa,热炼乳咖啡,練乳ホットコーヒー,따뜻한 연유 커피,กาแฟนมร้อน
+DISH_BUN_CHA_KHONG_RAU,Bún chả không rau,"Bún chả, no herbs",烤肉米线（不加菜）,ブンチャー（野菜抜き）,분짜 (채소 빼고),บุ๋นจ่า ไม่ใส่ผัก
+DISH_BANH_CUON_KHONG_CHA,Bánh cuốn không chả,"Bánh cuốn, no chả",越式肠粉（无扎肉）,バインクオン（ハム抜き）,반꾸온 (햄 빼고),บั๋นก๋วน ไม่ใส่หมูยอ
+DISH_NEM_LUI_KHONG_RAU,Nem lụi không rau,"Nem lụi, no herbs",香茅烤肉串（不加菜）,ネムルイ（野菜抜き）,넴루이 (채소 빼고),แหนมเนือง ไม่ใส่ผัก
+DISH_MI_QUANG_KHONG_TOM,Mì Quảng không tôm,"Mì Quảng, no shrimp",广南面（无虾）,ミークアン（エビ抜き）,미꽝 (새우 빼고),หมี่กว๋าง ไม่ใส่กุ้ง
+DISH_CHE_THACH,Chè không sầu,Jelly chè,果冻糖水,ゼリーのチェー,젤리 쩨,แจ่เยลลี่
+DISH_COM_GA_KHONG_RAU,Cơm gà không rau,"Cơm gà, no greens",会安鸡饭（不加菜）,チキンライス（野菜抜き）,치킨라이스 (채소 빼고),ข้าวไก่ ไม่ใส่ผัก
+DISH_BANH_XEO_CHAY,Bánh xèo chay,Veggie bánh xèo,越式素煎饼,野菜のバインセオ,채소 반쎄오,ขนมเบื้องญวนเจ
+DISH_COM_TAM_SUON,Cơm tấm sườn,Pork chop cơm tấm,猪排碎米饭,豚肉のコムタム,돼지갈비 껌땀,ข้าวหักหมูย่าง
+DISH_COM_TAM_SUON_TRUNG,Cơm tấm sườn trứng,Pork and egg cơm tấm,猪排煎蛋碎米饭,豚肉と卵のコムタム,돼지갈비 달걀 껌땀,ข้าวหักหมูย่างไข่ดาว
+DISH_HU_TIEU_KHONG_TOM,Hủ tiếu không tôm,"Hủ tiếu, no shrimp",西贡粿条（无虾）,フーティウ（エビ抜き）,후띠에우 (새우 빼고),ก๋วยเตี๋ยวไซ่ง่อน ไม่ใส่กุ้ง
+ING_BANH_PHO,Bánh phở,Rice noodles,河粉,フォーの麺,쌀국수 면,เส้นเฝอ
+ING_THIT_BO,Thịt bò,Beef,牛肉,牛肉,소고기,เนื้อวัว
+ING_HANH,Hành,Scallion,葱,ねぎ,파,ต้นหอม
+ING_BUN,Sợi bún,Vermicelli,米线,ブンの麺,가는 쌀국수,เส้นขนมจีน
+ING_GIO_HEO,Giò heo,Pork knuckle,猪蹄,豚足,족발,ขาหมู
+ING_CHA,Chả,Pork sausage,扎肉,ベトナムハム,베트남 햄,หมูยอ
+ING_BANH_MI,Bánh mì,Baguette,法棍,バゲット,바게트,ขนมปังฝรั่งเศส
+ING_PATE,Pa tê,Pâté,肝酱,パテ,파테,ปาเต
+ING_DUA_LEO,Dưa leo,Cucumber,黄瓜,きゅうり,오이,แตงกวา
+ING_RAU,Rau thơm,Herbs,香草,ハーブ,허브,ผักสมุนไพร
+ING_BANH_TRANG,Tráng bánh,Rice paper,米纸,ライスペーパー,라이스페이퍼,แผ่นแป้ง
+ING_TOM,Tôm,Shrimp,虾,エビ,새우,กุ้ง
+ING_SUA_DAC,Sữa đặc,Condensed milk,炼乳,練乳,연유,นมข้น
+ING_DA,Đá,Ice,冰块,氷,얼음,น้ำแข็ง
+ING_NUOC_PHO,Nước phở,Phở broth,河粉汤,フォーのスープ,쌀국수 육수,น้ำซุปเฝอ
+ING_NUOC_HUE,Nước lèo,Huế broth,顺化辣汤,フエ風スープ,후에식 육수,น้ำซุปเว้
+ING_CA_PHE,Cà phê,Coffee,咖啡,コーヒー,커피,กาแฟ
+ING_GOI_CUON,Gỏi cuốn,Gỏi cuốn,夏卷,生春巻き,월남쌈,ปอเปี๊ยะสด
+ING_GOI_CUON_CHAY,Cuốn chay,Veggie gỏi cuốn,素夏卷,野菜の生春巻き,채소 월남쌈,ปอเปี๊ยะสดผัก
+ING_THIT_NUONG,Thịt nướng,Pork patties,猪肉饼,豚つくね,돼지고기 완자,หมูปั้นย่าง
+ING_BOT_GAO,Bột gạo,Rice batter,米浆,米粉の生地,쌀 반죽,แป้งข้าวเจ้า
+ING_THIT_BAM,Thịt băm,Minced pork,猪肉末,豚ひき肉,다진 돼지고기,หมูสับ
+ING_TRUNG,Trứng,Egg,鸡蛋,卵,달걀,ไข่
+ING_NEM_LUI,Nem lụi,Pork skewers,猪肉串,豚つくね串,돼지고기 꼬치,หมูเสียบไม้
+ING_SOI_MI,Sợi mì Quảng,Mì Quảng noodles,广南面条,ミークアンの麺,미꽝 면,เส้นหมี่กว๋าง
+ING_SAU_RIENG,Sầu riêng,Durian,榴莲,ドリアン,두리안,ทุเรียน
+ING_THACH,Thạch,Jelly,果冻,ゼリー,젤리,เยลลี่
+ING_GA,Thịt gà,Chicken,鸡肉,鶏肉,닭고기,ไก่
+ING_BOT_XEO,Bột bánh xèo,Bánh xèo batter,煎饼糊,バインセオの生地,반쎄오 반죽,แป้งขนมเบื้องญวน
+ING_GIA,Giá,Bean sprouts,豆芽,もやし,숙주,ถั่วงอก
+ING_SUON,Sườn,Pork chop,猪排,豚の骨付き肉,돼지갈비,พอร์กชอป
+ING_HU_TIEU_KHO,Sợi hủ tiếu,Hủ tiếu noodles,粿条,フーティウの麺,후띠에우 면,เส้นก๋วยเตี๋ยว
+ING_NUOC_CHAM,Nước chấm,Dipping sauce,蘸汁,つけだれ,느억맘 소스,น้ำจิ้ม
+ING_NUOC_QUANG,Nước mì Quảng,Mì Quảng broth,广南面汤,ミークアンのスープ,미꽝 육수,น้ำซุปหมี่กว๋าง
+ING_NUOC_HU_TIEU,Nước hủ tiếu,Hủ tiếu broth,粿条汤,フーティウのスープ,후띠에우 육수,น้ำซุปก๋วยเตี๋ยว
+ING_NUOC_DUA,Nước cốt dừa,Coconut milk,椰浆,ココナッツミルク,코코넛 밀크,กะทิ
+ING_TUONG_DAU,Tương đậu phộng,Peanut sauce,花生酱,ピーナッツソース,땅콩 소스,น้ำจิ้มถั่ว
+ING_COM_TAM,Cơm tấm,Broken rice,碎米饭,砕き米のごはん,싸라기밥,ข้าวหัก
+ING_COM_NGHE,Cơm nghệ,Turmeric rice,姜黄饭,ターメリックライス,강황밥,ข้าวขมิ้น
+ING_CUON_NONG,Bánh cuốn nóng,Hot bánh cuốn,热肠粉,できたてバインクオン,갓 만든 반꾸온,บั๋นก๋วนร้อน
+SET_MUSIC,Nhạc,Music,音乐,音楽,음악,เพลง
+SET_SFX,Hiệu ứng âm thanh,Sound effects,音效,効果音,효과음,เสียงเอฟเฟกต์
+SET_VIBRATION,Rung tay cầm,Controller vibration,手柄震动,コントローラーの振動,컨트롤러 진동,จอยสั่น
+SET_FULLSCREEN,Toàn màn hình,Fullscreen,全屏,フルスクリーン,전체 화면,เต็มจอ
+SET_VSYNC,Đồng bộ dọc (VSync),VSync,垂直同步,垂直同期 (VSync),수직 동기화 (VSync),VSync
+SET_QUALITY,Chất lượng đồ hoạ,Graphics quality,画质,画質,그래픽 품질,คุณภาพกราฟิก
+SET_LANGUAGE,Ngôn ngữ,Language,语言,言語,언어,ภาษา
+SET_FPS,Hiện FPS,Show FPS,显示帧率,FPSを表示,FPS 표시,แสดง FPS
+SET_UNLOCK,Mở tất cả màn,Unlock all levels,解锁全部关卡,全ステージ解放,모든 가게 열기,ปลดล็อกทุกด่าน
+OPT_OFF,Tắt,Off,关,オフ,끄기,ปิด
+OPT_ON,Bật,On,开,オン,켜기,เปิด
+OPT_LOW,Thấp,Low,低,低,낮음,ต่ำ
+OPT_MEDIUM,Vừa,Medium,中,中,보통,กลาง
+OPT_HIGH,Cao,High,高,高,높음,สูง
+LANG_VI,Tiếng Việt,Tiếng Việt,Tiếng Việt,Tiếng Việt,Tiếng Việt,Tiếng Việt
+LANG_EN,English,English,English,English,English,English
+LANG_ZH,简体中文,简体中文,简体中文,简体中文,简体中文,简体中文
+LANG_JA,日本語,日本語,日本語,日本語,日本語,日本語
+LANG_KO,한국어,한국어,한국어,한국어,한국어,한국어
+LANG_TH,ภาษาไทย,ภาษาไทย,ภาษาไทย,ภาษาไทย,ภาษาไทย,ภาษาไทย
+CTRL_MOVE,Di chuyển,Move,移动,移動,이동,เดิน
+CTRL_GRAB,"Lấy, đặt, chọn","Pick up, put down, select",拿起、放下、选择,持つ、置く、決定,"집기, 놓기, 선택",หยิบ วาง เลือก
+CTRL_WORK,"Giữ để thái, đánh trứng, rửa, cuốn","Hold to chop, whisk, wash, roll",长按：切菜、打蛋、洗碗、卷,長押しで切る・混ぜる・洗う・巻く,"길게 눌러 썰기, 젓기, 설거지, 말기",กดค้างเพื่อหั่น ตีไข่ ล้าง ม้วน
+CTRL_DASH,"Lướt nhanh, quay lại","Dash, go back",冲刺、返回,ダッシュ、戻る,"대시, 뒤로",พุ่งตัว ย้อนกลับ
+CTRL_PAUSE,Tạm dừng,Pause,暂停,ポーズ,일시 정지,หยุดชั่วคราว
+PAD_PS,PlayStation,PlayStation,PlayStation,PlayStation,PlayStation,PlayStation
+PAD_XBOX,Xbox,Xbox,Xbox,Xbox,Xbox,Xbox
+PAD_KB,Bàn phím,Keyboard,键盘,キーボード,키보드,คีย์บอร์ด
+HOWTO_HEAD,Một ca nấu,One shift,营业流程,営業の流れ,영업의 흐름,หนึ่งกะในครัว
+HOWTO_1,"Làm đúng y phiếu đơn, thiếu hay thừa đều không được.","Match the order ticket exactly: nothing missing, nothing extra.",严格按订单出餐：不能少，也不能多。,注文票どおりに作ろう。足りなくても、余分でもダメ。,"주문서 그대로 만드세요. 빠져도, 더 넣어도 안 돼요.",ทำให้ตรงตามออร์เดอร์ ขาดหรือเกินก็ไม่ได้
+HOWTO_2,"Giữ nút để thái, đánh trứng; luộc, nướng, chiên, hấp trên bếp cho chín.","Hold to chop or whisk; boil, grill, fry or steam on the stoves.",长按切菜或打蛋；在灶台上煮、烤、煎、蒸。,長押しで切る・混ぜる。コンロでゆでる・焼く・揚げる・蒸す。,"길게 눌러 썰고 저으세요. 화구에서 삶고, 굽고, 튀기고, 찝니다.",กดค้างเพื่อหั่นหรือตีไข่ แล้วต้ม ย่าง ทอด หรือนึ่งบนเตา
+HOWTO_3,"Ráp món vào tô, đĩa hoặc ly rồi mang ra quầy giao.","Assemble in a bowl, plate or cup and take it to the counter.",用碗、盘或杯装好，端到出餐口。,どんぶり、皿、グラスに盛って、カウンターへ。,"그릇, 접시, 컵에 담아 카운터로 가져가세요.",จัดใส่ชาม จาน หรือแก้ว แล้วนำไปที่ช่องเสิร์ฟ
+HOWTO_4,"Giao càng sớm, tiền tip càng nhiều.",The faster you serve the bigger the tip.,上菜越快，小费越多。,早く出すほどチップが増える。,빨리 낼수록 팁이 많아져요.,ยิ่งเสิร์ฟเร็ว ยิ่งได้ทิปมาก
+PAUSE_TITLE,Tạm dừng,Paused,已暂停,ポーズ中,일시 정지,หยุดชั่วคราว
+PAUSE_RESUME,Tiếp tục,Resume,继续,再開,계속하기,เล่นต่อ
+PAUSE_RESTART,Chơi lại,Restart,重新开始,やり直す,다시 시작,เริ่มใหม่
+PAUSE_QUIT,Nghỉ ca,End shift,提前收工,営業終了,영업 종료,ปิดร้าน
+LOADING,Đang dọn bếp...,Setting up the kitchen...,正在收拾厨房……,キッチンを準備中...,주방 준비 중...,กำลังเตรียมครัว...
+TIP_1,Đừng để nồi quá lâu kẻo cháy.,Do not leave the pot too long or it burns.,别在锅里煮太久，会糊的。,鍋に入れっぱなしだと焦げるよ。,냄비에 너무 오래 두면 타요.,อย่าทิ้งไว้ในหม้อนานเกินไป เดี๋ยวไหม้
+TIP_2,"Chia việc ra: người thái, người bưng.","Split the work: one chops, one carries.",分工合作：一人切菜，一人端菜。,分担しよう。切る人と運ぶ人。,"일을 나누세요. 한 명은 썰고, 한 명은 나르고.",แบ่งงานกัน คนหนึ่งหั่น อีกคนยก
+TIP_3,Lướt nhanh giúp đến quầy kịp giờ.,A quick dash gets you to the counter in time.,冲刺一下，及时赶到出餐口。,ダッシュすればカウンターに間に合う。,대시로 카운터까지 제때 도착하세요.,พุ่งตัวช่วยให้ไปถึงช่องเสิร์ฟทันเวลา
+RESULT_WIN,Hết giờ!,Shift over!,收工！,営業終了！,영업 끝!,หมดเวลา!
+RESULT_LOSE,"Ế quá, làm lại!","Slow day, try again!",生意冷清，再来一次！,売上不足、もう一度！,"장사가 안됐네요, 다시!",ขายไม่ดีเลย ลองใหม่!
+RESULT_SERVED,Món đã giao,Dishes served,已上菜品,出した料理,완성한 요리,จานที่เสิร์ฟ
+RESULT_TIPS,Tiền tip,Tips,小费,チップ,팁,ทิป
+RESULT_EXPIRED,Đơn hết giờ,Orders missed,错过的订单,逃した注文,놓친 주문,ออร์เดอร์ที่พลาด
+RESULT_MONEY,Tổng tiền,Total,总收入,合計,합계,รวม
+RESULT_RETRY,Chơi lại,Retry,再来一次,もう一度,다시 하기,เล่นอีกครั้ง
+RESULT_NEXT,Quán kế,Next shop,下一家,次のお店,다음 가게,ร้านถัดไป
+RESULT_SELECT,Chọn quán,Shops,选择店铺,お店一覧,가게 목록,เลือกร้าน
+HUD_GO,Bắt đầu!,Go!,开始！,スタート！,시작!,ลุย!
+HUD_TIP,Tip +%s,Tip +%s,小费 +%s,チップ +%s,팁 +%s,ทิป +%s
+HUD_RECONNECT,Kết nối lại tay cầm P%d,Reconnect controller P%d,请重新连接P%d的手柄,P%dのコントローラーを接続し直してください,P%d 컨트롤러를 다시 연결하세요,เชื่อมต่อจอยของ P%d อีกครั้ง
+HUD_TAKEOVER,Hoặc bấm nút này trên một tay cầm khác,Or press this button on another controller,或在另一个手柄上按此键,または別のコントローラーでこのボタンを押す,또는 다른 컨트롤러에서 이 버튼을 누르세요,หรือกดปุ่มนี้บนจอยอื่น
+EVENT_LEAK_WARN,Sắp dột mưa!,Leak coming!,要漏雨了！,雨漏りしそう！,비가 새려고 해요!,หลังคาใกล้จะรั่วแล้ว!
+EVENT_LEAK_ON,"Trời dột, sàn trơn!",Leaking: slippery floor!,漏雨了，地面湿滑！,雨漏り中、床がすべる！,"비가 새요, 바닥 미끄럼 주의!",หลังคารั่ว พื้นลื่น!
+EVENT_DARK_WARN,Điện chập chờn!,Power flickering!,电压不稳！,電気がチカチカ！,전기가 깜빡여요!,ไฟกะพริบ!
+EVENT_DARK_ON,"Mất điện, bếp đứng!",Blackout: stoves stopped!,停电了，炉灶停火！,停電！コンロが止まった！,정전! 화구가 멈췄어요!,ไฟดับ เตาหยุดทำงาน!
+TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate,从食材箱拿河粉,食材箱からフォーの麺を取る,재료 상자에서 쌀국수 면을 꺼내세요,หยิบเส้นเฝอจากลังวัตถุดิบ
+TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait,把河粉放进煮锅，等它煮熟,麺を鍋に入れて、ゆで上がるまで待つ,면을 냄비에 넣고 익을 때까지 기다리세요,ใส่เส้นลงหม้อต้มแล้วรอจนสุก
+TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở đã chín vào,Take a bowl and add the cooked noodles,拿一个碗，装入煮好的河粉,どんぶりを取って、ゆでた麺を入れる,그릇을 들고 익은 면을 담으세요,หยิบชามแล้วใส่เส้นที่สุกแล้ว
+TUT_BROTH,Cầm tô tới nồi nước phở để chan,Carry the bowl to the broth pot and ladle,端着碗去汤锅盛汤,どんぶりを持ってスープ鍋へ行き、スープを注ぐ,그릇을 들고 육수 냄비로 가서 육수를 부으세요,ถือชามไปที่หม้อน้ำซุปแล้วตักราด
+TUT_SERVE,Mang tô phở ra quầy giao,Take the phở to the serving counter,把河粉端到出餐口,フォーをカウンターに出す,쌀국수를 카운터로 가져가세요,นำเฝอไปที่ช่องเสิร์ฟ
+TUT_BEEF,"Khách gọi phở bò: đặt thịt bò lên thớt, giữ để thái rồi bỏ vào tô","Phở bò ordered: hold to chop beef on the board, then add it to the bowl",客人点了牛肉河粉：把牛肉放上砧板，长按切好，再放进碗里,牛肉をまな板に置き、長押しで切って、どんぶりへ,소고기 쌀국수 주문: 소고기를 도마에 놓고 길게 눌러 썬 뒤 그릇에 담으세요,ลูกค้าสั่งเฝอเนื้อ: วางเนื้อบนเขียง กดค้างเพื่อหั่น แล้วใส่ชาม
+TUT_SCALLION,Phiếu có hành: thái hành trên thớt rồi bỏ vào tô,"This one wants scallion: chop it on the board, then add it to the bowl",这单要加葱：在砧板上切好，再放进碗里,ねぎ入り：まな板で切って、どんぶりへ,파가 들어간 주문: 도마에서 썬 뒤 그릇에 담으세요,ออร์เดอร์นี้ใส่ต้นหอม: หั่นบนเขียงแล้วใส่ชาม
+TUT_DONE,Ngon lắm! Cứ thế mà làm tiếp.,Delicious! Keep them coming.,真香！就这样继续。,おいしい！その調子！,맛있어요! 계속 이렇게 하세요.,อร่อยมาก! ทำแบบนี้ต่อไปเลย
+FAMILY_PHO_BO,Phở,Phở,越南河粉,フォー,쌀국수,เฝอ
+ABOUT_PHO_BO,Bánh phở chan nước dùng bò ninh xương,Rice noodle soup in a slow-cooked beef broth,慢熬牛骨汤配河粉,じっくり煮込んだ牛骨スープの米麺,푹 고아 낸 소뼈 육수의 쌀국수,เส้นข้าวในน้ำซุปกระดูกวัวเคี่ยว
+FAMILY_BUN_BO,Bún bò Huế,Bún bò Huế,顺化牛肉粉,ブンボーフエ,분보후에,บุ๋นบ่อเว้
+ABOUT_BUN_BO,"Bún cay thơm sả, có giò heo và chả",Spicy lemongrass noodle soup with pork,香茅辣汤米线，配猪蹄和扎肉,レモングラス香る辛い麺、豚肉入り,레몬그라스 향의 매콤한 돼지고기 국수,เส้นข้าวรสเผ็ดหอมตะไคร้ ใส่หมู
+FAMILY_BANH_MI_THIT,Bánh mì,Bánh mì,越式法棍,バインミー,반미,บั๋นหมี่
+ABOUT_BANH_MI_THIT,"Ổ bánh giòn kẹp pa tê, chả, rau","Crisp baguette with pâté, pork and pickles",酥脆法棍夹肝酱、扎肉和蔬菜,パテ、ハム、野菜のカリカリバゲット,"파테, 햄, 채소를 넣은 바삭한 바게트",ขนมปังกรอบไส้ปาเต หมูยอ และผัก
+FAMILY_GOI_CUON_TOM,Gỏi cuốn,Gỏi cuốn,夏卷,生春巻き,월남쌈,ปอเปี๊ยะสด
+ABOUT_GOI_CUON_TOM,"Bánh tráng cuốn bún, rau, tôm","Fresh rice-paper rolls, served cold",米纸卷米线、香草和鲜虾,麺、ハーブ、エビをライスペーパーで,"면, 허브, 새우를 싼 라이스페이퍼 롤",แผ่นแป้งห่อเส้น ผัก และกุ้ง
+FAMILY_CA_PHE,Cà phê,Cà phê,越南咖啡,ベトナムコーヒー,베트남 커피,กาแฟเวียดนาม
+ABOUT_CA_PHE,"Cà phê phin đậm: đá, sữa đặc hoặc trứng","Strong drip coffee: iced, with milk or egg",浓郁滴漏咖啡：加冰、炼乳或鸡蛋,濃いドリップに氷、練乳、または卵,"진한 드립 커피에 얼음, 연유 또는 달걀",กาแฟดริปเข้มข้น ใส่น้ำแข็ง นมข้น หรือไข่
+FAMILY_BUN_CHA,Bún chả,Bún chả,烤肉米线,ブンチャー,분짜,บุ๋นจ่า
+ABOUT_BUN_CHA,"Thịt nướng than, bún và nước chấm",Grilled pork with noodles and dipping sauce,炭烤猪肉配米线和蘸汁,炭火焼き豚と米麺、つけだれ添え,"숯불 돼지고기와 면, 새콤달콤한 소스",หมูย่างถ่าน กินกับเส้นและน้ำจิ้ม
+FAMILY_BANH_CUON,Bánh cuốn,Bánh cuốn,越式肠粉,バインクオン,반꾸온,บั๋นก๋วน
+ABOUT_BANH_CUON,Bánh bột gạo hấp mỏng cuốn thịt băm,Thin steamed rice sheets rolled around pork,薄薄的蒸米皮卷猪肉末,薄い蒸し米皮で豚ひき肉を包む,얇게 찐 쌀피로 만 다진 돼지고기,แผ่นแป้งนึ่งบางห่อหมูสับ
+FAMILY_NEM_LUI,Nem lụi,Nem lụi,香茅烤肉串,ネムルイ,넴루이,แหนมเนือง
+ABOUT_NEM_LUI,"Nem nướng que, cuốn bánh tráng, chấm tương","Pork grilled on skewers, wrapped, with peanut sauce",炭烤肉串，用米纸包着蘸花生酱,豚つくね串を皮で包みピーナッツソースで,라이스페이퍼에 싸 땅콩 소스에 찍는 꼬치,หมูย่างเสียบไม้ ห่อแป้ง จิ้มน้ำจิ้มถั่ว
+FAMILY_MI_QUANG,Mì Quảng,Mì Quảng,广南面,ミークアン,미꽝,หมี่กว๋าง
+ABOUT_MI_QUANG,"Mì nghệ sợi to, chan ít nước dùng",Turmeric noodles with just a splash of broth,姜黄宽面，只浇少许汤汁,ターメリック麺に少なめのスープ,강황 면에 자작하게 부은 육수,เส้นขมิ้นราดน้ำซุปขลุกขลิก
+FAMILY_CHE_SAU_RIENG,Chè,Chè,越式糖水,チェー,쩨,แจ่
+ABOUT_CHE_SAU_RIENG,"Món ngọt ly đá: thạch, sầu riêng, cốt dừa",Iced sweet dessert with coconut milk,加椰浆的冰甜品,ココナッツミルクの冷たいデザート,코코넛 밀크를 넣은 차가운 디저트,ของหวานเย็นใส่กะทิ
+FAMILY_COM_GA,Cơm gà Hội An,Cơm gà Hội An,会安鸡饭,ホイアン風チキンライス,호이안 치킨라이스,ข้าวไก่ฮอยอัน
+ABOUT_COM_GA,Cơm nghệ vàng với gà xé,Turmeric rice topped with chicken,姜黄饭配鸡肉,ターメリックライスに鶏肉をのせて,닭고기를 얹은 강황밥,ข้าวขมิ้นหน้าไก่
+FAMILY_BANH_XEO,Bánh xèo,Bánh xèo,越式煎饼,バインセオ,반쎄오,ขนมเบื้องญวน
+ABOUT_BANH_XEO,Bánh bột gạo nghệ chiên giòn,Sizzling crispy crêpe with bean sprouts,滋滋作响的香脆煎饼配豆芽,もやし入りのパリパリお焼き,숙주를 넣어 지글지글 부친 바삭한 전,แป้งทอดกรอบไส้ถั่วงอก
+FAMILY_COM_TAM,Cơm tấm,Cơm tấm,碎米饭,コムタム,껌땀,ข้าวหัก
+ABOUT_COM_TAM,Cơm gạo tấm với sườn nướng,Broken rice with a grilled pork chop,碎米饭配烤猪排,砕き米のごはんに焼き豚をのせて,싸라기밥에 구운 돼지갈비,ข้าวหักกับหมูย่างติดกระดูก
+FAMILY_HU_TIEU,Hủ tiếu,Hủ tiếu,西贡粿条,フーティウ,후띠에우,ก๋วยเตี๋ยวไซ่ง่อน
+ABOUT_HU_TIEU,"Sợi dai, nước trong ngọt, kiểu Sài Gòn","Saigon noodle soup in a clear, sweet broth",西贡风味清甜汤粉,澄んだ甘めスープのサイゴン麺,맑고 달큰한 국물의 사이공 국수,ก๋วยเตี๋ยวน้ำใสรสหวานแบบไซ่ง่อน

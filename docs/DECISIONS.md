@@ -96,7 +96,9 @@ Stations and places:
 
 Interface and languages:
 
-- `UiLanguage` holds the language list and the first-launch rule: a system set to `vi` gets Vietnamese, everything else English; a saved choice wins. Tests set `UiLanguage.system_language`.
+- `UiLanguage` holds the language list and the first-launch rule: a system language the game has (vi, en, zh, ja, ko, th) is used, everything else gets English; a saved choice wins. Tests set `UiLanguage.system_language`.
 - To add a language: a column in `data/i18n/strings.csv`, its code in `UiLanguage.CODES`, a `LANG_<CODE>` row, and the `.translation` path in `project.godot`.
+- Chinese (simplified), Japanese, Korean and Thai letters come from `assets/fonts/intl`, cut down to the characters in `strings.csv`. After changing those columns run `python3 tools/fonts/subset.py <empty work dir>` and import; `test_fonts_have_every_character_of_every_language` fails if you forget. `UiStyle.use_language` puts the current language first, because Chinese and Japanese draw some shared characters differently.
+- These four translations were written without a native speaker: have each one read before the Steam release.
 - Every dish family needs `FAMILY_<ID>` and `ABOUT_<ID>` strings.
 - A custom-drawn Control is culled by its own rectangle, so `UiStreet` is sized to everything it draws.

@@ -6,10 +6,10 @@ uid="uid://wma7xbsx2c3c"
 
 [deps]
 
-files=["res://data/i18n/strings.vi.translation", "res://data/i18n/strings.en.translation"]
+files=["res://data/i18n/strings.vi.translation", "res://data/i18n/strings.en.translation", "res://data/i18n/strings.zh.translation", "res://data/i18n/strings.ja.translation", "res://data/i18n/strings.ko.translation", "res://data/i18n/strings.th.translation"]
 
 source_file="res://data/i18n/strings.csv"
-dest_files=["res://data/i18n/strings.vi.translation", "res://data/i18n/strings.en.translation"]
+dest_files=["res://data/i18n/strings.vi.translation", "res://data/i18n/strings.en.translation", "res://data/i18n/strings.zh.translation", "res://data/i18n/strings.ja.translation", "res://data/i18n/strings.ko.translation", "res://data/i18n/strings.th.translation"]
 
 [params]
 

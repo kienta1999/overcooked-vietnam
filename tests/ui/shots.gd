@@ -1,7 +1,7 @@
 extends Node
 ## Screenshot tour of every screen:
-## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang] [menus|play]
-## Software rendering is slow: "menus" and "play" are each half of the tour.
+## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang] [menus|play|hud]
+## Software rendering is slow: "menus" and "play" are each half of the tour, "hud" is "play" without the staged tickets.
 
 var out := "/tmp/shots"
 
@@ -56,7 +56,7 @@ func shot(name_: String) -> void:
 
 func _run() -> void:
 	var part: String = OS.get_cmdline_user_args()[2] if OS.get_cmdline_user_args().size() > 2 else ""
-	if part != "play":
+	if part not in ["play", "hud"]:
 		await _menus()
 	if part == "menus":
 		get_tree().quit()
@@ -86,28 +86,8 @@ func _run() -> void:
 	s.queue._next_in = INF  # only the orders staged here
 	while not s.queue.orders.is_empty():
 		expire(s, 0)
-	order(s, "pho_khong", 70, 60)
-	await wait(1.4)
-	await shot("10_tutorial_first")
-	s.score.served_count = 1
-	serve(s, 0)
-	await wait(0.5)
-	order(s, "pho_bo_khong_rau", 80, 75)
-	await wait(1.4)
-	await shot("10_tutorial_beef")
-	expire(s, 0)
-	await wait(1.0)
-	for batch: Array in [["hu_tieu", "com_ga", "banh_mi_thit", "com_tam", "goi_cuon_tom"],
-			["banh_cuon", "che_sau_rieng", "ca_phe_trung", "mi_quang", "banh_xeo"],
-			["bun_cha", "nem_lui", "com_tam_suon", "goi_cuon_rau", "ca_phe_den"],
-			["pho_khong", "pho_bo_khong_rau", "pho_bo", "banh_mi_pate", "banh_mi_cha"]]:
-		for id: String in batch:
-			order(s, id, 100, 80)
-		await wait(1.6)
-		await shot("10_tickets_%s" % batch[0])
-		while not s.queue.orders.is_empty():
-			expire(s, 0)
-		await wait(1.0)
+	if part != "hud":
+		await _tickets(s)
 	order(s, "pho_bo", 90, 84)
 	order(s, "bun_bo", 100, 55)
 	order(s, "banh_mi_thit", 75, 30)
@@ -140,6 +120,31 @@ func _run() -> void:
 	await wait(2.2)
 	await shot("15_results")
 	get_tree().quit()
+
+
+func _tickets(s: Node) -> void:
+	order(s, "pho_khong", 70, 60)
+	await wait(1.4)
+	await shot("10_tutorial_first")
+	s.score.served_count = 1
+	serve(s, 0)
+	await wait(0.5)
+	order(s, "pho_bo_khong_rau", 80, 75)
+	await wait(1.4)
+	await shot("10_tutorial_beef")
+	expire(s, 0)
+	await wait(1.0)
+	for batch: Array in [["hu_tieu", "com_ga", "banh_mi_thit", "com_tam", "goi_cuon_tom"],
+			["banh_cuon", "che_sau_rieng", "ca_phe_trung", "mi_quang", "banh_xeo"],
+			["bun_cha", "nem_lui", "com_tam_suon", "goi_cuon_rau", "ca_phe_den"],
+			["pho_khong", "pho_bo_khong_rau", "pho_bo", "banh_mi_pate", "banh_mi_cha"]]:
+		for id: String in batch:
+			order(s, id, 100, 80)
+		await wait(1.6)
+		await shot("10_tickets_%s" % batch[0])
+		while not s.queue.orders.is_empty():
+			expire(s, 0)
+		await wait(1.0)
 
 
 func _menus() -> void:

@@ -14,7 +14,7 @@ func _rows() -> Dictionary:
 	return rows
 
 
-func test_every_row_has_both_languages() -> void:
+func test_every_row_has_every_language() -> void:
 	var rows := _rows()
 	for k: String in rows:
 		var line: PackedStringArray = rows[k]
@@ -65,10 +65,36 @@ func test_data_driven_keys_exist() -> void:
 
 func test_loaded_translations_match_the_csv() -> void:
 	var rows := _rows()
-	for locale: String in ["vi", "en"]:
-		TranslationServer.set_locale(locale)
+	for i in UiLanguage.CODES.size():
+		TranslationServer.set_locale(UiLanguage.CODES[i])
 		for k: String in rows:
-			assert_eq(String(TranslationServer.translate(k)), rows[k][1 if locale == "vi" else 2], k)
+			assert_eq(String(TranslationServer.translate(k)), rows[k][i + 1], k)
+
+
+func test_no_key_appears_twice() -> void:
+	var seen := {}
+	var f := FileAccess.open(CSV, FileAccess.READ)
+	while not f.eof_reached():
+		var key := f.get_csv_line()[0]
+		assert_false(key != "" and seen.has(key), key)
+		seen[key] = true
+
+
+## Fails when strings.csv got new characters: run tools/fonts/subset.py.
+func test_fonts_have_every_character_of_every_language() -> void:
+	var rows := _rows()
+	for i in UiLanguage.CODES.size():
+		UiStyle.use_language(UiLanguage.CODES[i])
+		for font: Font in [UiStyle.body_font(), UiStyle.soft_font(), UiStyle.heavy_font(), UiStyle.title_font()]:
+			var chain: Array[Font] = [font]
+			chain.append_array(font.fallbacks)
+			var missing := ""
+			for k: String in rows:
+				for ch: String in rows[k][i + 1]:
+					var known := chain.any(func(one: Font) -> bool: return one.has_char(ch.unicode_at(0)))
+					if not known and not missing.contains(ch):
+						missing += ch
+			assert_eq(missing, "", UiLanguage.CODES[i])
 
 
 func test_fonts_have_vietnamese_glyphs() -> void:
@@ -97,8 +123,9 @@ func test_every_contract_sfx_exists() -> void:
 
 
 func test_first_launch_follows_the_system_language() -> void:
-	assert_eq(UiLanguage.default_for("vi"), "vi")
-	for other: String in ["en", "fr", "ja", ""]:
+	for code: String in UiLanguage.CODES:
+		assert_eq(UiLanguage.default_for(code), code)
+	for other: String in ["en", "fr", "de", ""]:
 		assert_eq(UiLanguage.default_for(other), "en", other)
 	UiLanguage.system_language = "de"
 	assert_eq(UiLanguage.current(), "en")

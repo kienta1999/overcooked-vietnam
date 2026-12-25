@@ -1,9 +1,10 @@
 class_name UiLanguage extends RefCounted
 ## The one list of languages and the rule for which one is used.
 ## Adding one: a column in data/i18n/strings.csv, its code here, a LANG_<CODE> row, and the
-## generated .translation file in project.godot (internationalization/locale/translations).
+## generated .translation file in project.godot (internationalization/locale/translations). A language
+## whose letters are not in the Latin fonts also needs its fonts (tools/fonts/subset.py, UiStyle.INTL).
 
-const CODES: Array[String] = ["vi", "en"]
+const CODES: Array[String] = ["vi", "en", "zh", "ja", "ko", "th"]
 ## Used when the system language is none of CODES.
 const WORLD := "en"
 

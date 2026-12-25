@@ -15,6 +15,9 @@ const MUTED := Color("8a6a55")
 
 const PLAYER_COLORS: Array[Color] = [Color("d8432f"), Color("2b74b8"), Color("e9a414"), Color("2f9461")]
 
+## Languages with their own fonts in assets/fonts/intl (tools/fonts/subset.py).
+const INTL: Array[String] = ["zh", "ja", "ko", "th"]
+
 static var _fonts: Dictionary = {}
 static var _theme: Theme
 
@@ -39,6 +42,30 @@ static func title_font() -> Font:
 		variation.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 800}
 		_fonts["title"] = variation
 	return _fonts["title"]
+
+
+## The Latin fonts have no Chinese, Japanese, Korean or Thai letters. Those come from fallbacks, the
+## current language first: Chinese and Japanese share characters that are drawn differently.
+static func use_language(code: String) -> void:
+	var order: Array[String] = [code]
+	for other: String in INTL:
+		if other != code:
+			order.append(other)
+	for face: String in ["soft", "body", "title"]:
+		var fonts: Array[Font] = []
+		for lang: String in order:
+			if lang in INTL:
+				fonts.append(_font("res://assets/fonts/intl/%s_%s.ttf" % [lang, face]))
+				if face == "title":  # the display fonts lack a few characters
+					fonts.append(_font("res://assets/fonts/intl/%s_body.ttf" % lang))
+		match face:
+			"soft":
+				soft_font().fallbacks = fonts
+			"body":
+				body_font().fallbacks = fonts
+				heavy_font().fallbacks = fonts
+			"title":
+				title_font().fallbacks = fonts
 
 
 static func _font(path: String) -> Font:
