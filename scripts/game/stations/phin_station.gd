@@ -5,6 +5,10 @@ var _drip_time: float = GameData.num("drip_time")
 var _active: bool = false
 
 
+func takes_throws() -> bool:
+	return false
+
+
 func can_accept(thing: RefCounted) -> bool:
 	var dish: DishState = thing as DishState
 	return dish != null and not dish.dirty and dish.vessel == "cup" and session.book.can_add("cup", dish.parts, "ca_phe")

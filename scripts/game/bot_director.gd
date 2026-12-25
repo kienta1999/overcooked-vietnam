@@ -4,11 +4,17 @@ class_name BotDirector extends RefCounted
 ## changes happen through BotInput.
 
 const STACK_CODE: Dictionary = {"bowl": "B", "plate": "D", "cup": "L"}
+## Bots carry anything going less far than this.
+const THROW_FROM: float = 3.0
+## Room for the others to move in while an item is on its way.
+const CATCH_MARGIN: float = 0.3
 
 var session: GameSession
 var rng := RandomNumberGenerator.new()
 ## When set, bots only cook this recipe.
 var only: String = ""
+## Bots throw ingredients at far stations instead of carrying them.
+var throws: bool = true
 ## Longest time any job went without anything changing, in seconds.
 var longest_stall: float = 0.0
 ## Floor tiles over water, one tile wide, and the bank tiles at their ends. Bots
@@ -207,9 +213,12 @@ func _tidy(bot: Player) -> Array:
 func _with_item(job: BotJob, bot: Player, item: ItemState) -> Array:
 	if not job.items.has(item.id):
 		job.items[item.id] = item
-	var wanted: String = _wanted_key(job, item.id)
+	# A second one, caught or picked off the floor while the job's own is still around.
+	var spare: bool = job.items[item.id] != item
+	var wanted: String = "" if spare else _wanted_key(job, item.id)
 	if item.heat == ItemState.Heat.BURNT or wanted == "":
-		job.items.erase(item.id)
+		if not spare:
+			job.items.erase(item.id)
 		return _grab(_free(job, bot, "X", "", true))
 	var target: ItemState = ItemState.from_key(wanted)
 	# Heat first: something to be cooked and chopped boils while other work goes on.
@@ -418,7 +427,7 @@ func _fits(job: BotJob, dish: DishState) -> bool:
 func _release(job: BotJob, bot: Player) -> void:
 	for id: StringName in job.items.keys():
 		var item: ItemState = job.items[id]
-		if bot.held != item and _station_of(item) == null:
+		if bot.held != item and _station_of(item) == null and not session.in_flight(item):
 			job.items.erase(id)
 	for purpose: String in job.claims.keys():
 		var s: Station = job.claims[purpose]
@@ -453,6 +462,36 @@ func _claim(job: BotJob, bot: Player, purpose: String, code: String) -> Station:
 	if s != null:
 		job.claims[purpose] = s
 	return s
+
+
+## Whether the bot may throw what it holds at the station from where it stands: far
+## enough to be worth it, landing exactly there, with nobody in the way to catch it.
+func can_throw(bot: Player, station: Station) -> bool:
+	var item: ItemState = bot.held as ItemState
+	# A boat may have left by the time the item gets there.
+	if not throws or item == null or station is TrashStation or station is BoatStation:
+		return false
+	var to := Vector3(station.position.x - bot.position.x, 0.0, station.position.z - bot.position.z)
+	if to.length() < THROW_FROM:
+		return false
+	if session.hazards != null and session.hazards.closed() and session.hazards.on_lane(bot.position, BotBrain.FLEE_MARGIN):
+		return false
+	var help: Dictionary = ThrowSolver.aim(session, bot, to.normalized())
+	if help.player != null:
+		return false
+	var land: Dictionary = ThrowSolver.solve(session, bot.position, help.dir, item, 0.0)
+	if land.station != station:
+		return false
+	var path_end: Vector3 = bot.position + (help.dir as Vector3) * float(land.distance)
+	var a := Vector2(bot.position.x, bot.position.z)
+	var b := Vector2(path_end.x, path_end.z)
+	for p: Player in session.players:
+		if p == bot or p.held != null:
+			continue
+		var at := Vector2(p.position.x, p.position.z)
+		if Geometry2D.get_closest_point_to_segment(at, a, b).distance_to(at) < GameData.num("catch_radius") + CATCH_MARGIN:
+			return false
+	return true
 
 
 ## Nearest station of a kind that nobody else has booked and, unless shared, is empty.

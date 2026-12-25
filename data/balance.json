@@ -59,6 +59,11 @@
   "hazard_lead": 10,
   "scooter_pair_gap": 2.5,
   "scooter_pair_last": 60,
+  "throw_speed": 11,
+  "throw_range": 5.5,
+  "throw_min": 1.5,
+  "catch_radius": 0.75,
+  "loose_max": 10,
   "reach": 1.2,
   "reach_angle": 60
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# tools/movie.sh <out.mp4> <level_id> <from second> <length in seconds> [players]
+# tools/movie.sh <out.mp4> <level_id> <from second> <length in seconds> [players] [seed]
 # Records bots playing a level at 1080p30 with sound, about ten times slower than real time without a GPU. Needs ffmpeg.
 set -euo pipefail
-[ $# -ge 4 ] || { echo "usage: $0 <out.mp4> <level_id> <from second> <length> [players]" >&2; exit 1; }
+[ $# -ge 4 ] || { echo "usage: $0 <out.mp4> <level_id> <from second> <length> [players] [seed]" >&2; exit 1; }
 out="$(realpath -m "$1")"
 shift
 mkdir -p "$(dirname "$out")"

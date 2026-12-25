@@ -4,6 +4,8 @@ class_name Player extends CharacterBody3D
 const RADIUS: float = 0.35
 const HEIGHT: float = 1.4
 const THROW_HEIGHT: float = 0.8
+const LOOSE_REACH: float = 1.0
+const LOOSE_CLOSE: float = 0.45
 const COLORS: Array[Color] = [Color("ff5a4e"), Color("3d9bff"), Color("4fd06a"), Color("ffc93c")]
 
 var slot: PlayerSlot
@@ -18,6 +20,10 @@ var dash_cooldown: float = 0.0
 var action: StringName = &""
 ## Seconds left lying on the floor after being hit, then left in which nothing can hit again.
 var stun_left: float = 0.0
+## Holding the work button with an ingredient in hand: lining up a throw.
+var aiming: bool = false
+## Item on the floor that grab would pick up, else null.
+var loose_target: LooseItem = null
 var grace_left: float = 0.0
 var hits: int = 0
 var _thrown_from := Vector3.ZERO
@@ -30,7 +36,9 @@ var _bumped: Player = null
 var _held_node: Node3D = null
 var _held_key: String = ""
 var _highlight: MeshInstance3D
-var _highlighted: Station = null
+var _highlighted: int = 0
+var _marker: Node3D
+var _work_was: bool = false
 
 var _speed: float = GameData.num("speed")
 var _accel: float = GameData.num("accel")
@@ -45,6 +53,8 @@ var _reach_cos: float = cos(deg_to_rad(GameData.num("reach_angle")))
 var _stun_time: float = GameData.num("hazard_stun")
 var _grace_time: float = GameData.num("hazard_grace")
 var _throw_speed: float = GameData.num("hazard_throw_speed")
+var _range: float = GameData.num("throw_range")
+var _catch_radius: float = GameData.num("catch_radius")
 
 
 func setup(p_session: GameSession, p_slot: PlayerSlot, p_input: PlayerInput) -> void:
@@ -69,6 +79,11 @@ func setup(p_session: GameSession, p_slot: PlayerSlot, p_input: PlayerInput) -> 
 	_highlight.top_level = true
 	_highlight.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_highlight)
+	_marker = ThrowArt.marker(COLORS[slot.index % COLORS.size()])
+	_marker.visible = false
+	_marker.top_level = true
+	_marker.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_marker)
 
 
 func tick(delta: float) -> void:
@@ -76,14 +91,110 @@ func tick(delta: float) -> void:
 		_lie(delta)
 		return
 	grace_left = maxf(grace_left - delta, 0.0)
+	# Only a fresh press aims: a button still held from chopping does nothing.
+	var pressed: bool = input.interact_held and not _work_was
+	_work_was = input.interact_held
+	if pressed and not aiming and held is ItemState:
+		_set_aiming(true)
 	_move(delta)
 	_update_target()
-	if input.consume_grab() and target != null:
-		if target.on_grab(self):
-			_update_target()
-		else:
-			session.deny(self)
+	if input.consume_grab():
+		cancel_aim()
+		_grab()
+	if aiming:
+		_aim()
 	_interact(delta)
+
+
+## The direction a throw would take now, with the aim help.
+func aim_direction() -> Vector3:
+	return ThrowSolver.aim(session, self, facing).dir
+
+
+## Free to take an ingredient out of the air.
+func can_catch() -> bool:
+	return held == null and stun_left <= 0.0
+
+
+func catch_item(item: ItemState) -> void:
+	set_held(item)
+	if visual.has_method(&"play_catch"):
+		visual.call(&"play_catch")
+	if slot.device >= 0:
+		PlayerManager.rumble(slot.device, 0.4, 0.2, 0.1)
+
+
+func cancel_aim() -> void:
+	if aiming:
+		_set_aiming(false)
+
+
+func _set_aiming(on: bool) -> void:
+	aiming = on
+	if on:
+		dash_left = 0.0
+	else:
+		_marker.call(&"hide_path")
+	if visual.has_method(&"set_aiming"):
+		visual.call(&"set_aiming", on)
+
+
+func _grab() -> void:
+	var done: bool = false
+	if loose_target != null:
+		session.pick_up(self, loose_target)
+		done = true
+	elif target != null:
+		done = target.on_grab(self)
+		if not done:
+			session.deny(self)
+	if done:
+		_update_target()
+
+
+## Shows where the item would land, and throws it when the button is let go.
+func _aim() -> void:
+	var item: ItemState = held as ItemState
+	# A pad that dropped out has not let go of anything.
+	if item == null or not slot.connected:
+		cancel_aim()
+		return
+	var help: Dictionary = ThrowSolver.aim(session, self, facing)
+	var dir: Vector3 = help.dir
+	var land: Dictionary = ThrowSolver.solve(session, position, dir, item, 0.0)
+	if input.interact_held:
+		_preview(help, land)
+		return
+	cancel_aim()
+	if land.kind == &"none":
+		session.deny(self)
+		return
+	facing = dir
+	visual.rotation.y = atan2(facing.x, facing.z)
+	set_held(null)
+	session.launch(item, self, dir)
+	if visual.has_method(&"play_throw"):
+		visual.call(&"play_throw")
+
+
+func _preview(help: Dictionary, land: Dictionary) -> void:
+	var dir: Vector3 = help.dir
+	var kind: StringName = land.kind
+	var to: Vector3 = land.at
+	var distance: float = land.distance
+	var friend: Player = help.player
+	if kind == &"station":
+		to.y = (land.station as Station).top_height()
+	if friend != null and kind != &"none":
+		var away: float = Vector2(friend.position.x - position.x, friend.position.z - position.z).length()
+		if away - _catch_radius <= distance:
+			kind = &"player"
+			to = Vector3(friend.position.x, 0.0, friend.position.z)
+			distance = minf(away, _range)
+	var from := Vector3(position.x, ThrowSolver.HAND_HEIGHT, position.z) + dir * 0.35
+	if _marker.has_method(&"set_peak"):
+		_marker.call(&"set_peak", ThrowSolver.peak(session, position, dir, 0.0, from.y, distance, to.y))
+	_marker.call(&"show_path", from, to, kind)
 
 
 func can_be_hit() -> bool:
@@ -97,6 +208,7 @@ func knock_out(to: Vector3) -> RefCounted:
 	set_held(null)
 	hits += 1
 	stun_left = _stun_time
+	cancel_aim()
 	grace_left = _grace_time
 	_thrown_from = position
 	_thrown_to = to
@@ -104,7 +216,8 @@ func knock_out(to: Vector3) -> RefCounted:
 	_knock_left = 0.0
 	halt()
 	target = null
-	_highlighted = null
+	loose_target = null
+	_highlighted = 0
 	if visual.has_method(&"play_hit"):
 		visual.call(&"play_hit", _stun_time)
 	return lost
@@ -114,6 +227,7 @@ func _lie(delta: float) -> void:
 	stun_left -= delta
 	if stun_left <= 0.0001:
 		stun_left = 0.0
+	_work_was = input.interact_held
 	input.clear()
 	# A hop, since a counter may be in the way.
 	var span: float = maxf(_thrown_from.distance_to(_thrown_to), 0.01)
@@ -124,6 +238,7 @@ func _lie(delta: float) -> void:
 
 ## Stops moving, used when the level ends.
 func halt() -> void:
+	cancel_aim()
 	_own = Vector3.ZERO
 	velocity = Vector3.ZERO
 	visual.set_motion(0.0)
@@ -166,8 +281,12 @@ func _move(delta: float) -> void:
 	var wish := Vector3(input.move.x, 0.0, input.move.y).limit_length(1.0)
 	if wish.length_squared() > 0.0001:
 		facing = wish.normalized()
+	# A cook lining up a throw only turns.
+	if aiming:
+		wish = Vector3.ZERO
+		_own = Vector3.ZERO
 	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
-	if input.consume_dash() and dash_cooldown <= 0.0:
+	if input.consume_dash() and not aiming and dash_cooldown <= 0.0:
 		dash_left = _dash_time
 		dash_cooldown = _dash_cooldown_time
 		_bumped = null
@@ -224,11 +343,33 @@ func _update_target() -> void:
 			best = s
 			best_dist = d
 	target = best
-	if best != _highlighted:
-		_highlighted = best
-		_highlight.visible = best != null
-		if best != null:
-			_highlight.global_position = best.position + Vector3(0, best.top_height() + 0.02 + 0.002 * slot.index, 0)
+	loose_target = _nearest_loose(best_dist if best != null else INF)
+	var mark: Node3D = loose_target if loose_target != null else best
+	var id: int = 0 if mark == null else mark.get_instance_id()
+	if id != _highlighted:
+		_highlighted = id
+		_highlight.visible = mark != null
+		if mark != null:
+			var y: float = 0.0 if loose_target != null else best.top_height()
+			_highlight.scale = Vector3.ONE * (0.55 if loose_target != null else 1.0)
+			_highlight.global_position = mark.position + Vector3(0, y + 0.02 + 0.002 * slot.index, 0)
+
+
+## With empty hands, an item on the floor close ahead, or right at the feet, if it is
+## nearer than the targeted station.
+func _nearest_loose(nearer_than: float) -> LooseItem:
+	if held != null:
+		return null
+	var out: LooseItem = null
+	var best: float = nearer_than
+	for item: LooseItem in session.loose:
+		var to := Vector3(item.position.x - position.x, 0.0, item.position.z - position.z)
+		var d: float = to.length()
+		var ahead: bool = d <= LOOSE_REACH and (d < 0.001 or facing.dot(to / d) >= _reach_cos)
+		if d < best and (ahead or d <= LOOSE_CLOSE):
+			out = item
+			best = d
+	return out
 
 
 func _interact(delta: float) -> void:

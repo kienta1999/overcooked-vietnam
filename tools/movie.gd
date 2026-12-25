@@ -1,6 +1,6 @@
 extends Node
 ## Plays a level with bots for Godot's movie writer, which records picture and sound.
-## User args: <level_id> <from second> <length in seconds> [players]
+## User args: <level_id> <from second> <length in seconds> [players] [rng seed, default 5]
 ## The run up to <from second> is recorded too, sped up and without 3D: tools/movie.sh cuts it off.
 
 const SPEEDUP: int = 16
@@ -15,10 +15,12 @@ func _ready() -> void:
 	var length: float = args[2].to_float()
 	var count: int = clampi(args[3].to_int() if args.size() > 3 else 4, 1, 4)
 
+	var game_seed: int = args[4].to_int() if args.size() > 4 else 5
+
 	var slots: Array[PlayerSlot] = []
 	for i: int in count:
 		slots.append(PlayerSlot.new(i, -2))
-	var session: GameSession = GameSession.create(level_id, slots, 5)
+	var session: GameSession = GameSession.create(level_id, slots, game_seed)
 	add_child(session)
 	BotDirector.attach(session)
 	var hud: Node = (load(HUD_PATH) as PackedScene).instantiate()
@@ -45,4 +47,5 @@ func _ready() -> void:
 	while session.tick_count < start + int(length * 60.0) and session.phase != GameSession.Phase.DONE:
 		await get_tree().process_frame
 	print("MOVIE money=%d frames=%d" % [session.score.money, Engine.get_process_frames() - first])
+	print("MOVIE throws=%d catches=%d" % [session.throws, session.catches])
 	get_tree().quit()

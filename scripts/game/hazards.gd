@@ -4,6 +4,7 @@ class_name Hazards extends Node3D
 ## Only the first passes of the scooter get a HUD banner; it is frequent.
 const SCOOTER_BANNERS: int = 2
 const SCOOTER_VARIANTS: int = 4
+const LOOSE_RADIUS: float = 0.15
 
 var session: GameSession
 var lane: LaneHazard
@@ -107,6 +108,10 @@ func tick(delta: float) -> void:
 	for p: Player in session.players:
 		if p.can_be_hit() and on_lane(p.position) and lane.danger(along(p.position), Player.RADIUS):
 			_hit(p)
+	for i: int in range(session.loose.size() - 1, -1, -1):
+		var l: LooseItem = session.loose[i]
+		if on_lane(l.position) and lane.danger(along(l.position), LOOSE_RADIUS):
+			session.sweep(l)
 
 
 func _hit(p: Player) -> void:

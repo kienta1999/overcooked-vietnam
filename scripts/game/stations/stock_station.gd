@@ -4,6 +4,10 @@ class_name StockStation extends Station
 var liquid: String = "nuoc_pho"
 
 
+func takes_throws() -> bool:
+	return false
+
+
 func on_grab(player: Player) -> bool:
 	var dish: DishState = player.held as DishState
 	if dish == null or dish.dirty or not session.book.can_add(dish.vessel, dish.parts, liquid):
