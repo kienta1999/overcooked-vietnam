@@ -10,6 +10,11 @@ const KEYS: Array[String] = [
 	"banh_mi:whole:cooked", "banh_mi:whole:burnt", "pate:whole:raw", "dua_leo:whole:raw", "dua_leo:chopped:raw",
 	"rau:whole:raw", "banh_trang:whole:raw", "tom:whole:raw", "tom:whole:cooked", "tom:whole:burnt",
 	"sua_dac:whole:raw", "da:whole:raw", "nuoc_pho", "nuoc_hue", "ca_phe", "goi_cuon",
+	"suon:whole:raw", "suon:whole:cooked", "suon:whole:burnt", "bot_gao:whole:raw", "bot_gao:whole:cooked",
+	"bot_gao:whole:burnt", "thit_bam:whole:raw", "thit_bam:whole:cooked", "thit_bam:whole:burnt",
+	"nem_lui:whole:raw", "nem_lui:whole:cooked", "nem_lui:whole:burnt", "ga:whole:raw", "ga:whole:cooked",
+	"ga:whole:burnt", "ga:chopped:raw", "ga:chopped:cooked", "ga:chopped:burnt", "bot_xeo:whole:raw",
+	"bot_xeo:whole:cooked", "bot_xeo:whole:burnt", "com_tam", "com_nghe", "tuong_dau", "cuon_nong", "goi_cuon_chay",
 ]
 
 
@@ -44,10 +49,13 @@ func _ready() -> void:
 
 	var jobs: Dictionary = {}
 	for key: String in KEYS:
-		jobs[FoodVisuals.item_file(key)] = Visuals.item(key)
+		if _wanted(key.replace(":", "_")):
+			jobs[FoodVisuals.item_file(key)] = Visuals.item(key)
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/recipes.json"))
 	for id: String in book:
 		if book[id]["vessel"] == "roll":
+			continue
+		if not _wanted("dish_" + id):
 			continue
 		var parts: Array[String] = []
 		parts.assign(book[id]["parts"])
@@ -56,7 +64,7 @@ func _ready() -> void:
 	for name: String in jobs:
 		var node: Node3D = jobs[name]
 		view.add_child(node)
-		_frame(cam, node, 58.0 if name.begins_with("dish_p") or name.begins_with("dish_b") else 48.0)
+		_frame(cam, node, 58.0 if name.begins_with("dish_p") or name.begins_with("dish_b") or name.begins_with("dish_com") or name.begins_with("dish_nem") else 48.0)
 		for f: int in 4:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -65,6 +73,12 @@ func _ready() -> void:
 		node.queue_free()
 	print("icons rendered: ", jobs.size())
 	get_tree().quit()
+
+
+## ICONS_ONLY="a,b*": render just the icon names matching one of these (the other png files stay untouched).
+func _wanted(name: String) -> bool:
+	var only: PackedStringArray = OS.get_environment("ICONS_ONLY").split(",", false)
+	return only.is_empty() or Array(only).any(func(o: String) -> bool: return name.match(o))
 
 
 ## Aim the orthographic camera so the model fills the frame.

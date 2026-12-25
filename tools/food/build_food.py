@@ -17,6 +17,8 @@ def main():
         jobs.update(dishes.PIECES)
     except ModuleNotFoundError:
         pass
+    import xv_plates
+    jobs.update(xv_plates.PIECES)
     os.makedirs(OUT, exist_ok=True)
     wanted = sys.argv[1:]
     for name, fn in jobs.items():
@@ -24,7 +26,8 @@ def main():
             continue
         me = fn()
         soft = name.startswith(("v_", "fill_", "cup_", "roll_bun")) or name.startswith(("bun_whole_c", "banh_pho_whole_c"))
-        geo.export(me, os.path.join(OUT, name + ".glb"), ao=0.16 if "noodle" in name else 0.22 if soft else 0.42)
+        ao = 0.16 if "noodle" in name else 0.22 if soft else 0.42
+        geo.export(me, os.path.join(OUT, name + ".glb"), ao=getattr(me, "ao", ao))
         print(f"{name:28s} tris={me.tris()}")
 
 
