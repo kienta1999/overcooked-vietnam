@@ -1,5 +1,6 @@
 class_name EnvironmentVisuals extends RefCounted
-## Floor, street dressing, lights and sky settings for the five levels.
+## Floor, street dressing, lights and sky settings for the levels.
+## The five Xuyên Việt levels are dressed by EnvironmentXuyenViet.
 ## All static decor is merged into a few meshes. Decor stays outside the playable grid.
 
 const MATTE := 0
@@ -38,6 +39,36 @@ const THEMES: Dictionary = {
 		"sun": "#cfdcff", "sun_energy": 0.72, "sun_angle": Vector3(-58, 30, 0),
 		"floor": ["#c9b79c", "#b4a18a"], "grout": "#6f6457", "ground": ["#4a5468", "#434d60"],
 		"lamp": "#ffbe70",
+	},
+	"ha_noi": {
+		"sky": "#c3ccd0", "ambient": "#d5dde4", "ambient_energy": 0.56,
+		"sun": "#e9eef2", "sun_energy": 0.72, "sun_angle": Vector3(-50, -28, 0),
+		"floor": ["#c8ad8c", "#b59577"], "grout": "#776455", "ground": ["#8f918c", "#868984"],
+		"lamp": "#ffc98a", "fog": {"color": "#c5ced2", "begin": 20.0, "end": 26.5, "density": 0.48},
+	},
+	"hue": {
+		"sky": "#f3cf8e", "ambient": "#e6d8e2", "ambient_energy": 0.47,
+		"sun": "#ffd292", "sun_energy": 1.0, "sun_angle": Vector3(-46, -42, 0),
+		"floor": ["#cca381", "#bb9072"], "grout": "#7d5a46", "ground": ["#9c897a", "#928072"],
+		"lamp": "#ffc066", "fog": {"color": "#eec58e", "begin": 20.5, "end": 29.0, "density": 0.34},
+	},
+	"da_nang": {
+		"sky": "#aee0f2", "ambient": "#d4e8fa", "ambient_energy": 0.46,
+		"sun": "#fff2d8", "sun_energy": 0.92, "sun_angle": Vector3(-62, 28, 0),
+		"floor": ["#c4976a", "#b3855a"], "grout": "#7a593e", "ground": ["#cdb585", "#c7ae7e"],
+		"lamp": "#ffd9a0", "fog": {"color": "#bfe4f0", "begin": 21.0, "end": 30.0, "density": 0.3},
+	},
+	"hoi_an": {
+		"sky": "#2e4468", "ambient": "#a3acd0", "ambient_energy": 0.68,
+		"sun": "#ffb478", "sun_energy": 0.9, "sun_angle": Vector3(-44, -48, 0),
+		"floor": ["#c6a386", "#b59276"], "grout": "#6e5648", "ground": ["#716266", "#675a60"],
+		"lamp": "#ffa448", "fog": {"color": "#4a5478", "begin": 21.0, "end": 29.0, "density": 0.35},
+	},
+	"sai_gon": {
+		"sky": "#121633", "ambient": "#9290c8", "ambient_energy": 0.62,
+		"sun": "#ffd8d0", "sun_energy": 0.7, "sun_angle": Vector3(-58, -18, 0),
+		"floor": ["#c4a08c", "#b29080"], "grout": "#604c4e", "ground": ["#363a55", "#31344e"],
+		"lamp": "#ffb866",
 	},
 }
 
@@ -146,6 +177,8 @@ func _build(level: LevelConfig) -> Node3D:
 			_lantern_street()
 		"mua_mua":
 			_rain_level(level)
+		"ha_noi", "hue", "da_nang", "hoi_an", "sai_gon":
+			EnvironmentXuyenViet.new().build(self, level.id)
 		_:
 			_pho_shop()
 	_root.add_child(_flat.build("Ground", false))
@@ -157,6 +190,16 @@ func _build(level: LevelConfig) -> Node3D:
 func _lights() -> void:
 	var we := WorldEnvironment.new()
 	_root.env = make_environment(Color(_theme.sky), Color(_theme.ambient), _theme.ambient_energy)
+	if _theme.has("fog"):
+		# depth fog that starts behind the kitchen: the background turns soft, the food stays crisp
+		var fog: Dictionary = _theme.fog
+		_root.env.fog_enabled = true
+		_root.env.fog_mode = Environment.FOG_MODE_DEPTH
+		_root.env.fog_light_color = Color(fog.color)
+		_root.env.fog_depth_begin = fog.begin
+		_root.env.fog_depth_end = fog.end
+		_root.env.fog_density = fog.density
+		_root.env.fog_sky_affect = 0.0
 	we.environment = _root.env
 	_root.add_child(we)
 	var sun := DirectionalLight3D.new()

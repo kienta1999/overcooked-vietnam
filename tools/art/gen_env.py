@@ -345,6 +345,12 @@ for _i, _c in enumerate(("#e8352a", "#ffb81f", "#2fb07a", "#3a7be0", "#d64a9a", 
     ALL["lantern%d" % _i] = (lambda c=_c, s=_i % 3: lantern(c, s))
 
 if __name__ == "__main__":
+    import sys
+
+    from gen_env_xv import MODELS
+
+    ALL.update(MODELS)
     os.makedirs(OUT, exist_ok=True)
-    for name, fn in ALL.items():
-        print(name, write_glb(f"{OUT}/{name}.glb", prop(*fn())), end="; ")
+    # names on the command line rebuild only those props
+    for name in sys.argv[1:] or ALL:
+        print(name, write_glb(f"{OUT}/{name}.glb", prop(*ALL[name]())), end="; ")
