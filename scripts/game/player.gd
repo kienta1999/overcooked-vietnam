@@ -6,7 +6,7 @@ const HEIGHT: float = 1.4
 const THROW_HEIGHT: float = 0.8
 const LOOSE_REACH: float = 1.0
 const LOOSE_CLOSE: float = 0.45
-const COLORS: Array[Color] = [Color("ff5a4e"), Color("3d9bff"), Color("4fd06a"), Color("ffc93c")]
+const COLORS: Array[Color] = [Color("ff5a4e"), Color("3d9bff"), Color("ffc93c"), Color("4fd06a")]
 
 var slot: PlayerSlot
 var input: PlayerInput

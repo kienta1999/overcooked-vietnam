@@ -24,7 +24,7 @@ var _mark: MeshInstance3D
 var _cross: MeshInstance3D
 var _color: Color
 var _dot_own: Mesh
-var _dot_red: Mesh
+var _dot_lost: Mesh
 var _ring_own: Mesh
 var _ring_player: Mesh
 var _ring_lost: Mesh
@@ -43,7 +43,7 @@ func _init(color: Color = Color.WHITE) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# looked up once: show_path is called every tick and must not allocate
 	_dot_own = _dot_mesh(_color)
-	_dot_red = _dot_mesh(RED)
+	_dot_lost = _cross_mesh(0.62)
 	_ring_own = _ring_mesh(_color)
 	_ring_player = _player_mesh(_color)
 	_ring_lost = _lost_mesh()
@@ -61,7 +61,7 @@ func set_peak(top: float) -> void:
 
 
 ## `from` is the hand (or the cook's feet). kind: &"floor", &"station" (to.y is the top of the
-## counter), &"player" (to is the friend's feet), &"lost" (water) or &"none" (too short: only
+## counter), &"player" (to is the friend's feet), &"lost" (water: crosses instead of dots) or &"none" (too short: only
 ## a small cross in front of the cook).
 func show_path(from: Vector3, to: Vector3, kind: StringName) -> void:
 	_kind = kind
@@ -96,7 +96,7 @@ func show_path(from: Vector3, to: Vector3, kind: StringName) -> void:
 	_lift = _peak if _peak >= 0.0 else clampf(0.15 + far * 0.13, 0.25, 0.85)
 
 	for dot: MeshInstance3D in _dots:
-		dot.mesh = _dot_red if kind == &"lost" else _dot_own
+		dot.mesh = _dot_lost if kind == &"lost" else _dot_own
 	match kind:
 		&"lost":
 			_mark.mesh = _ring_lost
@@ -227,29 +227,32 @@ static func _player_mesh(color: Color) -> Mesh:
 	return _meshes[key]
 
 
+## A dark pad with a fat cross: the shape has to tell it from the ring of the red player.
 static func _lost_mesh() -> Mesh:
 	if not _meshes.has("lost"):
 		var st := _begin()
-		_band(st, 0.47, RED)
-		var diagonal := Vector3(1.0, 0.0, 1.0).normalized() * 0.3
+		_annulus(st, 0.0, 0.52, RIM)
+		_annulus(st, 0.0, 0.48, EDGE)
+		var diagonal := Vector3(1.0, 0.0, 1.0).normalized() * 0.31
 		var other := Vector3(diagonal.x, 0.0, -diagonal.z)
-		for layer: Array in [[0.085, EDGE], [0.062, RIM], [0.036, RED]]:
+		for layer: Array in [[0.13, RIM], [0.095, RED]]:
 			_bar(st, -diagonal, diagonal, layer[0], layer[1])
 			_bar(st, -other, other, layer[0], layer[1])
 		_meshes["lost"] = _commit(st, 5, false)
 	return _meshes["lost"]
 
 
-static func _cross_mesh() -> Mesh:
-	if not _meshes.has("cross"):
+static func _cross_mesh(size: float = 1.0) -> Mesh:
+	var key: String = "cross%.2f" % size
+	if not _meshes.has(key):
 		var st := _begin()
-		var a := Vector3(0.13, 0.13, 0.0)
-		var b := Vector3(0.13, -0.13, 0.0)
+		var a := Vector3(0.13, 0.13, 0.0) * size
+		var b := Vector3(0.13, -0.13, 0.0) * size
 		for layer: Array in [[0.09, EDGE], [0.066, RIM], [0.04, RED]]:
-			_bar(st, -a, a, layer[0], layer[1], true)
-			_bar(st, -b, b, layer[0], layer[1], true)
-		_meshes["cross"] = _commit(st, 6, true)
-	return _meshes["cross"]
+			_bar(st, -a, a, layer[0] * size, layer[1], true)
+			_bar(st, -b, b, layer[0] * size, layer[1], true)
+		_meshes[key] = _commit(st, 6, true)
+	return _meshes[key]
 
 
 static func _begin() -> SurfaceTool:

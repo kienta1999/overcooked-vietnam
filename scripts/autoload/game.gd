@@ -181,7 +181,8 @@ func start_level(id: String) -> void:
 	_drop(loading)
 	screen = null
 	screen_name = &"level"
-	get_tree().paused = false
+	# A pad may have gone missing before or during loading: its owner is waited for.
+	get_tree().paused = not PlayerManager.disconnected_slots().is_empty()
 	AudioManager.play_music(music_for(id))
 	_finish_switch()
 
@@ -251,7 +252,11 @@ func close_pause() -> void:
 func _input(event: InputEvent) -> void:
 	UiInput.track(event)
 	if screen_name != &"level" or is_instance_valid(pause_menu) or busy:
+		if busy:
+			UiInput.action(event)
 		return
+	# No menu is listening: follow the sticks, so one held down is not a new push later.
+	UiInput.action(event)
 	var key := event as InputEventKey
 	var button := event as InputEventJoypadButton
 	if (key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE) \

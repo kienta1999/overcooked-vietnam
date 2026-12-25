@@ -10,7 +10,7 @@
   It connects `sfx` to `AudioManager.play` and `finished` to `show_results`. The session needs no autoload calls.
 - The same sound asked for twice within 70 ms plays once, so HUD and session may both ask for it.
 - The HUD reads `queue.orders` every frame and uses `order_served` / `order_expired` only to pick the exit.
-- Player colours and symbols: `UiStyle.PLAYER_COLORS` (red circle, blue triangle, green square, mustard diamond).
+- Player colours and symbols: `UiStyle.PLAYER_COLORS` (red circle, blue triangle, mustard square, green diamond).
   Character shirts should match.
 - A lost pad pauses the game. The same pad returning takes its seat back; otherwise cross / A (or J / Space)
   on any unseated device takes it over. `slot.device` changes in place.

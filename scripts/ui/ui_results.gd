@@ -3,9 +3,12 @@ class_name UiResults extends UiScreen
 
 const COUNT_TIME := 1.4
 const STAR_GAP := 0.45
+## Presses still coming from the kitchen must neither skip the stars nor leave this screen.
+const QUIET_TIME := 1.0
 
 var result: Dictionary = {}
 var elapsed := 0.0
+var quiet := QUIET_TIME
 var retry_button: Button
 var next_button: Button
 var select_button: Button
@@ -45,6 +48,7 @@ func is_done() -> bool:
 
 
 func _process(delta: float) -> void:
+	quiet = maxf(quiet - delta, 0.0)
 	if _done:
 		return
 	elapsed += delta
@@ -70,9 +74,12 @@ func _finish_animation() -> void:
 
 
 func handle(act: StringName, device: int) -> void:
+	if quiet > 0.0:
+		return
 	if not _done:
 		# first press only skips the animation
 		if act == &"accept" or act == &"start":
+			quiet = QUIET_TIME
 			_finish_animation()
 		return
 	if act == &"start":

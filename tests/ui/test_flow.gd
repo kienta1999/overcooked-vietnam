@@ -28,8 +28,14 @@ func test_pad_only_flow_from_title_to_results_and_back() -> void:
 	assert_eq(SaveManager.best_stars("pho_sang"), 2)
 	var results := Game.screen as UiResults
 	await pad(JOY_BUTTON_A)
+	assert_false(results.is_done(), "a press meant for the kitchen is ignored")
+	results.quiet = 0.0
+	await pad(JOY_BUTTON_A)
 	assert_true(results.is_done(), "first press skips the count-up")
 	assert_eq(Game.screen_name, &"results")
+	await pad(JOY_BUTTON_A)
+	assert_eq(Game.screen_name, &"results", "mashing does not skip the stars")
+	results.quiet = 0.0
 	assert_eq(focused_text(), "RESULT_NEXT")
 	await pad(JOY_BUTTON_A)
 	await wait_screen(&"level")
@@ -197,3 +203,54 @@ func test_select_button_starts_from_the_lobby_after_a_moment() -> void:
 	await pad(JOY_BUTTON_A)
 	await wait_screen(&"level_select")
 	assert_eq(Game.screen_name, &"level_select")
+
+
+func test_pad_lost_before_the_level_is_waited_for() -> void:
+	PlayerManager.join(0)
+	PlayerManager.join(1)
+	PlayerManager.on_joy_connection_changed(1, false)
+	await Game.start_level("pho_sang")
+	await wait_screen(&"level")
+	assert_true(get_tree().paused)
+	assert_true((Game.hud as UiHud).is_waiting_for_pad())
+	PlayerManager.on_joy_connection_changed(1, true)
+	await pad(JOY_BUTTON_A, 1)
+	assert_false(get_tree().paused)
+
+
+func test_stick_held_while_walking_does_not_move_the_pause_menu() -> void:
+	PlayerManager.join(0)
+	await Game.start_level("pho_sang")
+	await wait_screen(&"level")
+	var e := InputEventJoypadMotion.new()
+	e.device = 0
+	e.axis = JOY_AXIS_LEFT_Y
+	e.axis_value = 0.9
+	await send(e)
+	await pad(JOY_BUTTON_START)
+	var menu := Game.pause_menu as UiScreen
+	var first: Control = menu.focused()
+	var again := e.duplicate() as InputEventJoypadMotion
+	again.axis_value = 0.95
+	await send(again)
+	assert_eq(menu.focused(), first)
+	await stick(JOY_AXIS_LEFT_Y, 0.0)
+	await stick(JOY_AXIS_LEFT_Y, 0.9)
+	assert_ne(menu.focused(), first, "a new push still works")
+
+
+func test_quick_music_change_keeps_the_new_track_playing() -> void:
+	AudioManager.play_music(&"menu")
+	await wait_seconds(0.1)
+	AudioManager.play_music(&"")
+	AudioManager.play_music(&"day")
+	await wait_seconds(0.9)
+	assert_true(AudioManager._music[AudioManager._current].playing)
+	assert_almost_eq(AudioManager._music[AudioManager._current].volume_db, AudioManager.MUSIC_DB, 0.5)
+
+
+func test_target_frames_match_the_player_colours() -> void:
+	for i: int in 4:
+		var a: float = Player.COLORS[i].h
+		var b: float = UiStyle.PLAYER_COLORS[i].h
+		assert_lt(minf(absf(a - b), 1.0 - absf(a - b)), 0.08, "player %d" % (i + 1))

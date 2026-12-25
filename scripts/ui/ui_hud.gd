@@ -297,7 +297,8 @@ func _on_disconnected(_slot: PlayerSlot) -> void:
 func _on_reconnected(_slot: PlayerSlot) -> void:
 	if PlayerManager.disconnected_slots().is_empty():
 		_reconnect.visible = false
-		if not is_instance_valid(Game.pause_menu):
+		# While loading, the game goes on by itself once the level is shown.
+		if not is_instance_valid(Game.pause_menu) and not Game.busy:
 			get_tree().paused = false
 
 

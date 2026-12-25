@@ -17,6 +17,8 @@ var _next := 0
 var _last_played: Dictionary = {}
 var _music: Array[AudioStreamPlayer] = []
 var _current := 0
+## Running fade of each music player.
+var _fades: Array[Tween] = [null, null]
 var _track: StringName = &""
 var _urgent := false
 
@@ -75,7 +77,7 @@ func play_music(track: StringName) -> void:
 	_current = 1 - _current
 	var player := _music[_current]
 	if old.playing:
-		var fade_out := create_tween()
+		var fade_out := _new_fade(1 - _current)
 		fade_out.tween_property(old, "volume_db", -50.0, 0.6)
 		fade_out.tween_callback(old.stop)
 	var file := "%s%s.ogg" % [MUSIC_DIR, track]
@@ -84,9 +86,18 @@ func play_music(track: StringName) -> void:
 	var stream := load(file) as AudioStreamOggVorbis
 	stream.loop = true
 	player.stream = stream
+	var fade_in := _new_fade(_current)
 	player.volume_db = -30.0
 	player.play()
-	create_tween().tween_property(player, "volume_db", MUSIC_DB, 0.6)
+	fade_in.tween_property(player, "volume_db", MUSIC_DB, 0.6)
+
+
+## Ends the fade a player is in: a fade-out still running would stop the new track.
+func _new_fade(index: int) -> Tween:
+	if _fades[index] != null:
+		_fades[index].kill()
+	_fades[index] = create_tween()
+	return _fades[index]
 
 
 func current_track() -> StringName:
