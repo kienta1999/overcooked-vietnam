@@ -11,6 +11,10 @@ func setup(p_session: GameSession, p_code: String, p_tile: Vector2i) -> void:
 	vessel = {"B": "bowl", "D": "plate", "L": "cup"}[p_code]
 
 
+func takes_throws() -> bool:
+	return false
+
+
 func on_grab(player: Player) -> bool:
 	if player.held != null or not session.take_vessel(vessel):
 		return false

@@ -8,6 +8,8 @@ const WIGGLE_TIME: float = 0.3
 ## A bot this close to a closed lane counts as on it, and looks this far ahead.
 const FLEE_MARGIN: float = 0.15
 const LOOK_AHEAD: float = 0.45
+## How long the button is held before letting go of a throw.
+const THROW_HOLD: float = 0.25
 
 var director: BotDirector
 var player: Player
@@ -24,6 +26,10 @@ var _wiggle_dir := Vector2.ZERO
 var _last_pos := Vector3.ZERO
 var _dest: Station = null
 var _approach := Vector2i(-1, -1)
+var _throw_to: Station = null
+var _throw_left: float = 0.0
+## Our item in the air.
+var _sent: ItemState = null
 
 
 func _init(p_director: BotDirector, p_player: Player) -> void:
@@ -37,7 +43,12 @@ func think(delta: float) -> void:
 	input.interact_held = false
 	_pause = maxf(_pause - delta, 0.0)
 	var hazards: Hazards = director.session.hazards
+	if player.stun_left > 0.0:
+		_throw_to = null
 	if hazards != null and hazards.closed() and hazards.on_lane(player.position, FLEE_MARGIN):
+		# Better to keep the item than to throw it while running.
+		player.cancel_aim()
+		_throw_to = null
 		_flee(hazards)
 		return
 	var here: Vector2i = director.session.tile_at(player.position)
@@ -58,14 +69,25 @@ func _act(delta: float) -> void:
 		_wiggle -= delta
 		input.move = _wiggle_dir
 		return
+	if _sent != null:
+		if director.session.in_flight(_sent):
+			return
+		_sent = null
 	var want: Array = director.next_action(self, delta)
 	waiting = false
+	if _throw_to != null and (want.is_empty() or want[0] != _throw_to or want[1] or not player.held is ItemState):
+		player.cancel_aim()
+		_throw_to = null
 	if want.is_empty():
 		_dest = null
-		_yield()
+		if job != null or not _pick_up():
+			_yield()
 		return
 	var station: Station = want[0]
 	var work: bool = want[1]
+	if _throw_to != null or (not work and director.can_throw(player, station)):
+		_throw(station, delta)
+		return
 	if player.target == station:
 		_stuck = 0.0
 		if work:
@@ -75,6 +97,43 @@ func _act(delta: float) -> void:
 			_pause = PRESS_PAUSE
 		return
 	_walk_to(station, delta)
+
+
+## Turns to the station, holds the button a moment and lets go.
+func _throw(station: Station, delta: float) -> void:
+	var input: PlayerInput = player.input
+	if _throw_to == null:
+		_throw_to = station
+		_throw_left = THROW_HOLD
+	# Too small a push to walk anywhere, but it turns the cook.
+	input.move = Vector2(station.position.x - player.position.x, station.position.z - player.position.z).normalized() * 0.05
+	_throw_left -= delta
+	_stuck = 0.0
+	if _throw_left > 0.0:
+		input.interact_held = true
+		return
+	_throw_to = null
+	_approach = Vector2i(-1, -1)
+	if director.can_throw(player, station):
+		_sent = player.held as ItemState
+	else:
+		player.cancel_aim()
+
+
+## With no job, picks up whatever lies within reach, to be put away.
+func _pick_up() -> bool:
+	if player.held != null or _pause > 0.0:
+		return false
+	if player.loose_target != null:
+		player.input.press_grab()
+		_pause = PRESS_PAUSE
+		return true
+	for item: LooseItem in director.session.loose:
+		var to := Vector2(item.position.x - player.position.x, item.position.z - player.position.z)
+		if to.length() <= Player.LOOSE_REACH:
+			player.input.move = to.normalized() * 0.05
+			return true
+	return false
 
 
 func _walk_to(station: Station, delta: float) -> void:

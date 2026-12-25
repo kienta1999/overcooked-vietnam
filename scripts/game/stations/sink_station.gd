@@ -7,6 +7,10 @@ var _wash_time: float = GameData.num("wash_time")
 var _sfx_in: float = 0.0
 
 
+func takes_throws() -> bool:
+	return false
+
+
 func can_accept(thing: RefCounted) -> bool:
 	var dish: DishState = thing as DishState
 	return dish != null and dish.dirty

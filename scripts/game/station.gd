@@ -91,6 +91,35 @@ func can_accept(_thing: RefCounted) -> bool:
 	return false
 
 
+## Whether a thrown ingredient may land here.
+func can_receive(item: ItemState) -> bool:
+	return takes_throws() and takes_item(item)
+
+
+## False on stations that only ever take things from the hand.
+func takes_throws() -> bool:
+	return true
+
+
+## Whether the ingredient fits, by hand or thrown: an empty station that accepts it,
+## or a clean dish standing here that still has room for it.
+func takes_item(item: ItemState) -> bool:
+	if held == null:
+		return can_accept(item)
+	var dish: DishState = held as DishState
+	return dish != null and not dish.dirty and session.book.can_add(dish.vessel, dish.parts, item.key())
+
+
+## Takes an ingredient that takes_item() allows.
+func receive(item: ItemState) -> void:
+	if held == null:
+		set_held(item)
+	else:
+		(held as DishState).parts.append(item.key())
+		refresh()
+	session.sound(&"place", position)
+
+
 ## Hold-to-work. Returns the animation to play, or &"" when there is nothing to do.
 func on_interact(_player: Player, _delta: float) -> StringName:
 	return &""
@@ -136,15 +165,10 @@ func place(player: Player) -> bool:
 
 
 func _grab_with_item(player: Player, item: ItemState) -> bool:
-	if held == null:
-		return place(player) if can_accept(item) else false
-	var dish: DishState = held as DishState
-	if dish == null or dish.dirty or not session.book.can_add(dish.vessel, dish.parts, item.key()):
+	if not takes_item(item):
 		return false
-	dish.parts.append(item.key())
 	player.set_held(null)
-	refresh()
-	session.sound(&"place", position)
+	receive(item)
 	return true
 
 

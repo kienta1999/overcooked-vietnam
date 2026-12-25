@@ -23,6 +23,12 @@ var hazards: Hazards = null
 var time_left: float = 0.0
 var players: Array[Player] = []
 var stations: Array[Station] = []
+## Thrown ingredients in the air, and those lying on the floor, oldest first.
+var flying: Array[FlyingItem] = []
+var loose: Array[LooseItem] = []
+## Throws made and catches taken so far.
+var throws: int = 0
+var catches: int = 0
 var phase: Phase = Phase.COUNTDOWN
 var blackout: bool = false
 var leak: bool = false
@@ -119,6 +125,7 @@ func step(delta: float) -> void:
 	for p: Player in players:
 		p.input.update(delta)
 		p.tick(delta)
+	_step_flying(delta)
 	events.tick(delta)
 	if hazards != null:
 		hazards.tick(delta)
@@ -173,6 +180,46 @@ func is_wet(pos: Vector3) -> bool:
 	return leak and wet_tiles.has(tile_at(pos))
 
 
+## A cook lets go of an ingredient.
+func launch(item: ItemState, thrower: Player, dir: Vector3) -> void:
+	var f := FlyingItem.new()
+	f.setup(item, thrower.position, dir, thrower)
+	add_child(f)
+	f.reset_physics_interpolation()
+	flying.append(f)
+	throws += 1
+	sound(&"throw", thrower.position)
+
+
+## The ingredient is still in the air.
+func in_flight(item: ItemState) -> bool:
+	return flying.any(func(f: FlyingItem) -> bool: return f.item == item)
+
+
+## Puts an ingredient on the floor; past the limit the oldest one goes.
+func drop(item: ItemState, at: Vector3) -> LooseItem:
+	var l := LooseItem.new()
+	l.setup(item, at)
+	add_child(l)
+	l.reset_physics_interpolation()
+	loose.append(l)
+	while loose.size() > int(GameData.num("loose_max")):
+		sweep(loose[0])
+	return l
+
+
+## An item on the floor is gone with a puff.
+func sweep(l: LooseItem) -> void:
+	effect(&"poof", l.position + Vector3(0, 0.15, 0))
+	_forget(l)
+
+
+func pick_up(player: Player, l: LooseItem) -> void:
+	player.set_held(l.item)
+	sound(&"grab", l.position)
+	_forget(l)
+
+
 func take_vessel(vessel: String) -> bool:
 	var n: int = stock[vessel]
 	if n == 0:
@@ -203,6 +250,65 @@ func _step_countdown(delta: float) -> void:
 			p.input.clear()
 		countdown.emit(0)
 		sound(&"go", Vector3.ZERO)
+
+
+func _forget(l: LooseItem) -> void:
+	loose.erase(l)
+	for p: Player in players:
+		if p.loose_target == l:
+			p.loose_target = null
+	l.queue_free()
+
+
+func _step_flying(delta: float) -> void:
+	var i: int = 0
+	while i < flying.size():
+		var f: FlyingItem = flying[i]
+		var catcher: Player = _catcher(f)
+		var land: Dictionary = {}
+		if catcher == null:
+			land = f.step(self, delta)
+			catcher = _catcher(f)
+		if catcher != null:
+			catches += 1
+			catcher.catch_item(f.item)
+			sound(&"catch", catcher.position)
+			ThrowArt.effect(self, &"catch", f.position)
+		elif not land.is_empty():
+			_land(f, land)
+		else:
+			i += 1
+			continue
+		flying.remove_at(i)
+		f.queue_free()
+
+
+## The nearest cook with free hands next to the flying item, never the thrower.
+func _catcher(f: FlyingItem) -> Player:
+	var out: Player = null
+	var best: float = GameData.num("catch_radius")
+	for p: Player in players:
+		if p == f.thrower or not p.can_catch():
+			continue
+		var d: float = Vector2(p.position.x - f.position.x, p.position.z - f.position.z).length()
+		if d <= best and (out == null or d < best):
+			out = p
+			best = d
+	return out
+
+
+func _land(f: FlyingItem, land: Dictionary) -> void:
+	var at: Vector3 = land.at
+	match land.kind:
+		&"station":
+			(land.station as Station).receive(f.item)
+		&"lost":
+			sound(&"splash_in", at)
+			effect(&"splash", at + Vector3(0, 0.1, 0))
+		_:
+			drop(f.item, at)
+			sound(&"land", at)
+			ThrowArt.effect(self, &"land", at)
 
 
 func _step_returns(delta: float) -> void:

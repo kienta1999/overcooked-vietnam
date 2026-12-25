@@ -112,3 +112,13 @@ Moving obstacles:
 - `event_warning` and `event_changed` also carry `&"train"` and `&"scooter"`. Scooters only get a banner the first two times.
 - Bots wait beside a closed lane and take turns on the bridge in Hội An; they do not use the boats.
 - `tools/shot.sh <out.png> <level> <seconds> 4 hit` photographs a cook being hit.
+
+Throwing (details beyond `PLAN_NEM.md`):
+
+- `Station.takes_item()` is the one rule for putting an ingredient somewhere, by hand or thrown; `can_receive()` adds `takes_throws()`, which is false on crates, stacks, stocks, sinks, coffee filters, serving windows and the dirty return. By hand nothing changed.
+- The aim help never turns a throw towards the bin, and "a dish" includes one standing on a counter.
+- A docked boat that cannot take the item is not remembered as water under it.
+- A dropped pad does not count as letting go: it cancels the aim.
+- The highlight of the targeted loose item is the player's own frame, made smaller, so `LooseItem` has no ring of its own.
+- A marker from `Visuals.throw_marker` may have `set_peak(metres)`; it is given the extra height of the real arc, which is higher over a lane.
+- `GameSession.throws` and `catches` count for the tools.

@@ -2,6 +2,10 @@ class_name ServeStation extends Station
 ## V: pays for a finished dish that somebody ordered.
 
 
+func takes_throws() -> bool:
+	return false
+
+
 func on_grab(player: Player) -> bool:
 	var dish: DishState = player.held as DishState
 	if dish == null or dish.dirty:

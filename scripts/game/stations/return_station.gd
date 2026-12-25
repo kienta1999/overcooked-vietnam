@@ -15,6 +15,10 @@ func push_dirty(vessel: String) -> void:
 	session.sound(&"place", position)
 
 
+func takes_throws() -> bool:
+	return false
+
+
 func on_grab(player: Player) -> bool:
 	return player.held == null and take(player)
 

@@ -12,23 +12,32 @@ func is_ready_to_roll() -> bool:
 	return mat != null and session.book.match_recipe("roll", mat.parts) != ""
 
 
+func takes_item(item: ItemState) -> bool:
+	if held is ItemState:
+		return false
+	var parts: Array[String] = []
+	if held != null:
+		parts = (held as DishState).parts
+	return session.book.can_add("roll", parts, item.key())
+
+
+func receive(item: ItemState) -> void:
+	var mat: DishState = held as DishState
+	if mat == null:
+		mat = DishState.new("roll")
+	mat.parts.append(item.key())
+	set_held(mat)
+	session.sound(&"place", position)
+
+
 func on_grab(player: Player) -> bool:
 	var mat: DishState = held as DishState
 	if player.held is ItemState:
 		var item: ItemState = player.held
-		if held is ItemState:
+		if not takes_item(item):
 			return false
-		var parts: Array[String] = []
-		if mat != null:
-			parts = mat.parts
-		if not session.book.can_add("roll", parts, item.key()):
-			return false
-		if mat == null:
-			mat = DishState.new("roll")
-		mat.parts.append(item.key())
 		player.set_held(null)
-		set_held(mat)
-		session.sound(&"place", position)
+		receive(item)
 		return true
 	if player.held == null and mat != null:
 		# Not rolled yet: give back the last part.
