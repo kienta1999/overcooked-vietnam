@@ -6,6 +6,7 @@ var env: Environment
 var lamps: Array[OmniLight3D] = []
 var lamp_material: ShaderMaterial
 var leak_root: Node3D
+var hazard_signs: HazardVisuals
 
 var _sun_energy: float
 var _ambient_energy: float
@@ -37,6 +38,12 @@ func remember_lighting() -> void:
 	_ambient_energy = env.ambient_light_energy
 	for l: OmniLight3D in lamps:
 		l.set_meta(&"energy", l.light_energy)
+
+
+## &"idle", &"warning" or &"active"; direction +1 or -1 along the lane. No-op without a lane.
+func set_hazard(state: StringName, direction: int = 1) -> void:
+	if hazard_signs != null:
+		hazard_signs.set_state(state, direction)
 
 
 func set_event(event_id: StringName, active: bool) -> void:

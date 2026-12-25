@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dorxtscmfv6ht"
-path="res://.godot/imported/loco.glb-cd1eb16c59f2ed032de962e2959b0ff3.scn"
+uid="uid://drgl8e81ilx1b"
+path="res://.godot/imported/bridge.glb-05a0515dbb34959c27d9135ee3ed2236.scn"
 
 [deps]
 
-source_file="res://assets/models/decor/loco.glb"
-dest_files=["res://.godot/imported/loco.glb-cd1eb16c59f2ed032de962e2959b0ff3.scn"]
+source_file="res://assets/models/hazards/bridge.glb"
+dest_files=["res://.godot/imported/bridge.glb-05a0515dbb34959c27d9135ee3ed2236.scn"]
 
 [params]
 

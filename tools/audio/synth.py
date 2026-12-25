@@ -245,6 +245,93 @@ def s_whisk(v):
     return out
 
 
+def own_rng(seed):
+    """Give a sound its own noise so adding it leaves every other sound and the music unchanged."""
+    def wrap(fn):
+        def run(v):
+            global rng
+            shared, rng = rng, np.random.default_rng(seed + v)
+            try:
+                return fn(v)
+            finally:
+                rng = shared
+        return run
+    return wrap
+
+
+def fade(y, attack, release):
+    x = np.arange(len(y)) / SR
+    return y * np.minimum(1, x / attack) * np.minimum(1, (len(y) / SR - x) / release)
+
+
+@own_rng(2101)
+def s_train_horn(v):
+    """Two long blasts of a diesel air horn: a chord of slightly sour reeds."""
+    def blast(sec):
+        x = t(sec)
+        y = sum(sine(f * (1 + .003 * np.sin(2 * np.pi * 6 * x)), sec) * g
+                + sine(f * 2, sec) * g * .45 + sine(f * 3, sec) * g * .25
+                for f, g in ((311.1, 1.0), (370.0, .85), (466.2, .6)))
+        return fade(np.tanh(y * 1.1) + noise(sec, 600, 3000) * .12, .05, .16)
+    return mix((0, blast(.55), .8), (.68, blast(1.15), .9))
+
+
+@own_rng(2102)
+def s_train_pass(v):
+    """Rumble swelling and fading, wheels clacking over the rail joints."""
+    d = 2.0
+    x = t(d)
+    swell = np.sin(np.pi * np.clip(x / d, 0, 1)) ** .7
+    parts = [(0, (noise(d, 35, 240) * 1.0 + noise(d, 400, 2200) * .22) * swell, .8)]
+    for i in range(14):
+        at = .1 + i * .13 + (.05 if i % 2 else 0)
+        clack = wood(170, .1) + .6 * noise(.1, 800, 3500) * env(.1, .001, 60)
+        parts.append((at, clack, .55 * np.sin(np.pi * at / d)))
+    return mix(*parts)
+
+
+@own_rng(2103)
+def s_scooter_horn(v):
+    """The little "bim bim" of a city scooter."""
+    def bim(sec):
+        y = sine(523.3, sec) + .8 * sine(659.3, sec) + .4 * sine(1046.5, sec) + .25 * sine(1570, sec)
+        return fade(np.tanh(y * 1.4), .006, .025)
+    return mix((0, bim(.12), .8), (.18, bim(.2), .85))
+
+
+@own_rng(2104)
+def s_scooter_pass(v):
+    """A small engine going by, the pitch dropping as it passes."""
+    d = 1.1
+    x = t(d)
+    f = (118 + 9 * v) * (1.18 - .36 / (1 + np.exp(-(x - .55) * 11)))
+    engine = sum(sine(f * k, d) / k for k in range(1, 9))
+    putter = .7 + .3 * np.sign(sine(f / 2, d))
+    y = engine * putter + noise(d, 500, 3000) * .35
+    return fade(y * np.exp(-((x - .55) / .36) ** 2), .03, .12)
+
+
+@own_rng(2105)
+def s_hit(v):
+    """A fat bonk, something clattering, then dizzy chimes."""
+    parts = [(0, sine(glide(210, 55, .22), .22) * env(.22, .002, 13), 1.0),
+             (0, noise(.14, 200, 2500) * env(.14, .001, 35), .7),
+             (.02, wood(240, .15), .6)]
+    for i in range(3):
+        parts.append((.09 + i * .06, wood(rng.uniform(500, 900), .09), .3))
+    for i, f in enumerate((1568, 1318.5, 1760, 1396.9)):
+        parts.append((.24 + i * .1, bell(f * (1 + .02 * v), .3, 12), .28 - .04 * i))
+    return mix(*parts)
+
+
+@own_rng(2106)
+def s_boat_dock(v):
+    """Wood nudging the post, a creak and a slosh."""
+    creak = sine(glide(140, 190, .22), .22) * (1 + .8 * np.sign(sine(34, .22))) * env(.22, .03, 9)
+    return mix((0, wood(150, .18), 1.0), (.005, noise(.06, 150, 900) * env(.06, .001, 60), .5),
+               (.1, creak, .18), (.06, fade(water(.5, 250, 1800, 3), .04, .3), .22), (.16, wood(125, .14), .45))
+
+
 SFX = {  # name: (function, variants, peak)
     "chop": (s_chop, 3, .7), "chop_done": (s_chop_done, 1, .6), "boil": (s_boil, 1, .45),
     "sizzle": (s_sizzle, 1, .4), "cook_done": (s_cook_done, 1, .65), "burn_warning": (s_burn_warning, 1, .55),
@@ -256,6 +343,9 @@ SFX = {  # name: (function, variants, peak)
     "finish": (s_finish, 1, .75), "star": (s_star, 1, .65), "ui_move": (s_ui_move, 3, .3), "ui_ok": (s_ui_ok, 1, .5),
     "ui_back": (s_ui_back, 1, .45), "thunder": (s_thunder, 1, .75),
     "whisk": (s_whisk, 3, .45),
+    "train_horn": (s_train_horn, 1, .72), "train_pass": (s_train_pass, 1, .72),
+    "scooter_horn": (s_scooter_horn, 1, .55), "scooter_pass": (s_scooter_pass, 2, .5),
+    "hit": (s_hit, 3, .72), "boat_dock": (s_boat_dock, 2, .5),
 }
 
 

@@ -25,6 +25,9 @@ var _time: float = 0.0
 var _phase: float = 0.0
 var _dash: float = 0.0
 var _cheer: float = 0.0
+var _hit: float = 0.0
+var _hit_total: float = 0.0
+var _stars: Node3D
 var _blink_in: float = 2.0
 var _body_base: Vector3
 var _head_base: Vector3
@@ -78,6 +81,21 @@ func set_carrying(on: bool) -> void:
 
 func play_dash() -> void:
 	_dash = 0.25
+
+
+## Knocked over for `seconds`: falls on the back, sees stars, gets up. Overrides every other pose.
+func play_hit(seconds: float) -> void:
+	_hit_total = maxf(seconds, 0.3)
+	_hit = _hit_total
+	_cheer = 0.0
+	_dash = 0.0
+	if _stars == null:
+		_stars = _make_stars()
+		add_child(_stars)
+
+
+func is_hit() -> bool:
+	return _hit > 0.0
 
 
 func cheer() -> void:
@@ -168,6 +186,8 @@ func advance(delta: float) -> void:
 	_arm_l.rotation = arm_l
 	_arm_r.rotation = arm_r
 
+	_apply_hit(delta)
+
 	_blink_in -= delta
 	var lid: float = 1.0
 	if _blink_in < 0.12:
@@ -175,4 +195,68 @@ func advance(delta: float) -> void:
 	if _blink_in < 0.0:
 		_blink_in = 2.0 + fposmod(_time * 1.7, 2.5)
 	for e: Node3D in _eyes:
-		e.scale.y = 0.35 if _cheer > 0.0 else lid
+		e.scale.y = 0.12 if _hit > 0.0 else (0.35 if _cheer > 0.0 else lid)
+
+
+## Runs after the normal pose so that whatever was playing resumes by itself.
+func _apply_hit(delta: float) -> void:
+	var was: bool = _hit > 0.0
+	if was:
+		_hit = maxf(_hit - delta, 0.0)
+	var down: float = 0.0
+	if _hit > 0.0:
+		var t: float = _hit_total - _hit
+		var rise: float = minf(0.3, _hit_total * 0.35)
+		down = smoothstep(0.0, minf(0.16, _hit_total * 0.2), t) * smoothstep(0.0, rise, _hit)
+		_arm_l.rotation = _arm_l.rotation.lerp(Vector3(-0.4, 0.0, -1.7), down)
+		_arm_r.rotation = _arm_r.rotation.lerp(Vector3(-0.4, 0.0, 1.7), down)
+		_leg_l.rotation.x = lerpf(_leg_l.rotation.x, -0.5, down)
+		_leg_r.rotation.x = lerpf(_leg_r.rotation.x, -0.15, down)
+		_head.rotation = _head.rotation.lerp(Vector3(0.45, 0.0, sin(_time * 9.0) * 0.18), down)
+	# a tilted back fall: flat enough to read as down, raised enough to stay above the floor
+	_rig.rotation.x = -1.22 * down
+	_rig.position = Vector3(0.0, 0.2 * down, 0.3 * down)
+	if not was:
+		return
+	var over: bool = _hit <= 0.0
+	_knife.visible = over and _action == &"chop"
+	_sponge.visible = over and _action == &"wash"
+	hand.visible = over
+	_stars.visible = not over
+	if over:
+		return
+	var head: Vector3 = _rig.transform * Vector3(0.0, 1.05, 0.0)
+	_stars.position = head + Vector3(0.0, 0.42, 0.0)
+	_stars.rotation.y = _time * 6.0
+
+
+func _make_stars() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Stars"
+	var verts := PackedVector3Array([Vector3.ZERO])
+	var idx := PackedInt32Array()
+	for i: int in 10:
+		var a: float = TAU * i / 10.0
+		var r: float = 0.11 if i % 2 == 0 else 0.047
+		verts.append(Vector3(sin(a) * r, cos(a) * r, 0.0))
+		idx.append_array([0, 1 + i, 1 + (i + 1) % 10])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_color = Color("#ffd21e")
+	for i: int in 3:
+		var star := MeshInstance3D.new()
+		star.mesh = mesh
+		star.material_override = m
+		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var a: float = TAU * i / 3.0
+		star.position = Vector3(sin(a) * 0.36, 0.0, cos(a) * 0.36)
+		root.add_child(star)
+	return root

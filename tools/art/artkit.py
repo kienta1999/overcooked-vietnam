@@ -282,7 +282,7 @@ def text(string, size, depth, font_path, bold=0.0):
     cu.align_x, cu.align_y = "CENTER", "CENTER"
     cu.extrude = depth / 2
     cu.offset = bold * size
-    cu.resolution_u = 3
+    cu.resolution_u = 2
     ob = bpy.data.objects.new("t", cu)
     bpy.context.scene.collection.objects.link(ob)
     dg = bpy.context.evaluated_depsgraph_get()
