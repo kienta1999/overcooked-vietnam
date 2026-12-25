@@ -23,6 +23,11 @@ static func hazard(kind: StringName, variant: int = 0) -> Node3D:
 	return HazardVisuals.make(kind, variant)
 
 
+## Preview of a throw in the player's colour: show_path(from, to, kind) and hide_path().
+static func throw_marker(color: Color) -> Node3D:
+	return ThrowMarker.new(color)
+
+
 static func environment(level: LevelConfig) -> Node3D:
 	return EnvironmentVisuals.make(level)
 

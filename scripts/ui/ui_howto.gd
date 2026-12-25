@@ -2,8 +2,8 @@ class_name UiHowTo extends UiOverlay
 ## Controls for the three kinds of glyphs, and the rules in four steps.
 
 const ACTIONS: Array = [["move", "CTRL_MOVE"], ["accept", "CTRL_GRAB"], ["interact", "CTRL_WORK"],
-	["back", "CTRL_DASH"], ["pause", "CTRL_PAUSE"]]
-const SETS: Array = [["ps", "PAD_PS", 1010.0], ["xbox", "PAD_XBOX", 1200.0], ["kb", "PAD_KB", 1390.0]]
+	["interact", "CTRL_THROW"], ["back", "CTRL_DASH"], ["pause", "CTRL_PAUSE"]]
+const SETS: Array = [["ps", "PAD_PS", 1100.0], ["xbox", "PAD_XBOX", 1255.0], ["kb", "PAD_KB", 1410.0]]
 
 
 func build_content() -> void:
@@ -17,13 +17,14 @@ func build_content() -> void:
 func _paint(c: UiCanvas) -> void:
 	for set_info: Array in SETS:
 		UiStyle.text(c, Vector2(set_info[2], 185), tr(set_info[1]), 28, UiStyle.JADE_DARK, UiStyle.heavy_font())
-	var y := 250.0
+	var y := 238.0
 	for row: Array in ACTIONS:
-		c.draw_style_box(UiStyle.box(UiStyle.PAPER, Color("cbb98f"), 2, 18), Rect2(430, y - 34, 1060, 68))
-		UiStyle.text(c, Vector2(465, y), tr(row[1]), 30, UiStyle.INK, UiStyle.body_font(), HORIZONTAL_ALIGNMENT_LEFT)
+		c.draw_style_box(UiStyle.box(UiStyle.PAPER, Color("cbb98f"), 2, 18), Rect2(430, y - 29, 1060, 58))
+		UiStyle.text(c, Vector2(455, y), tr(row[1]), 30, UiStyle.INK, UiStyle.body_font(), HORIZONTAL_ALIGNMENT_LEFT, 0,
+			UiStyle.INK, 610)
 		for set_info: Array in SETS:
 			UiGlyph.draw(c, Vector2(set_info[2], y), 23.0, set_info[0], row[0])
-		y += 78.0
+		y += 66.0
 	UiStyle.text(c, Vector2(960, 660), tr("HOWTO_HEAD"), 40, UiStyle.CHILI, UiStyle.title_font())
 	for i in 4:
 		var at := Vector2(470, 718 + i * 48)

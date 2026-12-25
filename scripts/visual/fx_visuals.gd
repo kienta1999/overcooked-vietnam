@@ -92,6 +92,14 @@ static func _burst(fx_name: StringName) -> CPUParticles3D:
 			p = _base(_puff(Color(0.93, 0.87, 0.76), 0.34), 7, 0.4)
 			_throw(p, 0.4, 1.1, 80.0, Vector3(0, -0.2, 0))
 			p.color_ramp = _fade(0.8)
+		&"land":
+			p = _base(_puff(Color(0.95, 0.89, 0.78), 0.24), 10, 0.4)
+			_ring(p, 0.14, 0.9, 1.2)
+			p.color_ramp = _fade(0.9)
+		&"catch":
+			p = _base(_solid("line", Color("#fff3a0")), 8, 0.24)
+			_ring(p, 0.42, 1.5, 1.9)
+			p.particle_flag_align_y = true
 		&"poof":
 			p = _base(_puff(Color(1.0, 0.97, 0.9), 0.42), 12, 0.55)
 			_throw(p, 0.8, 1.6, 180.0, Vector3.ZERO)
@@ -103,7 +111,7 @@ static func _burst(fx_name: StringName) -> CPUParticles3D:
 			return null
 	p.scale_amount_min = 0.6
 	p.scale_amount_max = 1.15
-	p.scale_amount_curve = _curve([0.8, 1.0, 0.25] if fx_name in [&"chop", &"splash", &"coins"] else [0.45, 1.0, 1.3])
+	p.scale_amount_curve = _curve([0.8, 1.0, 0.25] if fx_name in [&"chop", &"splash", &"coins", &"catch"] else [0.45, 1.0, 1.3])
 	return p
 
 
@@ -128,6 +136,24 @@ static func _throw(p: CPUParticles3D, v0: float, v1: float, spread: float, gravi
 	p.gravity = gravity
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 0.1
+
+
+## Outward from a flat ring of `radius`, losing speed.
+static func _ring(p: CPUParticles3D, radius: float, v0: float, v1: float) -> void:
+	p.explosiveness = 1.0
+	p.direction = Vector3.RIGHT
+	p.spread = 180.0
+	p.flatness = 1.0
+	p.initial_velocity_min = v0
+	p.initial_velocity_max = v1
+	p.gravity = Vector3.ZERO
+	p.damping_min = 3.0
+	p.damping_max = 4.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = radius
+	p.emission_ring_inner_radius = radius * 0.8
+	p.emission_ring_height = 0.02
 
 
 static func _puff(tint: Color, size: float) -> Mesh:
@@ -182,6 +208,11 @@ static func _solid(kind: String, tint: Color) -> Mesh:
 			s.radial_segments = 8
 			s.rings = 4
 			mesh = s
+		"line":
+			var stroke := BoxMesh.new()
+			stroke.size = Vector3(0.055, 0.26, 0.055)
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mesh = stroke
 		_:
 			var c := CylinderMesh.new()
 			c.top_radius = 0.085

@@ -135,6 +135,7 @@ LANG_TH,ภาษาไทย,ภาษาไทย,ภาษาไทย,ภา
 CTRL_MOVE,Di chuyển,Move,移动,移動,이동,เดิน
 CTRL_GRAB,"Lấy, đặt, chọn","Pick up, put down, select",拿起、放下、选择,持つ、置く、決定,"집기, 놓기, 선택",หยิบ วาง เลือก
 CTRL_WORK,"Giữ để thái, đánh trứng, rửa, cuốn","Hold to chop, whisk, wash, roll",长按：切菜、打蛋、洗碗、卷,長押しで切る・混ぜる・洗う・巻く,"길게 눌러 썰기, 젓기, 설거지, 말기",กดค้างเพื่อหั่น ตีไข่ ล้าง ม้วน
+CTRL_THROW,"Cầm nguyên liệu: giữ để ngắm, thả để ném","Holding food: hold to aim, let go to throw",手持食材：长按瞄准，松开投掷,食材を持って長押しで狙い、離して投げる,"재료를 들고 길게 눌러 조준, 떼면 던지기",ถือวัตถุดิบ: กดค้างเพื่อเล็ง ปล่อยเพื่อโยน
 CTRL_DASH,"Lướt nhanh, quay lại","Dash, go back",冲刺、返回,ダッシュ、戻る,"대시, 뒤로",พุ่งตัว ย้อนกลับ
 CTRL_PAUSE,Tạm dừng,Pause,暂停,ポーズ,일시 정지,หยุดชั่วคราว
 PAD_PS,PlayStation,PlayStation,PlayStation,PlayStation,PlayStation,PlayStation
@@ -153,6 +154,7 @@ LOADING,Đang dọn bếp...,Setting up the kitchen...,正在收拾厨房……,
 TIP_1,Đừng để nồi quá lâu kẻo cháy.,Do not leave the pot too long or it burns.,别在锅里煮太久，会糊的。,鍋に入れっぱなしだと焦げるよ。,냄비에 너무 오래 두면 타요.,อย่าทิ้งไว้ในหม้อนานเกินไป เดี๋ยวไหม้
 TIP_2,"Chia việc ra: người thái, người bưng.","Split the work: one chops, one carries.",分工合作：一人切菜，一人端菜。,分担しよう。切る人と運ぶ人。,"일을 나누세요. 한 명은 썰고, 한 명은 나르고.",แบ่งงานกัน คนหนึ่งหั่น อีกคนยก
 TIP_3,Lướt nhanh giúp đến quầy kịp giờ.,A quick dash gets you to the counter in time.,冲刺一下，及时赶到出餐口。,ダッシュすればカウンターに間に合う。,대시로 카운터까지 제때 도착하세요.,พุ่งตัวช่วยให้ไปถึงช่องเสิร์ฟทันเวลา
+TIP_4,"Ném nguyên liệu cho bạn đang tay không, bạn ấy sẽ tự bắt.",Throw food to a friend with empty hands and they catch it.,把食材扔给空着手的伙伴，对方会自动接住。,手ぶらの仲間に食材を投げると、キャッチしてくれるよ。,빈손인 친구에게 재료를 던지면 알아서 받아요.,โยนวัตถุดิบให้เพื่อนที่มือว่าง เพื่อนจะรับเอง
 RESULT_WIN,Hết giờ!,Shift over!,收工！,営業終了！,영업 끝!,หมดเวลา!
 RESULT_LOSE,"Ế quá, làm lại!","Slow day, try again!",生意冷清，再来一次！,売上不足、もう一度！,"장사가 안됐네요, 다시!",ขายไม่ดีเลย ลองใหม่!
 RESULT_SERVED,Món đã giao,Dishes served,已上菜品,出した料理,완성한 요리,จานที่เสิร์ฟ
