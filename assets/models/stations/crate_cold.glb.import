@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://caa0btrkbk6l2"
-path="res://.godot/imported/glasses.glb-dac57adf21f443a710a5b353803c61dd.scn"
+uid="uid://dvv6k3y1h3jeg"
+path="res://.godot/imported/crate_cold.glb-23cb703028956a7dcf1edaf59f4c78df.scn"
 
 [deps]
 
-source_file="res://assets/models/stations/glasses.glb"
-dest_files=["res://.godot/imported/glasses.glb-dac57adf21f443a710a5b353803c61dd.scn"]
+source_file="res://assets/models/stations/crate_cold.glb"
+dest_files=["res://.godot/imported/crate_cold.glb-23cb703028956a7dcf1edaf59f4c78df.scn"]
 
 [params]
 

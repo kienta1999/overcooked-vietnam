@@ -1,11 +1,13 @@
 extends Node3D
 ## Station sheet from the gameplay camera angle (pitch 55, a tile about 120 px at 1080p).
 ## gd_render --resolution 1920x1080 res://tools/art/preview_stations.tscn -- <mode> <out.png>
-## modes: new (idle and active), held, old, crates, tables
+## modes: new (idle and active), held, old, crates (all 27), vessels (stacks next to the held one), tables
 
 const NEW: String = "SEAJYNQOIZ"
 const OLD: String = "PGFHKCRXWV"
-const CRATE_CODES: String = "wfyqlzujkx5e6abot"
+## by group: cold, vegetables, bean sprouts, dry
+const CRATE_CODES: String = "bcgowylkeijhrdu5anz6mtfxqsp"
+const VESSELS: Dictionary = {"B": "bowl", "D": "plate", "L": "cup"}
 ## station code -> items tried on it
 const HELD: Array = [
 	["S", "tom:whole:cooked"], ["S", "banh_mi:whole:cooked"], ["S", "bot_xeo:whole:cooked"],
@@ -43,6 +45,17 @@ func _ready() -> void:
 			cols = 9
 			for c: String in CRATE_CODES:
 				cells.append(Visuals.station(c))
+		"vessels":
+			cols = 6
+			for c: String in VESSELS:
+				cells.append(Visuals.station(c))
+				var table: Node3D = StationVisuals.make("T", -1)
+				(table.get_node("Top") as Node3D).add_child(Visuals.dish(VESSELS[c], [] as Array[String], false))
+				cells.append(table)
+			for c: String in VESSELS:
+				var table: Node3D = StationVisuals.make("T", -1)
+				(table.get_node("Top") as Node3D).add_child(Visuals.dish(VESSELS[c], [] as Array[String], true))
+				cells.append(table)
 		"tables":
 			cols = 5
 			for k: int in 3:

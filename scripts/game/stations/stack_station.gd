@@ -22,7 +22,7 @@ func on_grab(player: Player) -> bool:
 func update_count(count: int) -> void:
 	if _label == null:
 		_label = WorldUI.make_label()
-		_label.position.y = top_height() + 0.55
+		_label.position.y = top_height() + 0.72  # clear of the far rim
 		add_child(_label)
 	_label.text = "x%d" % count
 	_label.modulate = Color.WHITE if count > 0 else WorldUI.DANGER

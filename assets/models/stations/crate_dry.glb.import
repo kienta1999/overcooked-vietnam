@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cw03vcrs1sik8"
-path="res://.godot/imported/crate_wood.glb-3e05a42535b7972ed44ecc6e4bc36c9a.scn"
+uid="uid://bhuuhu1okuw2u"
+path="res://.godot/imported/crate_dry.glb-f31b726fc675c2371c018a0d1fc2752b.scn"
 
 [deps]
 
-source_file="res://assets/models/stations/crate_wood.glb"
-dest_files=["res://.godot/imported/crate_wood.glb-3e05a42535b7972ed44ecc6e4bc36c9a.scn"]
+source_file="res://assets/models/stations/crate_dry.glb"
+dest_files=["res://.godot/imported/crate_dry.glb-f31b726fc675c2371c018a0d1fc2752b.scn"]
 
 [params]
 
