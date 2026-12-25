@@ -67,7 +67,7 @@ func _draw() -> void:
 		edge = UiStyle.CHILI
 	draw_style_box(UiStyle.box(fill, edge, 5, 24, 8), Rect2(Vector2.ZERO, size))
 	UiData.draw_dish(self, Vector2(W / 2.0, 62), 104, recipe_id)
-	var parts := UiData.recipe_parts(recipe_id)
+	var parts := UiData.ticket_parts(recipe_id)
 	draw_style_box(UiStyle.box(Color("f1e0b6"), Color.TRANSPARENT, 0, 16), Rect2(10, 116, W - 20, 48))
 	var step := minf(46.0, (W - 24.0) / maxi(parts.size(), 1))
 	for i in parts.size():

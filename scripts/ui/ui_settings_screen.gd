@@ -12,7 +12,7 @@ func build_content() -> void:
 	_row("SET_MUSIC", "music", levels, [], 7)
 	_row("SET_SFX", "sfx", levels, [], 9)
 	_row("SET_VIBRATION", "vibration", toggle, off_on, true)
-	_row("SET_FULLSCREEN", "fullscreen", toggle, off_on, false)
+	_row("SET_FULLSCREEN", "fullscreen", toggle, off_on, true)
 	_row("SET_VSYNC", "vsync", toggle, off_on, true)
 	_row("SET_QUALITY", "quality", [0, 1, 2], ["OPT_LOW", "OPT_MEDIUM", "OPT_HIGH"], 2)
 	_row("SET_LANGUAGE", "language", ["vi", "en"], ["LANG_VI", "LANG_EN"], "vi")

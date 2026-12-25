@@ -224,7 +224,6 @@ func show_results(result: Dictionary) -> void:
 	screen = results
 	_ui.add_child(results)
 	AudioManager.play_music(&"menu")
-	AudioManager.play(&"finish")
 	screen_changed.emit(screen_name)
 
 

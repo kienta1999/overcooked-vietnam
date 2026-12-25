@@ -15,6 +15,15 @@ static func recipe_parts(recipe_id: String) -> Array:
 	return (recipes().get(recipe_id, {}) as Dictionary).get("parts", [])
 
 
+## Like recipe_parts, but a prepared part such as the summer roll is replaced by what goes into it.
+static func ticket_parts(recipe_id: String) -> Array:
+	var out: Array = []
+	for part: String in recipe_parts(recipe_id):
+		var inner := recipe_parts(part)
+		out.append_array(inner if not inner.is_empty() else [part])
+	return out
+
+
 static func level_key(level_id: String) -> String:
 	return "LEVEL_" + level_id.to_upper()
 

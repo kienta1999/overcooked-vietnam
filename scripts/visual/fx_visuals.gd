@@ -137,6 +137,8 @@ static func _puff(tint: Color, size: float) -> Mesh:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	# Without this, particles not yet emitted (scale 0) are drawn full size as black discs.
+	m.billboard_keep_scale = true
 	m.vertex_color_use_as_albedo = true
 	m.albedo_color = tint
 	m.albedo_texture = _puff_tex

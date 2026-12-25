@@ -17,7 +17,7 @@ static func apply_all(tree: SceneTree) -> void:
 static func apply_window() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var full := bool(SaveManager.setting("fullscreen", false))
+	var full := bool(SaveManager.setting("fullscreen", true))
 	var mode := DisplayServer.window_get_mode()
 	var is_full := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 	if full != is_full:

@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 	var left := time_left()
 	if left <= 30.0 and left > 0.0 and not _time_low_played:
 		_time_low_played = true
-		AudioManager.play(&"time_low")
+		pass  # GameSession emits this sound
 		AudioManager.set_music_urgent(true)
 
 
@@ -139,7 +139,7 @@ func _update_tickets() -> void:
 			ticket = UiTicket.new(uid, str(order.get("recipe_id")), index * TICKET_STEP)
 			tickets[uid] = ticket
 			_rail.add_child(ticket)
-			AudioManager.play(&"order_new")
+			pass  # GameSession emits this sound
 		ticket.target_x = index * TICKET_STEP
 		ticket.ratio = float(order.get("time_left")) / maxf(float(order.get("time_total")), 0.01)
 		index += 1
@@ -154,7 +154,7 @@ func _update_tickets() -> void:
 			_served_recipes.erase(ticket.recipe_id)
 		else:
 			_expired_recipes.erase(ticket.recipe_id)
-			AudioManager.play(&"order_expired")
+			pass  # GameSession emits this sound
 		ticket.leave(happy)
 		tickets.erase(uid)
 
@@ -228,7 +228,8 @@ func _paint_clock(c: UiCanvas) -> void:
 
 func _on_event_warning(id: StringName) -> void:
 	warnings[id] = {"active": false, "time": 0.0}
-	AudioManager.play(&"thunder" if id == &"leak" else &"burn_warning")
+	if id == &"leak":  # GameSession already sounds the blackout warning
+		AudioManager.play(&"thunder")
 
 
 func _on_event_changed(id: StringName, active: bool) -> void:
@@ -259,7 +260,7 @@ func _paint_banner(c: UiCanvas) -> void:
 func _on_countdown(n: int) -> void:
 	countdown_number = n
 	_count_age = 0.0
-	AudioManager.play(&"go" if n == 0 else &"countdown")
+	pass  # GameSession emits this sound
 
 
 func _paint_countdown(c: UiCanvas) -> void:
