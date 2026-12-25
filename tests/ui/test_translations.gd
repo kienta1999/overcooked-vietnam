@@ -45,6 +45,11 @@ func test_data_driven_keys_exist() -> void:
 			assert_true(rows.has(UiData.dish_key(id)), id)
 		for part: String in UiData.recipe_parts(id):
 			assert_true(rows.has(UiData.ingredient_key(part)), part)
+	for id: String in (load("res://data/items.json") as JSON).data:
+		assert_true(rows.has(UiData.ingredient_key(id)), id)
+	for id: String in LevelConfig.all_ids():
+		for recipe: String in LevelConfig.load_level(id).weights:
+			assert_true(rows.has(UiData.dish_key(recipe)), recipe)
 	for i in [1, 2, 3]:
 		assert_true(rows.has("TIP_%d" % i))
 	for i in [1, 2, 3, 4]:
@@ -76,9 +81,9 @@ func test_every_contract_sfx_exists() -> void:
 	for n: String in ["chop", "chop_done", "boil", "sizzle", "cook_done", "burn_warning", "burnt", "grab", "place",
 			"deny", "trash", "pour", "wash", "wash_done", "roll_done", "drip_done", "serve", "order_new",
 			"order_expired", "dash", "bump", "countdown", "go", "time_low", "finish", "star", "ui_move", "ui_ok",
-			"ui_back", "thunder"]:
+			"ui_back", "thunder", "whisk"]:
 		assert_gt(AudioManager.variants(n).size(), 0, n)
-	for n: String in ["chop", "grab", "place", "dash", "serve"]:
+	for n: String in ["chop", "whisk", "grab", "place", "dash", "serve"]:
 		assert_eq(AudioManager.variants(n).size(), 3, n)
 	for track: String in ["menu", "day", "night"]:
 		assert_true(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), track)

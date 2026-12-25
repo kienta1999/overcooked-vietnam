@@ -2,7 +2,7 @@ class_name UiHud extends CanvasLayer
 ## In-level display. It only listens to the session and never changes the rules.
 
 const MARGIN := Vector2(58, 34)  # 3 % safe area at 1920x1080
-const TICKET_STEP := 244.0
+const TICKET_GAP := 12.0
 const EVENT_KEYS := {&"leak": ["EVENT_LEAK_WARN", "EVENT_LEAK_ON"], &"blackout": ["EVENT_DARK_WARN", "EVENT_DARK_ON"]}
 
 var session: Node
@@ -130,19 +130,20 @@ func _update_tickets() -> void:
 		if _queue.has_signal(&"order_expired"):
 			_queue.connect(&"order_expired", _on_expired)
 	var seen := {}
-	var index := 0
+	var next_x := 0.0
 	for order: Variant in _queue.get("orders") as Array:
 		var uid := int(order.get("uid"))
 		seen[uid] = true
 		var ticket: UiTicket = tickets.get(uid)
 		if ticket == null:
-			ticket = UiTicket.new(uid, str(order.get("recipe_id")), index * TICKET_STEP)
+			ticket = UiTicket.new(uid, str(order.get("recipe_id")), next_x)
 			tickets[uid] = ticket
 			_rail.add_child(ticket)
 			pass  # GameSession emits this sound
-		ticket.target_x = index * TICKET_STEP
+		ticket.target_x = next_x
 		ticket.ratio = float(order.get("time_left")) / maxf(float(order.get("time_total")), 0.01)
-		index += 1
+		next_x += ticket.size.x + TICKET_GAP
+	_place_banner(MARGIN.x + next_x - TICKET_GAP)
 	for uid: int in tickets.keys():
 		if seen.has(uid):
 			continue
@@ -157,6 +158,15 @@ func _update_tickets() -> void:
 			pass  # GameSession emits this sound
 		ticket.leave(happy)
 		tickets.erase(uid)
+
+
+## The event banner sits top right and drops below the tickets when the rail reaches it.
+func _place_banner(rail_end: float) -> void:
+	var clear := rail_end <= _root.size.x - MARGIN.x - _banner.size.x
+	var top := MARGIN.y if clear else MARGIN.y + UiTicket.H + 14.0
+	var height := _banner.size.y
+	_banner.offset_top = top
+	_banner.offset_bottom = top + height
 
 
 func _on_served(order: Object, price: int, tip: int) -> void:

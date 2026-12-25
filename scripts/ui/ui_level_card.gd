@@ -20,7 +20,7 @@ func _init(p_id: String, p_number: int) -> void:
 	for state: String in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	unlocked = SaveManager.is_unlocked(level_id)
-	_dishes = LevelConfig.load_level(level_id).weights.keys()
+	_dishes = UiData.family_dishes(LevelConfig.load_level(level_id).weights.keys())
 
 
 func _process(delta: float) -> void:

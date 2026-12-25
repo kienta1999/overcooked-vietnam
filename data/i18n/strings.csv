@@ -23,6 +23,11 @@ SELECT_TITLE,Chọn quán,Pick a shop
 SELECT_BEST,Cao nhất: %s,Best: %s
 SELECT_NEW,Chưa mở hàng,Not opened yet
 SELECT_LOCKED,Cần 1 sao ở quán trước,1 star on the shop before
+SELECT_HOOD,Khu phố,Our street
+SELECT_JOURNEY,Xuyên Việt,Across Vietnam
+REGION_NORTH,Miền Bắc,The North
+REGION_CENTRAL,Miền Trung,The Centre
+REGION_SOUTH,Miền Nam,The South
 LEVEL_PHO_SANG,Quán phở sáng,Morning pho stall
 LEVEL_XE_BANH_MI,Xe bánh mì,Banh mi cart
 LEVEL_CHO_DEM,Chợ đêm,Night market
@@ -48,6 +53,24 @@ DISH_COM_GA,Cơm gà Hội An,Hoi An chicken rice
 DISH_BANH_XEO,Bánh xèo,Banh xeo
 DISH_COM_TAM,Cơm tấm,Com tam
 DISH_HU_TIEU,Hủ tiếu,Hu tieu
+DISH_PHO_KHONG,Phở không,Plain pho
+DISH_PHO_BO_KHONG_RAU,Phở bò không rau,"Beef pho, no greens"
+DISH_BUN_BO_CHA,Bún bò chả,Bun bo with sausage
+DISH_BANH_MI_PATE,Bánh mì pa tê,Pâté banh mi
+DISH_BANH_MI_CHA,Bánh mì chả,Sausage banh mi
+DISH_GOI_CUON_RAU,Gỏi cuốn chay,Veggie rolls
+DISH_CA_PHE_DEN,Cà phê đen đá,Iced black coffee
+DISH_CA_PHE_SUA,Cà phê sữa,Milk coffee
+DISH_BUN_CHA_KHONG_RAU,Bún chả không rau,"Bun cha, no herbs"
+DISH_BANH_CUON_KHONG_CHA,Bánh cuốn không chả,"Banh cuon, no sausage"
+DISH_NEM_LUI_KHONG_RAU,Nem lụi không rau,"Nem lui, no herbs"
+DISH_MI_QUANG_KHONG_TOM,Mì Quảng không tôm,"Mi Quang, no shrimp"
+DISH_CHE_THACH,Chè thạch,Jelly che
+DISH_COM_GA_KHONG_RAU,Cơm gà không rau,"Chicken rice, no greens"
+DISH_BANH_XEO_CHAY,Bánh xèo chay,Veggie banh xeo
+DISH_COM_TAM_SUON,Cơm tấm sườn,Pork chop com tam
+DISH_COM_TAM_SUON_TRUNG,Cơm tấm sườn trứng,Pork and egg com tam
+DISH_HU_TIEU_KHONG_TOM,Hủ tiếu không tôm,"Hu tieu, no shrimp"
 DISH_PHO_KHONG,Phở không,Plain pho
 DISH_PHO_BO_KHONG_RAU,Phở bò không rau,Pho without greens
 DISH_BUN_BO_CHA,Bún bò chả,Bun bo with sausage
@@ -84,6 +107,7 @@ ING_NUOC_PHO,Nước phở,Pho broth
 ING_NUOC_HUE,Nước lèo,Hue broth
 ING_CA_PHE,Cà phê,Coffee
 ING_GOI_CUON,Gỏi cuốn,Fresh roll
+ING_GOI_CUON_CHAY,Gỏi cuốn chay,Veggie roll
 ING_THIT_NUONG,Thịt nướng,Pork patties
 ING_BOT_GAO,Bột gạo,Rice batter
 ING_THIT_BAM,Thịt băm,Minced pork
@@ -131,8 +155,8 @@ PAD_PS,PlayStation,PlayStation
 PAD_XBOX,Xbox,Xbox
 PAD_KB,Bàn phím,Keyboard
 HOWTO_HEAD,Một ca nấu,One shift
-HOWTO_1,Xem phiếu đơn ở góc trên bên trái.,Read the order tickets at the top left.
-HOWTO_2,"Lấy nguyên liệu, sơ chế: thái, luộc, nướng, chiên, hấp, pha.","Fetch ingredients, then chop, boil, grill, fry, steam or brew."
+HOWTO_1,"Làm đúng y phiếu đơn, thiếu hay thừa đều không được.","Match the order ticket exactly: nothing missing, nothing extra."
+HOWTO_2,"Giữ nút để thái, đánh trứng; luộc, nướng, chiên, hấp trên bếp cho chín.","Hold to chop or whisk; boil, grill, fry or steam on the stoves."
 HOWTO_3,"Ráp món vào tô, đĩa hoặc ly rồi mang ra quầy giao.","Assemble in a bowl, plate or cup and take it to the counter."
 HOWTO_4,"Giao càng sớm, tiền tip càng nhiều.",The faster you serve the bigger the tip.
 PAUSE_TITLE,Tạm dừng,Paused
@@ -162,8 +186,9 @@ EVENT_DARK_WARN,Điện chập chờn!,Power flickering!
 EVENT_DARK_ON,"Mất điện, bếp đứng!",Blackout: stoves stopped!
 TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate
 TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait
-TUT_CHOP,"Đặt thịt bò, hành lên thớt và giữ để thái","Put beef and scallion on the board, hold to chop"
-TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở và thịt vào,Take a bowl and add noodles and beef
+TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở đã chín vào,Take a bowl and add the cooked noodles
 TUT_BROTH,Cầm tô tới nồi nước phở để chan,Carry the bowl to the broth pot
 TUT_SERVE,Mang tô phở ra quầy giao,Deliver the pho to the counter
+TUT_BEEF,"Khách gọi phở bò: đặt thịt bò lên thớt, giữ để thái rồi bỏ vào tô","Beef pho ordered: hold to chop beef on the board, add it to the bowl"
+TUT_SCALLION,"Phiếu có hành: thái hành trên thớt rồi bỏ vào tô","This one wants scallion: chop it on the board, add it to the bowl"
 TUT_DONE,Ngon lắm! Cứ thế mà làm tiếp.,Delicious! Keep them coming.

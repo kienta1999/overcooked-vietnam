@@ -60,6 +60,22 @@ func _run() -> void:
 	Game.goto_level_select()
 	await wait(0.6)
 	await shot("07_level_select")
+	var select := Game.screen as UiLevelSelect
+	for n: int in [3, 5, 7, 9]:
+		select._centre = true
+		select.focus_item(select.cards[n], true)
+		await wait(1.2)
+		await shot("07_level_select_%02d" % (n + 1))
+	SaveManager.set_setting("unlock_all", true)
+	Game.goto_level_select()
+	await wait(0.6)
+	select = Game.screen as UiLevelSelect
+	for n: int in [6, 9]:
+		select._centre = true
+		select.focus_item(select.cards[n], true)
+		await wait(1.2)
+		await shot("07_open_%02d" % (n + 1))
+	SaveManager.set_setting("unlock_all", false)
 	var loading := UiLoading.new()
 	loading.level_id = "cho_dem"
 	get_tree().root.add_child(loading)
@@ -78,6 +94,28 @@ func _run() -> void:
 	await wait(0.4)
 	await shot("09_countdown")
 	s.countdown.emit(0)
+	s.queue.add("pho_khong", 70, 60)
+	await wait(1.4)
+	await shot("10_tutorial_first")
+	s.score.served_count = 1
+	s.queue.serve(0, 30, 0)
+	await wait(0.5)
+	s.queue.add("pho_bo_khong_rau", 80, 75)
+	await wait(1.4)
+	await shot("10_tutorial_beef")
+	s.queue.expire(0)
+	await wait(1.0)
+	for batch: Array in [["hu_tieu", "com_ga", "banh_mi_thit", "com_tam", "goi_cuon_tom"],
+			["banh_cuon", "che_sau_rieng", "ca_phe_trung", "mi_quang", "banh_xeo"],
+			["bun_cha", "nem_lui", "com_tam_suon", "goi_cuon_rau", "ca_phe_den"],
+			["pho_khong", "pho_bo_khong_rau", "pho_bo", "banh_mi_pate", "banh_mi_cha"]]:
+		for id: String in batch:
+			s.queue.add(id, 100, 80)
+		await wait(1.6)
+		await shot("10_tickets_%s" % batch[0])
+		while not s.queue.orders.is_empty():
+			s.queue.expire(0)
+		await wait(1.0)
 	s.queue.add("pho_bo", 90, 84)
 	s.queue.add("bun_bo", 100, 55)
 	s.queue.add("banh_mi_thit", 75, 30)
