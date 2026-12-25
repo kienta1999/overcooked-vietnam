@@ -65,10 +65,12 @@ Bản tiếng Anh:
 | Di chuyển | WASD hoặc phím mũi tên | Cần trái |
 | Lấy / đặt | J hoặc Space | X / A |
 | Thái, rửa | K hoặc E | Vuông / X |
+| Ném nguyên liệu | Giữ K hoặc E để ngắm, thả ra để ném | Giữ Vuông / X, thả ra |
 | Lướt | L hoặc Shift | Tròn / B |
 | Tạm dừng | Esc | Options / Menu |
 
 Bàn phím là một người chơi; mỗi tay cầm thêm một người. Vào sảnh thì mỗi người bấm nút Lấy để vào.
+Chỉ ném được nguyên liệu. Bạn đang rảnh tay thì tự bắt; ném trúng thớt, nồi, quầy thì vào luôn; trượt thì rơi xuống sàn, nhặt lại được. Rơi xuống sông là mất.
 Màn sau mở khi màn trước được 1 sao; muốn mở hết thì bật trong Cài đặt.
 
 ## Phát triển
