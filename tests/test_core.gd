@@ -211,27 +211,116 @@ func test_serving_pays_the_most_urgent() -> void:
 
 
 func test_tip_boundaries() -> void:
-	assert_eq(OrderQueue.tip_for(50, 1.0), 15)
-	assert_eq(OrderQueue.tip_for(50, 0.6601), 15)
-	assert_eq(OrderQueue.tip_for(50, 0.66), 7, "exactly 66% is the low tip")
-	assert_eq(OrderQueue.tip_for(50, 0.3301), 7)
+	assert_eq(OrderQueue.tip_for(50, 1.0), 10)
+	assert_eq(OrderQueue.tip_for(50, 0.6601), 10)
+	assert_eq(OrderQueue.tip_for(50, 0.66), 5, "exactly 66% is the low tip")
+	assert_eq(OrderQueue.tip_for(50, 0.3301), 5)
 	assert_eq(OrderQueue.tip_for(50, 0.33), 0, "exactly 33% is no tip")
-	assert_eq(OrderQueue.tip_for(55, 0.9), 16, "rounded down")
+	assert_eq(OrderQueue.tip_for(55, 0.9), 11)
+	assert_eq(OrderQueue.tip_for(55, 0.5), 5, "rounded down")
+
+
+## A queue with these tickets and nothing else arriving. `left` is each one's share of time.
+func _tickets(recipes: Array, left: Array = []) -> OrderQueue:
+	var q: OrderQueue = _queue("pho_sang", 2, 1)
+	for i: int in recipes.size():
+		var o := Order.new(recipes[i], 100.0, i + 1)
+		o.time_left = 100.0 * (float(left[i]) if i < left.size() else 1.0)
+		q.orders.append(o)
+	return q
+
+
+## Records [tip, multiplier at the serve] and every combo change.
+func _listen(q: OrderQueue, paid: Array, combos: Array) -> void:
+	q.order_served.connect(func(_o: Order, _p: int, tip: int) -> void: paid.append([tip, q.multiplier()]))
+	q.combo_changed.connect(func(n: int) -> void: combos.append(n))
+
+
+func test_serving_in_order_grows_the_tip_up_to_four_times() -> void:
+	var q: OrderQueue = _tickets(["pho_khong", "pho_khong", "pho_khong", "pho_khong", "pho_khong", "pho_khong"])
+	var paid: Array = []
+	var combos: Array = []
+	_listen(q, paid, combos)
+	for i: int in 6:
+		assert_true(q.try_serve("pho_khong"))
+	# Price 30, plain tip 6.
+	assert_eq(paid, [[6, 1], [12, 2], [18, 3], [24, 4], [24, 4], [24, 4]])
+	assert_eq(combos, [1, 2, 3, 4], "only on a change")
+	assert_eq(q.combo, 4)
+	assert_eq(q.in_order, 6)
+
+
+func test_out_of_order_pays_the_plain_tip_and_breaks_the_run() -> void:
+	var q: OrderQueue = _tickets(["pho_khong", "pho_khong", "pho_khong", "pho_bo", "pho_khong"])
+	var paid: Array = []
+	var combos: Array = []
+	_listen(q, paid, combos)
+	q.try_serve("pho_khong")
+	q.try_serve("pho_khong")
+	# pho_bo is not the oldest ticket.
+	q.try_serve("pho_bo")
+	assert_eq(q.combo, 0)
+	assert_eq(q.multiplier(), 1)
+	assert_eq(paid[2][1], 1)
+	assert_eq(paid[2][0], OrderQueue.tip_for(q.book.price("pho_bo"), 1.0))
+	assert_eq(combos, [1, 2, 0])
+	assert_false(q.try_serve("bun_bo"), "a dish nobody ordered changes nothing")
+	assert_eq(combos.size(), 3)
+	q.try_serve("pho_khong")
+	assert_eq(paid[3], [6, 1], "starts again")
+	assert_eq(q.in_order, 3)
+
+
+func test_the_oldest_of_one_dish_must_be_the_first_ticket() -> void:
+	# The second ticket is more urgent: it is paid, and it is not the first.
+	var q: OrderQueue = _tickets(["pho_khong", "pho_khong"], [1.0, 0.5])
+	var paid: Array = []
+	_listen(q, paid, [])
+	q.try_serve("pho_khong")
+	assert_eq(q.orders[0].uid, 1)
+	assert_eq(q.combo, 0)
+	assert_eq(paid, [[3, 1]])
+
+
+func test_a_late_serve_has_no_tip_but_counts() -> void:
+	var q: OrderQueue = _tickets(["pho_khong", "pho_khong"], [0.2, 1.0])
+	var paid: Array = []
+	_listen(q, paid, [])
+	q.try_serve("pho_khong")
+	q.try_serve("pho_khong")
+	assert_eq(paid, [[0, 1], [12, 2]])
+
+
+func test_an_expired_order_breaks_the_run() -> void:
+	var q: OrderQueue = _tickets(["pho_khong", "pho_khong", "pho_khong", "pho_bo"], [1.0, 1.0, 1.0, 0.001])
+	var combos: Array = []
+	_listen(q, [], combos)
+	var seen: Array = []
+	q.order_expired.connect(func(_o: Order) -> void: seen.append(combos.duplicate()))
+	q.try_serve("pho_khong")
+	q.try_serve("pho_khong")
+	q.tick(0.2)
+	assert_eq(q.combo, 0)
+	assert_eq(seen, [[1, 2]], "the order is announced before the combo")
+	assert_eq(combos, [1, 2, 0])
+	q.orders.append(Order.new("pho_bo", 0.1, 9))
+	q.tick(0.2)
+	assert_eq(combos, [1, 2, 0], "nothing to lose")
 
 
 func test_star_table_for_two_players() -> void:
 	# Par by hand: one order per interval, worth the weighted price of what has joined by then.
 	var table: Dictionary = {
-		"pho_sang": [85, 150, 235],
-		"xe_banh_mi": [70, 125, 195],
-		"cho_dem": [125, 220, 345],
-		"pho_den_long": [130, 225, 355],
-		"mua_mua": [135, 235, 370],
-		"ha_noi": [130, 225, 355],
-		"hue": [135, 235, 370],
-		"da_nang": [130, 225, 355],
-		"hoi_an": [135, 240, 375],
-		"sai_gon": [150, 265, 415],
+		"pho_sang": [85, 160, 260],
+		"xe_banh_mi": [70, 135, 215],
+		"cho_dem": [125, 235, 375],
+		"pho_den_long": [130, 240, 385],
+		"mua_mua": [135, 250, 405],
+		"ha_noi": [130, 240, 385],
+		"hue": [135, 255, 405],
+		"da_nang": [130, 240, 385],
+		"hoi_an": [135, 255, 410],
+		"sai_gon": [150, 285, 455],
 	}
 	assert_eq(LevelConfig.all_ids().size(), 10)
 	for id: String in LevelConfig.all_ids():
@@ -241,13 +330,13 @@ func test_star_table_for_two_players() -> void:
 
 
 func test_star_thresholds_for_other_player_counts() -> void:
-	# Three stars in Hanoi would be 190 and 545 without the correction.
+	# Three stars in Hanoi would be 210 and 595 without the correction.
 	var level: LevelConfig = LevelConfig.load_level("ha_noi")
 	var solo: Array[int] = ScoreKeeper.star_thresholds(level, 1)
 	var four: Array[int] = ScoreKeeper.star_thresholds(level, 4)
 	gut.p("%s %s" % [solo, four])
-	assert_almost_eq(solo[2], int(190 * 1.4), 5)
-	assert_almost_eq(four[2], int(545 * 0.9), 5)
+	assert_almost_eq(solo[2], int(210 * 1.4), 5)
+	assert_almost_eq(four[2], int(595 * 0.9), 5)
 	for t: Array[int] in [solo, four]:
 		assert_true(t[0] < t[1] and t[1] < t[2])
 
@@ -275,6 +364,6 @@ func test_fuller_dishes_join_later() -> void:
 func test_stars() -> void:
 	var score := ScoreKeeper.new()
 	score.setup(LevelConfig.load_level("pho_sang"), 2)
-	for pair: Array in [[0, 0], [84, 0], [85, 1], [150, 2], [234, 2], [235, 3]]:
+	for pair: Array in [[0, 0], [84, 0], [85, 1], [160, 2], [259, 2], [260, 3]]:
 		score.money = pair[0]
 		assert_eq(score.stars(), pair[1], "money %d" % pair[0])

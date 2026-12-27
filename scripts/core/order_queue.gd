@@ -4,6 +4,8 @@ class_name OrderQueue extends RefCounted
 signal order_added(order: Order)
 signal order_expired(order: Order)
 signal order_served(order: Order, price: int, tip: int)
+## Only when the number changes, after the signal of the order that changed it.
+signal combo_changed(combo: int)
 
 const EPS: float = 0.0001
 
@@ -11,6 +13,10 @@ var orders: Array[Order] = []
 var book: RecipeBook
 var interval: float = 0.0
 var patience_scale: float = 1.0
+## Serves of the first order in a row, 0..combo_max, and all of them in this run.
+var combo: int = 0
+var in_order: int = 0
+var _combo_max: int = int(GameData.num("combo_max"))
 var _level: LevelConfig
 var _weights: Dictionary = {}
 var _elapsed: float = 0.0
@@ -32,6 +38,8 @@ func setup(level: LevelConfig, player_count: int, rng_seed: int) -> void:
 	if book == null:
 		book = RecipeBook.load_default()
 	orders.clear()
+	combo = 0
+	in_order = 0
 	interval = interval_for(level, player_count)
 	patience_scale = GameData.num("solo_patience") if player_count == 1 else 1.0
 	_level = level
@@ -57,7 +65,10 @@ func tick(delta: float) -> void:
 		o.time_left -= delta
 		if o.time_left <= EPS:
 			orders.remove_at(i)
+			var before: int = combo
+			combo = 0
 			order_expired.emit(o)
+			_tell_combo(before)
 		else:
 			i += 1
 	if _started and orders.is_empty():
@@ -69,7 +80,13 @@ func tick(delta: float) -> void:
 		_next_in = interval
 
 
+## The factor the last serve in order got, 1 when the run is broken.
+func multiplier() -> int:
+	return clampi(combo, 1, _combo_max)
+
+
 ## Pays the most urgent order for this recipe. False when nobody ordered it.
+## Serving the oldest ticket multiplies the tip; any other order breaks the run.
 func try_serve(recipe_id: String) -> bool:
 	var best: Order = null
 	for o: Order in orders:
@@ -77,11 +94,22 @@ func try_serve(recipe_id: String) -> bool:
 			best = o
 	if best == null:
 		return false
+	var first: bool = best == orders[0]
+	var before: int = combo
+	combo = mini(combo + 1, _combo_max) if first else 0
+	if first:
+		in_order += 1
 	orders.erase(best)
 	_served_any = true
 	var price: int = book.price(recipe_id)
-	order_served.emit(best, price, tip_for(price, best.ratio()))
+	order_served.emit(best, price, tip_for(price, best.ratio()) * multiplier())
+	_tell_combo(before)
 	return true
+
+
+func _tell_combo(before: int) -> void:
+	if combo != before:
+		combo_changed.emit(combo)
 
 
 static func tip_for(price: int, ratio: float) -> int:
