@@ -39,6 +39,7 @@ var _highlight: MeshInstance3D
 var _highlighted: int = 0
 var _marker: Node3D
 var _work_was: bool = false
+var _spray: Node3D = null
 
 var _speed: float = GameData.num("speed")
 var _accel: float = GameData.num("accel")
@@ -143,7 +144,9 @@ func _grab() -> void:
 		session.pick_up(self, loose_target)
 		done = true
 	elif target != null:
-		done = target.on_grab(self)
+		# Nothing on a burning station can be used, but the extinguisher can be rescued.
+		var usable: bool = not target.burning or (held == null and target.held is Extinguisher)
+		done = usable and target.on_grab(self)
 		if not done:
 			session.deny(self)
 	if done:
@@ -249,8 +252,7 @@ func halt() -> void:
 	_own = Vector3.ZERO
 	velocity = Vector3.ZERO
 	visual.set_motion(0.0)
-	visual.set_action(&"")
-	action = &""
+	_set_action(&"")
 	_highlight.visible = false
 
 
@@ -293,7 +295,10 @@ func _move(delta: float) -> void:
 		wish = Vector3.ZERO
 		_own = Vector3.ZERO
 	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
-	if input.consume_dash() and not aiming and dash_cooldown <= 0.0:
+	var spraying: bool = _wants_spray()
+	if spraying:
+		dash_left = 0.0
+	if input.consume_dash() and not aiming and not spraying and dash_cooldown <= 0.0:
 		dash_left = _dash_time
 		dash_cooldown = _dash_cooldown_time
 		_bumped = null
@@ -379,10 +384,28 @@ func _nearest_loose(nearer_than: float) -> LooseItem:
 	return out
 
 
+func _wants_spray() -> bool:
+	return input.interact_held and held is Extinguisher
+
+
 func _interact(delta: float) -> void:
 	var doing: StringName = &""
-	if input.interact_held and target != null and held == null and target.claim(self):
+	if _wants_spray():
+		doing = &"spray"
+		session.fires.spray(self, delta)
+	elif input.interact_held and target != null and not target.burning and held == null and target.claim(self):
 		doing = target.on_interact(self, delta)
-	if doing != action:
-		action = doing
-		visual.set_action(doing)
+	_set_action(doing)
+
+
+func _set_action(doing: StringName) -> void:
+	if doing == action:
+		return
+	action = doing
+	visual.set_action(doing)
+	if doing == &"spray" and _spray == null:
+		_spray = FireArt.spray()
+		visual.add_child(_spray)
+		_spray.reset_physics_interpolation()
+	if _spray != null:
+		_spray.call(&"set_active", doing == &"spray")

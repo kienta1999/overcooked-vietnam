@@ -18,3 +18,7 @@ func on_grab(player: Player) -> bool:
 	session.sound(&"serve", position)
 	session.effect(&"coins", position + Vector3(0, top_height() + 0.3, 0))
 	return true
+
+
+func can_burn() -> bool:
+	return false

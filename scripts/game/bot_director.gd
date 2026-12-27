@@ -21,6 +21,12 @@ var longest_stall: float = 0.0
 ## take turns on them, or two meeting head on would push forever.
 var bridge: Dictionary = {}
 var mouths: Dictionary = {}
+## The one bot fighting the fire, else null.
+var firefighter: BotBrain = null
+var _fire_at: Station = null
+## Fire throws the usual bookkeeping off, so from the first one on the bots also tidy up
+## what nobody owns any more.
+var _had_fire: bool = false
 var _brains: Array[BotBrain] = []
 var _grid := AStarGrid2D.new()
 
@@ -88,6 +94,7 @@ func detach() -> void:
 	for b: BotBrain in _brains:
 		(b.player.input as BotInput).brain = null
 	_brains.clear()
+	firefighter = null
 
 
 func path(from: Vector2i, to: Vector2i, who: Player) -> Array[Vector2i]:
@@ -132,13 +139,99 @@ func approach_tile(from: Vector2i, station: Station, who: Player) -> Vector2i:
 	return best
 
 
+## Floor tile from where a burning station can be sprayed, the cheapest to reach.
+func spray_tile(from: Vector2i, station: Station, who: Player) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_cost: float = INF
+	for y: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			var t: Vector2i = station.tile + Vector2i(x, y)
+			if not _grid.is_in_boundsv(t) or _grid.is_point_solid(t):
+				continue
+			var length: int = path(from, t, who).size()
+			if length == 0:
+				continue
+			var cost: float = length
+			if session.hazards != null and session.hazards.lane_tiles.has(t):
+				cost += 3.0
+			if bridge.has(t) or mouths.has(t):
+				cost += 3.0
+			if cost < best_cost:
+				best_cost = cost
+				best = t
+	return best
+
+
+## Chooses the firefighter when something burns, and lets it go once every fire is out and
+## the extinguisher is home. Only bots on their own fight fires: people do it themselves.
+func _watch_fires() -> void:
+	var fires: Fires = session.fires
+	if fires == null:
+		return
+	if fires.count() > 0:
+		_had_fire = true
+	if firefighter != null:
+		if fires.count() == 0 and fires.stand.held == fires.extinguisher:
+			firefighter = null
+		return
+	if fires.count() == 0 or _brains.size() != session.players.size():
+		return
+	var home: Station = _station_of(fires.extinguisher)
+	var best_cost: float = INF
+	for b: BotBrain in _brains:
+		var cost: float = 0.0 if home == null else b.player.position.distance_to(home.position)
+		if b.player.held is Extinguisher:
+			cost = -1.0
+		elif b.player.held != null:
+			cost += 100.0
+		if b.player.stun_left > 0.0:
+			cost += 50.0
+		if cost < best_cost:
+			best_cost = cost
+			firefighter = b
+	firefighter.job = null
+
+
+## Put down what is in the way, fetch the extinguisher, spray the nearest fire, and when
+## none is left take the extinguisher home. A third element of true means: spray at it.
+func _fight(bot: Player) -> Array:
+	var fires: Fires = session.fires
+	if bot.held is ItemState:
+		var counter: Station = _free(null, bot, "T", "")
+		return _grab(counter if counter != null else _free(null, bot, "X", "", true))
+	if bot.held is DishState:
+		return _grab(_free(null, bot, "T", ""))
+	if bot.held == null:
+		return _grab(_station_of(fires.extinguisher))
+	if fires.count() == 0:
+		return _grab(fires.stand)
+	if _fire_at == null or not _fire_at.burning:
+		var best_d: float = INF
+		for s: Station in fires.stations():
+			var d: float = s.position.distance_squared_to(bot.position)
+			if session.hazards != null and _across_lane(s.position, bot.position):
+				d += 25.0
+			if d < best_d:
+				best_d = d
+				_fire_at = s
+	return [_fire_at, false, true]
+
+
 ## [station, hold_interact] for the bot, or [] to wait.
 func next_action(brain: BotBrain, delta: float) -> Array:
 	var bot: Player = brain.player
+	_watch_fires()
+	if brain == firefighter:
+		return _fight(bot)
 	var job: BotJob = brain.job
-	if job != null and job.dish != null and bot.held != job.dish and _station_of(job.dish) == null:
-		brain.job = null
-		job = null
+	if job != null and job.dish != null and bot.held != job.dish:
+		var at: Station = _station_of(job.dish)
+		if at == null:
+			brain.job = null
+			job = null
+		elif at.burning or (at.code == "T" and job.dish.dirty):
+			# The dish burnt: cook it again in another one.
+			job.dish = null
 	if job == null:
 		job = _new_job()
 		brain.job = job
@@ -195,7 +288,7 @@ func _new_job() -> BotJob:
 	# A finished or half finished dish left on a counter may serve this order: take the fullest.
 	for s: Station in session.stations:
 		var dish: DishState = s.held as DishState
-		if s.code == "T" and dish != null and not dish.dirty and dish.vessel == job.vessel and not _owned(dish) and _fits(job, dish):
+		if s.code == "T" and not s.burning and dish != null and not dish.dirty and dish.vessel == job.vessel and not _owned(dish) and _fits(job, dish):
 			if job.dish == null or dish.parts.size() > job.dish.parts.size():
 				job.dish = dish
 	return job
@@ -350,7 +443,7 @@ func _fetch_vessel(job: BotJob, bot: Player) -> Array:
 	var dirty_at: Station = null
 	for s: Station in session.stations:
 		var dish: DishState = s.held as DishState
-		if dish == null or dish.vessel != job.vessel or _owned(dish):
+		if s.burning or dish == null or dish.vessel != job.vessel or _owned(dish):
 			continue
 		if not dish.dirty:
 			return _grab(s)
@@ -427,10 +520,15 @@ func _fits(job: BotJob, dish: DishState) -> bool:
 func _release(job: BotJob, bot: Player) -> void:
 	for id: StringName in job.items.keys():
 		var item: ItemState = job.items[id]
-		if bot.held != item and _station_of(item) == null and not session.in_flight(item):
+		var at: Station = _station_of(item)
+		# What is on a burning station is lost to this job.
+		if bot.held != item and (at == null or at.burning) and not session.in_flight(item):
 			job.items.erase(id)
 	for purpose: String in job.claims.keys():
 		var s: Station = job.claims[purpose]
+		if s.burning:
+			job.claims.erase(purpose)
+			continue
 		var done: bool = false
 		if purpose.begins_with("heat_") or purpose.begins_with("chop_"):
 			var id := StringName(purpose.substr(5))
@@ -501,7 +599,7 @@ func _free(job: BotJob, bot: Player, code: String, purpose: String, shared: bool
 	var best: Station = null
 	var best_d: float = INF
 	for s: Station in session.stations:
-		if s.code != code or (not shared and (s.held != null or _claimed_by_other(job, s))):
+		if s.code != code or s.burning or (not shared and (s.held != null or _claimed_by_other(job, s))):
 			continue
 		var d: float = s.position.distance_squared_to(bot.position)
 		if session.hazards != null and _across_lane(s.position, bot.position):
@@ -524,11 +622,18 @@ func _claimed_by_other(job: BotJob, s: Station) -> bool:
 	return false
 
 
-## A stove or board blocked by food that no job knows any more: its cook lost the order meanwhile.
+## A stove or board blocked by food that no job knows any more: its cook lost the order
+## meanwhile. After a fire also burnt or forgotten food on a counter, and a mat or a coffee
+## filter that the firefighter's job left full.
 func _abandoned() -> Station:
 	for s: Station in session.stations:
+		if s.burning or s.held == null:
+			continue
+		if _had_fire and not _claimed_by_other(null, s):
+			if s is RollStation or (s is PhinStation and s.held is DishState and not _owned(s.held as DishState)):
+				return s
 		var item: ItemState = s.held as ItemState
-		if item == null or not (s is HeaterStation or s is BoardStation):
+		if item == null or not (s is HeaterStation or s is BoardStation or (_had_fire and s is CounterStation)):
 			continue
 		if not _brains.any(func(b: BotBrain) -> bool: return b.job != null and b.job.items.values().has(item)):
 			return s

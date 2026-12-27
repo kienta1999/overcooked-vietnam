@@ -126,6 +126,8 @@ func _hit(p: Player) -> void:
 	# The vessel comes back dirty, so none is ever lost.
 	if lost is DishState:
 		session.dish_served((lost as DishState).vessel)
+	elif lost is Extinguisher:
+		session.fires.send_home()
 	session.sound(&"hit", p.position)
 	session.effect(&"poof", p.position + Vector3(0, 0.8, 0))
 	if p.slot.device >= 0:

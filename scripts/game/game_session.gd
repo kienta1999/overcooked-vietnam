@@ -23,6 +23,8 @@ var book: RecipeBook
 var events: LevelEvents
 ## The lane with the train or scooter, null on other levels.
 var hazards: Hazards = null
+## Fire and the extinguisher, null on levels without a stand.
+var fires: Fires = null
 var time_left: float = 0.0
 var players: Array[Player] = []
 var stations: Array[Station] = []
@@ -99,6 +101,11 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 		add_child(p)
 		players.append(p)
 
+	for s: Station in stations:
+		if s is StandStation:
+			fires = Fires.new()
+			fires.setup(self, s as StandStation)
+
 	if String(level.hazard.get("id", "")) in ["train", "scooter"]:
 		hazards = Hazards.new()
 		hazards.setup(self)
@@ -158,7 +165,10 @@ func step(delta: float) -> void:
 	if hazards != null:
 		hazards.tick(delta)
 	for s: Station in stations:
-		s.tick(delta)
+		if not s.burning:
+			s.tick(delta)
+	if fires != null:
+		fires.tick(delta)
 	_step_returns(delta)
 	queue.tick(delta)
 	time_left = maxf(time_left - delta, 0.0)

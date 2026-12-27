@@ -106,4 +106,6 @@ static func _make_station(c: String) -> Station:
 			return SinkStation.new()
 		"X":
 			return TrashStation.new()
+		"M":
+			return StandStation.new()
 	return CrateStation.new()

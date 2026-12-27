@@ -7,6 +7,8 @@ var tile: Vector2i
 var session: GameSession
 var model: Node3D
 var top: Node3D
+## Mirrors GameSession.fires: nobody can use a burning station.
+var burning: bool = false
 
 var _held_node: Node3D = null
 var _held_key: String = ""
@@ -38,12 +40,16 @@ static func visual_key(thing: RefCounted) -> String:
 		return (thing as ItemState).key()
 	if thing is DishState:
 		return (thing as DishState).key()
+	if thing is Extinguisher:
+		return (thing as Extinguisher).key()
 	return ""
 
 
 static func make_visual(thing: RefCounted) -> Node3D:
 	if thing is ItemState:
 		return Visuals.item((thing as ItemState).key())
+	if thing is Extinguisher:
+		return FireArt.extinguisher()
 	var dish: DishState = thing as DishState
 	return Visuals.dish(dish.vessel, dish.parts.duplicate(), dish.dirty)
 
@@ -93,7 +99,7 @@ func can_accept(_thing: RefCounted) -> bool:
 
 ## Whether a thrown ingredient may land here.
 func can_receive(item: ItemState) -> bool:
-	return takes_throws() and takes_item(item) and not _is_ordered(held as DishState)
+	return not burning and takes_throws() and takes_item(item) and not _is_ordered(held as DishState)
 
 
 ## A finished dish somebody is waiting for is not spoiled by a passing throw.
@@ -137,6 +143,37 @@ func tick(_delta: float) -> void:
 	pass
 
 
+func can_burn() -> bool:
+	return true
+
+
+## What a station that catches fire does to whatever stands on it. No vessel is lost, and
+## the extinguisher is unharmed.
+func scorch() -> void:
+	var item: ItemState = held as ItemState
+	var dish: DishState = held as DishState
+	if item != null:
+		# A finished roll has no burnt look: it is gone.
+		if item.is_stateless():
+			set_held(null)
+			return
+		item.heat = ItemState.Heat.BURNT
+		refresh()
+	elif dish != null and not dish.is_empty():
+		dish.parts.clear()
+		dish.drip_progress = 0.0
+		# Nobody could wash it where vessels are endless.
+		dish.dirty = not session.level.dishes.is_empty()
+		refresh()
+
+
+## While burning, the station is not ticked and shows nothing but its flames.
+func set_burning(on: bool) -> void:
+	burning = on
+	if _indicator != null:
+		_indicator.visible = not on
+
+
 func progress() -> float:
 	return -1.0
 
@@ -149,6 +186,8 @@ func is_warning() -> bool:
 func on_grab(player: Player) -> bool:
 	if player.held == null:
 		return take(player)
+	if player.held is Extinguisher:
+		return place(player) if held == null and can_accept(player.held) else false
 	if player.held is ItemState:
 		return _grab_with_item(player, player.held as ItemState)
 	return _grab_with_dish(player, player.held as DishState)

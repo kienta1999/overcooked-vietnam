@@ -13,6 +13,8 @@ const FLEE_MARGIN: float = 0.15
 const LOOK_AHEAD: float = 0.45
 ## How long the button is held before letting go of a throw.
 const THROW_HOLD: float = 0.25
+## A fire this close is sprayed from where the bot stands.
+const SPRAY_FROM: float = 2.0
 
 var director: BotDirector
 var player: Player
@@ -28,6 +30,8 @@ var _wiggle: float = 0.0
 var _wiggle_dir := Vector2.ZERO
 var _last_pos := Vector3.ZERO
 var _dest: Station = null
+## The way being walked leads to a spot to spray from, not to a station to use.
+var _to_spray: bool = false
 var _approach := Vector2i(-1, -1)
 var _throw_to: Station = null
 var _throw_left: float = 0.0
@@ -88,6 +92,13 @@ func _act(delta: float) -> void:
 		return
 	var station: Station = want[0]
 	var work: bool = want[1]
+	var spray: bool = want.size() > 2
+	if spray != _to_spray:
+		_to_spray = spray
+		_approach = Vector2i(-1, -1)
+	if spray:
+		_spray_at(station, delta)
+		return
 	if _throw_to != null or (not work and director.can_throw(player, station)):
 		_throw(station, delta)
 		return
@@ -100,6 +111,17 @@ func _act(delta: float) -> void:
 			_pause = PRESS_PAUSE
 		return
 	_walk_to(station, delta)
+
+
+## Walks until the fire is in range, then turns to it and holds the work button.
+func _spray_at(station: Station, delta: float) -> void:
+	var to := Vector2(station.position.x - player.position.x, station.position.z - player.position.z)
+	if to.length() > SPRAY_FROM:
+		_walk_to(station, delta)
+		return
+	_stuck = 0.0
+	player.input.move = to.normalized() * 0.05
+	player.input.interact_held = true
 
 
 ## Turns to the station, holds the button a moment and lets go.
@@ -144,7 +166,8 @@ func _walk_to(station: Station, delta: float) -> void:
 	var here: Vector2i = session.tile_at(player.position)
 	if station != _dest or _approach.x < 0:
 		_dest = station
-		_approach = director.approach_tile(here, station, player)
+		_approach = director.spray_tile(here, station, player) if _to_spray \
+				else director.approach_tile(here, station, player)
 	if _approach.x < 0:
 		return
 	var goal: Vector3 = session.level.tile_position(_approach.x, _approach.y)

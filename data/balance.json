@@ -64,6 +64,15 @@
   "throw_min": 1.5,
   "catch_radius": 0.75,
   "loose_max": 10,
+  "fire_after": 5,
+  "fire_spread": 7,
+  "fire_solo_spread": 1.5,
+  "fire_max": 10,
+  "fire_out": 1.5,
+  "fire_regrow": 0.5,
+  "fire_safe": 5,
+  "spray_range": 2.4,
+  "spray_angle": 40,
   "reach": 1.2,
   "reach_angle": 60
 }

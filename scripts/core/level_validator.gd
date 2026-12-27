@@ -2,7 +2,7 @@ class_name LevelValidator extends RefCounted
 ## Checks that a level layout can actually be played.
 
 const FLOOR_CHARS: String = ".~=1234"
-const STATION_CHARS: String = "TCPGSEAFHJYNQOIZKRBDLVUWX"
+const STATION_CHARS: String = "TCPGSEAFHJYNQOIZKRBDLVUWXM"
 const VESSEL_STACK: Dictionary = {"bowl": "B", "plate": "D", "cup": "L"}
 
 
@@ -39,6 +39,8 @@ static func validate(level: LevelConfig, book: RecipeBook = null) -> Array[Strin
 				codes[c] = true
 			elif not (c == "." or c == "~" or c == "=" or c == "#" or c == WATER_CHAR):
 				errors.append("unknown char '%s' at %d,%d" % [c, col, row])
+	if "".join(level.layout).count("M") > 1:
+		errors.append("more than one extinguisher stand 'M'")
 	if spawns.size() != 4:
 		errors.append("expected 4 spawns, found %d" % spawns.size())
 	if not errors.is_empty():
