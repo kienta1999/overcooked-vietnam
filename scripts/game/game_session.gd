@@ -26,6 +26,11 @@ var hazards: Hazards = null
 ## Fire and the extinguisher, null on levels without a stand.
 var fires: Fires = null
 var time_left: float = 0.0
+## People at the table. Every rule that scales with the number of players uses this;
+## `players` holds the cooks, two of them for one person playing a duo.
+var player_count: int = 1
+## The switching of one person between two cooks, null otherwise.
+var duo: Duo = null
 var players: Array[Player] = []
 var stations: Array[Station] = []
 ## Thrown ingredients in the air, and those lying on the floor, oldest first.
@@ -52,6 +57,7 @@ var returning: Array[Dictionary] = []
 var _count_left: float = COUNTDOWN_TIME
 var _count_shown: int = 4
 var _low_said: bool = false
+var _combo: int = 0
 var _offset := Vector2.ZERO
 
 
@@ -67,6 +73,7 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 	level = LevelConfig.load_level(level_id)
 	book = RecipeBook.load_default()
 	var count: int = clampi(slots.size(), 1, 4)
+	player_count = count
 	queue = OrderQueue.new()
 	queue.book = book
 	queue.setup(level, count, rng_seed)
@@ -75,6 +82,7 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 	queue.order_added.connect(_on_order_added)
 	queue.order_served.connect(_on_order_served)
 	queue.order_expired.connect(_on_order_expired)
+	queue.combo_changed.connect(_on_combo_changed)
 	events = LevelEvents.new()
 	events.setup(level.events)
 	events.warning.connect(_on_event_warning)
@@ -93,13 +101,12 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 	_update_stack_labels()
 
 	for i: int in count:
-		var slot: PlayerSlot = slots[i]
-		var input: PlayerInput = BotInput.new() if slot.device == -2 else PlayerInput.new(slot.device, slot)
-		var p := Player.new()
-		p.position = spawns[i]
-		p.setup(self, slot, input)
-		add_child(p)
-		players.append(p)
+		_add_cook(slots[i], slots[i].index, slots[i].look, spawns[i])
+	if count == 1 and slots[0].partner >= 0:
+		# Blue as the second seat, unless the lone player sits there.
+		_add_cook(slots[0], 1 if slots[0].index != 1 else 0, slots[0].partner, spawns[1])
+		duo = Duo.new()
+		duo.setup(self, players[0], players[1])
 
 	for s: Station in stations:
 		if s is StandStation:
@@ -114,6 +121,15 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 	camera = KitchenCamera.new()
 	camera.setup(level.size())
 	add_child(camera)
+
+
+func _add_cook(slot: PlayerSlot, seat: int, look: int, at: Vector3) -> void:
+	var input: PlayerInput = BotInput.new() if slot.device == -2 else PlayerInput.new(slot.device, slot)
+	var p := Player.new()
+	p.position = at
+	p.setup(self, slot, input, seat, look)
+	add_child(p)
+	players.append(p)
 
 
 func _ready() -> void:
@@ -156,6 +172,8 @@ func step(delta: float) -> void:
 	if phase == Phase.COUNTDOWN:
 		_step_countdown(delta)
 		return
+	if duo != null:
+		duo.tick()
 	for p: Player in players:
 		p.input.update(delta)
 		p.tick(delta)
@@ -188,7 +206,8 @@ func result() -> Dictionary:
 		"served": score.served_count,
 		"expired": score.expired_count,
 		"tips": score.tip_total,
-		"players": players.size(),
+		"in_order": queue.in_order,
+		"players": player_count,
 	}
 
 
@@ -394,6 +413,14 @@ func _on_order_added(_order: Order) -> void:
 
 func _on_order_served(_order: Order, price: int, tip: int) -> void:
 	score.add_sale(price, tip)
+
+
+func _on_combo_changed(combo: int) -> void:
+	if combo >= 2 and combo > _combo:
+		sound(&"combo_up", Vector3.ZERO)
+	elif combo == 0 and _combo >= 2:
+		sound(&"combo_lost", Vector3.ZERO)
+	_combo = combo
 
 
 func _on_order_expired(order: Order) -> void:

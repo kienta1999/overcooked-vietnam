@@ -8,6 +8,8 @@ const STACK_CODE: Dictionary = {"bowl": "B", "plate": "D", "cup": "L"}
 const THROW_FROM: float = 3.0
 ## Room for the others to move in while an item is on its way.
 const CATCH_MARGIN: float = 0.3
+## An order with less of its time left than this goes before the first one.
+const HURRY_BELOW: float = 0.35
 
 var session: GameSession
 var rng := RandomNumberGenerator.new()
@@ -268,12 +270,18 @@ func _new_job() -> BotJob:
 	for b: BotBrain in _brains:
 		if b.job != null:
 			busy[b.job.order_uid] = true
+	# The oldest free order, for the tip, unless one is about to be lost.
 	var picked: Order = null
+	var hurry: Order = null
 	for o: Order in session.queue.orders:
 		if busy.has(o.uid) or (only != "" and o.recipe_id != only):
 			continue
-		if picked == null or o.time_left < picked.time_left:
+		if picked == null:
 			picked = o
+		if o.ratio() < HURRY_BELOW and (hurry == null or o.time_left < hurry.time_left):
+			hurry = o
+	if hurry != null:
+		picked = hurry
 	if picked == null:
 		return null
 	var job := BotJob.new()

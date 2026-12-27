@@ -18,9 +18,10 @@
   "wash_time": 3,
   "dirty_return": 5,
   "tip_high_at": 0.66,
-  "tip_high": 0.3,
+  "tip_high": 0.2,
   "tip_low_at": 0.33,
-  "tip_low": 0.15,
+  "tip_low": 0.1,
+  "combo_max": 4,
   "expire_penalty": 0.5,
   "max_orders": 5,
   "first_order_at": 2,
@@ -34,7 +35,7 @@
   "solo_patience": 1.3,
   "star_ratio": [
     0.4,
-    0.7,
+    0.75,
     1.1
   ],
   "star_players": [

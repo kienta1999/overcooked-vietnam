@@ -41,7 +41,7 @@ class Fire:
 func setup(p_session: GameSession, p_stand: StandStation) -> void:
 	session = p_session
 	stand = p_stand
-	if session.players.size() == 1:
+	if session.player_count == 1:
 		_spread_time *= GameData.num("fire_solo_spread")
 	stand.set_held(extinguisher)
 

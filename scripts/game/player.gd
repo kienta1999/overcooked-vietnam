@@ -10,6 +10,9 @@ const COLORS: Array[Color] = [Color("ff5a4e"), Color("3d9bff"), Color("ffc93c"),
 
 var slot: PlayerSlot
 var input: PlayerInput
+## Seat colour, highlight height and name: the slot's, except for the second cook of a duo.
+var seat: int = 0
+var look: int = 0
 var held: RefCounted = null
 var target: Station = null
 var session: GameSession
@@ -56,11 +59,13 @@ var _grace_time: float = GameData.num("hazard_grace")
 var _throw_speed: float = GameData.num("hazard_throw_speed")
 
 
-func setup(p_session: GameSession, p_slot: PlayerSlot, p_input: PlayerInput) -> void:
+func setup(p_session: GameSession, p_slot: PlayerSlot, p_input: PlayerInput, p_seat: int, p_look: int) -> void:
 	session = p_session
 	slot = p_slot
 	input = p_input
-	name = "Player%d" % slot.index
+	seat = p_seat
+	look = p_look
+	name = "Player%d" % seat
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	wall_min_slide_angle = 0.0
 	var shape := CapsuleShape3D.new()
@@ -70,15 +75,15 @@ func setup(p_session: GameSession, p_slot: PlayerSlot, p_input: PlayerInput) -> 
 	col.shape = shape
 	col.position.y = HEIGHT / 2.0
 	add_child(col)
-	visual = Visuals.character(slot.index)
+	visual = Visuals.character(look, seat)
 	add_child(visual)
 	add_child(input)
-	_highlight = WorldUI.make_frame(COLORS[slot.index % COLORS.size()], 0.98 - 0.06 * (slot.index % 4))
+	_highlight = WorldUI.make_frame(COLORS[seat % COLORS.size()], 0.98 - 0.06 * (seat % 4))
 	_highlight.visible = false
 	_highlight.top_level = true
 	_highlight.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_highlight)
-	_marker = ThrowArt.marker(COLORS[slot.index % COLORS.size()])
+	_marker = ThrowArt.marker(COLORS[seat % COLORS.size()])
 	_marker.visible = false
 	_marker.top_level = true
 	_marker.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -103,6 +108,27 @@ func tick(delta: float) -> void:
 	if aiming:
 		_aim()
 	_interact(delta)
+
+
+## The player turns to the other cook of a duo: this one stops where it is.
+func leave_behind() -> void:
+	cancel_aim()
+	dash_left = 0.0
+	_own = Vector3.ZERO
+	_forget_highlight()
+
+
+## The player takes this cook over. A work button still held from the other cook is no
+## fresh press, so it never lines up a throw.
+func take_over() -> void:
+	_work_was = true
+	_forget_highlight()
+
+
+## The highlight is redrawn, or not, by the next tick.
+func _forget_highlight() -> void:
+	_highlight.visible = false
+	_highlighted = 0
 
 
 ## The direction a throw would take now, with the aim help.
@@ -360,11 +386,11 @@ func _update_target() -> void:
 	var id: int = 0 if mark == null else mark.get_instance_id()
 	if id != _highlighted:
 		_highlighted = id
-		_highlight.visible = mark != null
+		_highlight.visible = mark != null and not input.parked
 		if mark != null:
 			var y: float = 0.0 if loose_target != null else best.top_height()
 			_highlight.scale = Vector3.ONE * (0.55 if loose_target != null else 1.0)
-			_highlight.global_position = mark.position + Vector3(0, y + 0.02 + 0.002 * slot.index, 0)
+			_highlight.global_position = mark.position + Vector3(0, y + 0.02 + 0.002 * seat, 0)
 
 
 ## With empty hands, an item on the floor close ahead, or right at the feet, if it is

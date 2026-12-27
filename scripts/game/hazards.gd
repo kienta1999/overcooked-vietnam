@@ -37,7 +37,7 @@ func setup(p_session: GameSession) -> void:
 	center = (first.x + last.x) / 2.0 if vertical else (first.z + last.z) / 2.0
 	half_width = across.size() / 2.0
 	lane = LaneHazard.new()
-	lane.setup(level.hazard, float(level.size().y if vertical else level.size().x), session.players.size(), level.duration)
+	lane.setup(level.hazard, float(level.size().y if vertical else level.size().x), session.player_count, level.duration)
 	lane.warned.connect(_on_warned)
 	lane.started.connect(_on_started)
 	lane.finished.connect(_on_finished)

@@ -5,12 +5,19 @@ class_name PlayerInput extends Node
 const KB_GRAB: Array[Key] = [KEY_J, KEY_SPACE]
 const KB_INTERACT: Array[Key] = [KEY_K, KEY_E]
 const KB_DASH: Array[Key] = [KEY_L, KEY_SHIFT]
+const KB_SWITCH: Array[Key] = [KEY_Q, KEY_TAB]
+const PAD_SWITCH: Array[JoyButton] = [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]
 
 var device: int = -1
 ## When set, the seat decides the device: a lost pad can be replaced mid level.
 var slot: PlayerSlot = null
 var move: Vector2 = Vector2.ZERO
 var interact_held: bool = false
+## The resting cook of a duo: the pad is with the other one.
+var parked: bool = false
+## A resting cook holds the work button by itself until that work is done.
+var keep_working: bool = false
+var _switches: int = 0
 var _grabs: int = 0
 var _dashes: int = 0
 
@@ -28,6 +35,9 @@ func _notification(what: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	_follow_seat()
+	# Both cooks of a duo hear every event: only the one being played may act on it.
+	if parked:
+		return
 	if device == -1 and event is InputEventKey:
 		var key: InputEventKey = event
 		if not key.pressed or key.echo:
@@ -36,6 +46,8 @@ func _input(event: InputEvent) -> void:
 			_grabs += 1
 		elif KB_DASH.has(key.physical_keycode):
 			_dashes += 1
+		elif KB_SWITCH.has(key.physical_keycode) and not _other_switch_key(key.physical_keycode):
+			_switches += 1
 	elif device >= 0 and event is InputEventJoypadButton and event.device == device:
 		var button: InputEventJoypadButton = event
 		if not button.pressed:
@@ -44,6 +56,8 @@ func _input(event: InputEvent) -> void:
 			_grabs += 1
 		elif button.button_index == JOY_BUTTON_B:
 			_dashes += 1
+		elif PAD_SWITCH.has(button.button_index) and not _other_shoulder(button.button_index):
+			_switches += 1
 
 
 ## Called once per physics tick before the player moves.
@@ -53,6 +67,9 @@ func update(_delta: float) -> void:
 		move = Vector2.ZERO
 		interact_held = false
 		clear()
+		return
+	if parked:
+		_rest()
 		return
 	if device >= 0:
 		var stick := Vector2(Input.get_joy_axis(device, JOY_AXIS_LEFT_X), Input.get_joy_axis(device, JOY_AXIS_LEFT_Y))
@@ -83,12 +100,38 @@ func _follow_seat() -> void:
 		device = slot.device
 
 
+func _rest() -> void:
+	move = Vector2.ZERO
+	interact_held = keep_working
+	clear()
+
+
+## Two switch buttons pressed together are one switch, not two.
+func _other_switch_key(pressed: Key) -> bool:
+	return KB_SWITCH.any(func(k: Key) -> bool: return k != pressed and Input.is_physical_key_pressed(k))
+
+
+func _other_shoulder(pressed: JoyButton) -> bool:
+	return PAD_SWITCH.any(func(b: JoyButton) -> bool: return b != pressed and Input.is_joy_button_pressed(device, b))
+
+
 func press_grab() -> void:
 	_grabs += 1
 
 
 func press_dash() -> void:
 	_dashes += 1
+
+
+func press_switch() -> void:
+	_switches += 1
+
+
+## All presses since the last tick count as one.
+func consume_switch() -> bool:
+	var pressed: bool = _switches > 0 and (slot == null or slot.connected)
+	_switches = 0
+	return pressed
 
 
 func consume_grab() -> bool:
@@ -108,6 +151,7 @@ func consume_dash() -> bool:
 func clear() -> void:
 	_grabs = 0
 	_dashes = 0
+	_switches = 0
 
 
 func _pad(button: JoyButton) -> float:

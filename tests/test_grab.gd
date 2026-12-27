@@ -172,7 +172,7 @@ func test_serve_return_and_wash() -> void:
 	s.take_vessel("cup")
 	assert_true(window.on_grab(p))
 	assert_null(p.held)
-	assert_eq(s.score.money, 26)
+	assert_eq(s.score.money, 24)
 	for i: int in 5 * 60 - 2:
 		s._step_returns(1.0 / 60.0)
 	assert_null(back.held)
