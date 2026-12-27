@@ -39,6 +39,12 @@ Hà Nội có tàu chạy giữa bếp, Hội An có thuyền chở đồ qua s�
 |---|---|
 | ![Bị tàu tông ở Hà Nội](docs/screenshots/tau_ha_noi.jpg)<br>Hà Nội: không né kịp tàu | ![Bị xe máy tông lúc mất điện](docs/screenshots/xe_may_sai_gon.jpg)<br>Sài Gòn: xe máy, lại còn mất điện |
 
+### Cháy bếp
+
+| | |
+|---|---|
+| ![Bánh mì bỏ quên trên lò, lửa lan sang bên](docs/screenshots/chay_bep.jpg)<br>Bỏ quên trên lò: bếp cháy, lửa lan sang bên | ![Cầm bình xịt dập lửa](docs/screenshots/dap_lua.jpg)<br>Lấy bình xịt, giữ nút để dập |
+
 ### Màn hình khác
 
 | | |
