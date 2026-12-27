@@ -57,7 +57,7 @@ var _body_base: Vector3
 var _head_base: Vector3
 
 
-func _init(index: int = 0) -> void:
+func _init(index: int = 0, _seat: int = -1) -> void:
 	hand = Marker3D.new()
 	hand.name = "Hand"
 	hand.position = HAND_REST

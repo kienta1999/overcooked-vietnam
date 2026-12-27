@@ -14,8 +14,15 @@ static func station(code: String) -> Node3D:
 	return StationVisuals.make(code)
 
 
-static func character(index: int) -> CharacterVisual:
-	return CharacterVisual.new(index)
+## A cook. The seat (0..3) gives the shirt its colour; -1 takes the one that goes with the look.
+static func character(look: int, seat: int = -1) -> CharacterVisual:
+	return CharacterVisual.new(look, seat)
+
+
+## Floats over the head of the cook being played, for one person with two cooks. Origin at the
+## cook's feet; pop() plays a short bounce.
+static func cook_marker(color: Color) -> Node3D:
+	return CookMarker.new(color)
 
 
 ## &"train", &"scooter" (variant 0..3) or &"boat" (has a Top marker). Front +Z, origin on the floor.
