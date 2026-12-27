@@ -68,6 +68,7 @@ def _chop_outline():
             x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
             j = 1 + 0.035 * noise(x, y, 0.3, 40)
             out.append((x * j, y * j))
+    out.reverse()  # slab() wants it counter-clockwise, or the meat is seen from the inside
     return out
 
 
