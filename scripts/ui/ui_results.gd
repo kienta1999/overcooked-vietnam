@@ -87,6 +87,11 @@ func handle(act: StringName, device: int) -> void:
 	super.handle(act, device)
 
 
+## "3 in order" beside the dishes served; nothing from a session that does not count them.
+func in_order_text() -> String:
+	return tr("RESULT_IN_ORDER") % int(result.in_order) if result.has("in_order") else ""
+
+
 func _next() -> void:
 	Game.start_level(next_level())
 
@@ -117,7 +122,10 @@ func _paint(c: UiCanvas) -> void:
 	var y := 525.0
 	for row: Array in rows:
 		c.draw_style_box(UiStyle.box(UiStyle.PAPER, Color("cbb98f"), 2, 20), Rect2(520, y - 34, 880, 68))
-		UiStyle.text(c, Vector2(560, y), tr(row[0]), 34, UiStyle.INK, null, HORIZONTAL_ALIGNMENT_LEFT)
+		var label := UiStyle.text(c, Vector2(560, y), tr(row[0]), 34, UiStyle.INK, null, HORIZONTAL_ALIGNMENT_LEFT)
+		if row[1] == "served" and not in_order_text().is_empty():
+			UiStyle.text(c, Vector2(560 + label + 22, y + 2), in_order_text(), 26, UiStyle.MUTED, UiStyle.soft_font(),
+				HORIZONTAL_ALIGNMENT_LEFT, 0, UiStyle.INK, 700 - label)
 		var v := roundi(float(result.get(row[1], 0)) * f)
 		UiStyle.text(c, Vector2(1360, y), UiData.money(v) if row[2] else str(v), 44, row[3], UiStyle.title_font(),
 			HORIZONTAL_ALIGNMENT_RIGHT)

@@ -5,16 +5,27 @@ signal slot_joined(slot: PlayerSlot)
 signal slot_left(slot: PlayerSlot)
 signal slot_disconnected(slot: PlayerSlot)
 signal slot_reconnected(slot: PlayerSlot)
+## The cook of a seat, or its second cook, changed.
+signal slot_changed(slot: PlayerSlot)
 
 const MAX_SLOTS := 4
 const KEYBOARD := -1
 const BOT := -2
+const LOOKS_KEY := "looks"
+const DUO_KEY := "duo"
 const PS_NAMES: Array[String] = ["ps3", "ps4", "ps5", "playstation", "dualsense", "dualshock", "sony"]
 
 var slots: Array[PlayerSlot] = []
 ## device id -> joypad name, for tests; real names come from Input.
 var name_override: Dictionary = {}
+## Whether a person playing alone wants two cooks. Change it with set_duo().
+var duo_wanted: bool:
+	get:
+		return _duo if _duo != null else bool(SaveManager.setting(DUO_KEY, false))
 var _guids: Dictionary = {}
+## Choices made and not yet saved: seat index -> look, and two cooks or not (null = as saved).
+var _looks: Dictionary = {}
+var _duo: Variant = null
 
 
 func _ready() -> void:
@@ -30,9 +41,11 @@ func join(device: int) -> PlayerSlot:
 	while _slot_at(index) != null:
 		index += 1
 	var slot := PlayerSlot.new(index, device)
+	slot.look = _free_look(preferred_look(index), 1, slot)
 	slots.append(slot)
 	slots.sort_custom(func(a: PlayerSlot, b: PlayerSlot) -> bool: return a.index < b.index)
 	_remember(slot)
+	_refresh_partners(slot)
 	slot_joined.emit(slot)
 	return slot
 
@@ -46,12 +59,88 @@ func leave(device: int) -> void:
 func remove(slot: PlayerSlot) -> void:
 	slots.erase(slot)
 	_guids.erase(slot.index)
+	_refresh_partners()
 	slot_left.emit(slot)
 
 
+## Empties every seat and forgets the choices that were not saved.
 func clear() -> void:
 	for slot: PlayerSlot in slots.duplicate():
 		remove(slot)
+	_looks.clear()
+	_duo = null
+
+
+## The next cook nobody else at the table has, going `dir` (-1 or 1) from the seat's own.
+func cycle_look(slot: PlayerSlot, dir: int) -> void:
+	if dir == 0 or not slots.has(slot):
+		return
+	var step := signi(dir)
+	var next := _free_look(slot.look + step, step, slot)
+	if next == slot.look:
+		return
+	slot.look = next
+	_looks[slot.index] = next
+	_refresh_partners(slot)
+	slot_changed.emit(slot)
+
+
+func set_duo(on: bool) -> void:
+	_duo = on
+	_refresh_partners()
+
+
+## The look this seat picked last, or the one that goes with the seat.
+func preferred_look(index: int) -> int:
+	if _looks.has(index):
+		return _looks[index]
+	var saved: Variant = SaveManager.setting(LOOKS_KEY, [])
+	if saved is Array and index < (saved as Array).size():
+		var value: Variant = (saved as Array)[index]
+		# the file may be damaged: only a whole number in range counts
+		if (value is float or value is int) and float(value) >= 0.0 and float(value) < PlayerSlot.LOOKS \
+				and float(value) == floorf(float(value)):
+			return int(value)
+	return index
+
+
+## Writes the choices of this visit to the save file. Writing re-applies every setting, so the lobby
+## calls this when it is left, not on every press.
+func save_choices() -> void:
+	if not _looks.is_empty():
+		var looks: Array = []
+		for i in MAX_SLOTS:
+			looks.append(preferred_look(i))
+		SaveManager.set_setting(LOOKS_KEY, looks)
+		_looks.clear()
+	if _duo != null:
+		if bool(_duo) != bool(SaveManager.setting(DUO_KEY, false)):
+			SaveManager.set_setting(DUO_KEY, _duo)
+		_duo = null
+
+
+## `want`, or the first look after it in the direction of `step` that no other seat has.
+func _free_look(want: int, step: int, asking: PlayerSlot) -> int:
+	for i in PlayerSlot.LOOKS:
+		var look := posmod(want + i * step, PlayerSlot.LOOKS)
+		if not slots.any(func(other: PlayerSlot) -> bool: return other != asking and other.look == look):
+			return look
+	return asking.look
+
+
+## A second cook only for a person alone who wants one: the look of seat 2, or the next one along
+## when that is the person's own. `quiet` is a slot whose change the caller announces itself.
+func _refresh_partners(quiet: PlayerSlot = null) -> void:
+	for slot: PlayerSlot in slots:
+		var partner := -1
+		if slots.size() == 1 and duo_wanted:
+			partner = preferred_look(1)
+			if partner == slot.look:
+				partner = posmod(partner + 1, PlayerSlot.LOOKS)
+		if partner != slot.partner:
+			slot.partner = partner
+			if slot != quiet:
+				slot_changed.emit(slot)
 
 
 ## The connected slot using this device, or null.

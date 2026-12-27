@@ -1,7 +1,11 @@
 extends Node
 ## Screenshot tour of every screen:
-## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang] [menus|play|hud]
+## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang] [menus|play|hud|cooks|combo|texts]
 ## Software rendering is slow: "menus" and "play" are each half of the tour, "hud" is "play" without the staged tickets.
+## "cooks" is the lobby, "combo" the HUD and results with a combo and two cooks, "texts" a few of both
+## for checking a language.
+
+const FakeSession := preload("res://tests/fakes/fake_session.gd")
 
 var out := "/tmp/shots"
 
@@ -56,6 +60,13 @@ func shot(name_: String) -> void:
 
 func _run() -> void:
 	var part: String = OS.get_cmdline_user_args()[2] if OS.get_cmdline_user_args().size() > 2 else ""
+	if part in ["cooks", "combo", "texts"]:
+		if part != "combo":
+			await _cooks(part == "texts")
+		if part != "cooks":
+			await _combo(part == "texts")
+		get_tree().quit()
+		return
 	if part not in ["play", "hud"]:
 		await _menus()
 	if part == "menus":
@@ -195,3 +206,140 @@ func _menus() -> void:
 		await wait(1.2)
 		await shot("07_open_%02d" % (n + 1))
 	SaveManager.set_setting("unlock_all", false)
+
+
+## A shot with time standing still, so a short animation is caught where it is.
+func freeze_shot(name_: String) -> void:
+	Engine.time_scale = 0.0
+	await shot(name_)
+	Engine.time_scale = 1.0
+
+
+func _cooks(brief: bool) -> void:
+	get_viewport().disable_3d = true
+	Game.goto_lobby()
+	await wait(0.5)
+	if not brief:
+		await shot("lobby_0")
+	PlayerManager.join(0)
+	UiInput.last_device = 0
+	await wait(2.6)
+	if not brief:
+		await shot("lobby_1")
+	PlayerManager.set_duo(true)
+	await wait(1.0)
+	await shot("lobby_1_two_cooks")
+	if not brief:
+		var slot := PlayerManager.slots[0]
+		for i in 6:
+			PlayerManager.cycle_look(slot, 1)
+		await wait(1.0)
+		await shot("lobby_1_two_cooks_other")
+		PlayerManager.join(-1)
+		await wait(2.4)
+		await shot("lobby_2")
+	PlayerManager.clear()
+	PlayerManager.join(0)
+	PlayerManager.join(-1)
+	PlayerManager.join(1)
+	PlayerManager.join(2)
+	PlayerManager.cycle_look(PlayerManager.slots[3], -1)
+	PlayerManager.cycle_look(PlayerManager.slots[2], -1)
+	await wait(2.6)
+	await shot("lobby_4")
+	Game.goto_menu()
+	await wait(0.3)
+	Game.screen.call("_open_howto")
+	await wait(0.4)
+	await shot("howto")
+	(Game.screen.get_child(-1) as UiOverlay).back()
+
+
+## The kitchen of a real session behind a HUD that reads a staged one, which has the combo and duo.
+func _kitchen(level: String, two_cooks: bool) -> Array:
+	var bots: Array[PlayerSlot] = [PlayerSlot.new(0, -2), PlayerSlot.new(1, -2)]
+	var real := GameSession.create(level, bots, 3)
+	add_child(real)
+	var slot := PlayerSlot.new(0, 0)
+	slot.partner = 1 if two_cooks else -1
+	var fake := FakeSession.create(level, [slot] as Array[PlayerSlot]) as FakeSession
+	var hud := UiHud.new()
+	hud.setup(fake)
+	add_child(hud)
+	return [real, fake, hud]
+
+
+func _close(kitchen: Array) -> void:
+	for node: Node in kitchen:
+		if node.get_parent() != null:
+			remove_child(node)
+		node.queue_free()
+	await wait(0.2)
+
+
+func _combo(brief: bool) -> void:
+	get_viewport().disable_3d = true
+	Game._clear()
+	PlayerManager.clear()
+	PlayerManager.join(0)
+	var kitchen := _kitchen("ha_noi", false)
+	var fake: FakeSession = kitchen[1]
+	var hud: UiHud = kitchen[2]
+	var dishes := ["bun_cha", "ca_phe_trung", "banh_cuon", "bun_cha_khong_rau", "ca_phe_sua"]
+	for i in 5:
+		fake.queue.add(dishes[i], 90, 85 - i * 16)
+	fake.score.money = 64
+	await wait(1.4)
+	if not brief:
+		await freeze_shot("hud_x1_5_tickets")
+	for step in [1, 2, 3, 4]:
+		fake.queue.serve(0, 40, 6 * step)
+		fake.queue.add(dishes[step % 5])
+		fake.score.money += 40 + 6 * step
+		await wait(0.45)
+		if step >= 2 and (not brief or step == 3):
+			await freeze_shot("hud_x%d" % step)
+		await wait(1.3)
+	if not brief:
+		await freeze_shot("hud_x4_settled")
+		fake.queue.serve(1, 40, 6)
+		await wait(0.12)
+		await freeze_shot("hud_lost_shake")
+		await wait(0.4)
+		await freeze_shot("hud_lost_falling")
+	await _close(kitchen)
+	for level: String in ["pho_sang", "ha_noi"]:
+		if brief and level == "ha_noi":
+			break
+		kitchen = _kitchen(level, true)
+		fake = kitchen[1]
+		fake.queue.add("pho_khong" if level == "pho_sang" else "bun_cha")
+		fake.queue.add("pho_bo")
+		fake.score.money = 1240
+		await wait(1.2)
+		if brief:
+			fake.queue.serve(0, 40, 6)
+			fake.queue.add("pho_bo")
+			await wait(0.1)
+			fake.queue.serve(0, 40, 12)
+			await wait(0.4)
+		await freeze_shot("hud_switch_" + level)
+		await _close(kitchen)
+	var results := UiResults.new()
+	results.result = {"level_id": "ha_noi", "money": 412, "stars": 2, "thresholds": [200, 375, 600], "served": 12,
+		"expired": 1, "tips": 96, "players": 1, "in_order": 9}
+	add_child(results)
+	await wait(0.4)
+	results._finish_animation()
+	await wait(0.4)
+	await freeze_shot("results")
+	results.queue_free()
+	var loading := UiLoading.new()
+	for id: String in LevelConfig.all_ids():
+		if UiLoading.tip_key(id) == "TIP_6":
+			loading.level_id = id
+	if not loading.level_id.is_empty():
+		add_child(loading)
+		await wait(0.4)
+		await shot("loading_tip6")
+	loading.queue_free()

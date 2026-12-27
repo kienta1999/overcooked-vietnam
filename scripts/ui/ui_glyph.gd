@@ -1,11 +1,20 @@
 class_name UiGlyph extends RefCounted
-## Self-drawn button prompts. Buttons: accept, back, interact, start, move.
+## Self-drawn button prompts. Buttons: accept, back, interact, start, move, switch, and the two
+## directions of a d-pad: sides (left / right) and updown.
 
-const KB_LABELS := {"accept": "J", "back": "L", "interact": "K", "start": "Enter", "move": "WASD", "pause": "Esc"}
+const KB_LABELS := {"accept": "J", "back": "L", "interact": "K", "start": "Enter", "move": "WASD", "pause": "Esc",
+	"switch": "Q"}
+## The two keys of a direction pair, drawn as two caps side by side.
+const KB_PAIRS := {"sides": ["A", "D"], "updown": ["W", "S"]}
+const SHOULDER := {"ps": "L1", "xbox": "LB"}
 const XBOX := {"accept": ["A", Color("2f9461")], "back": ["B", Color("c93a2a")], "interact": ["X", Color("2b74b8")]}
 
 
 static func width(set_name: String, button: String, r: float) -> float:
+	if set_name == "kb" and KB_PAIRS.has(button):
+		return r * 4.2
+	if button == "switch" and set_name != "kb":
+		return r * 2.8
 	if set_name == "kb":
 		var label: String = KB_LABELS.get(button, "?")
 		return maxf(r * 2.0, UiStyle.heavy_font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1,
@@ -16,11 +25,35 @@ static func width(set_name: String, button: String, r: float) -> float:
 
 
 static func draw(ci: CanvasItem, center: Vector2, r: float, set_name: String, button: String) -> void:
+	if set_name == "kb" and KB_PAIRS.has(button):
+		for i in 2:
+			var at := center + Vector2((i * 2 - 1) * r * 1.1, 0)
+			ci.draw_style_box(UiStyle.box(UiStyle.PAPER, UiStyle.INK, 3, int(r * 0.45), 3),
+				Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0))
+			UiStyle.text(ci, at, KB_PAIRS[button][i], int(r * 1.05), UiStyle.INK, UiStyle.heavy_font())
+		return
+	if button == "switch" and set_name != "kb":
+		# a shoulder button: wide, with a rounded top
+		var style := UiStyle.box(Color("2e2a33"), UiStyle.CREAM, maxi(2, int(r * 0.12)), int(r * 0.35), 3)
+		style.corner_radius_top_left = int(r * 0.85)
+		style.corner_radius_top_right = int(r * 0.85)
+		ci.draw_style_box(style, Rect2(center - Vector2(r * 1.4, r * 0.82), Vector2(r * 2.8, r * 1.64)))
+		UiStyle.text(ci, center, SHOULDER.get(set_name, "LB"), int(r * 1.05), Color.WHITE, UiStyle.heavy_font())
+		return
 	if set_name == "kb":
 		var w := width(set_name, button, r)
 		var rect := Rect2(center - Vector2(w / 2.0, r), Vector2(w, r * 2.0))
 		ci.draw_style_box(UiStyle.box(UiStyle.PAPER, UiStyle.INK, 3, int(r * 0.45), 3), rect)
 		UiStyle.text(ci, center, KB_LABELS.get(button, "?"), int(r * 1.05), UiStyle.INK, UiStyle.heavy_font())
+		return
+	if button == "sides" or button == "updown":
+		# two arrowheads pointing the two ways the d-pad goes here
+		_disc(ci, center, r, Color("2e2a33"))
+		for i in 2:
+			var dir := Vector2(i * 2 - 1, 0) if button == "sides" else Vector2(0, i * 2 - 1)
+			var side := dir.orthogonal()
+			ci.draw_colored_polygon(PackedVector2Array([center + dir * r * 0.86, center + dir * r * 0.16 + side * r * 0.52,
+				center + dir * r * 0.16 - side * r * 0.52]), UiStyle.CREAM)
 		return
 	if button == "move":
 		_disc(ci, center, r, UiStyle.INK)

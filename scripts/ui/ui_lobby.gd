@@ -7,6 +7,10 @@ const JOIN_GRACE_MS := 1000
 var cards: Array[UiPlayerCard] = []
 var start_button: Button
 var _joined_at := 0
+## Where each pad's left stick is, and what the event being handled was.
+var _sticks: Dictionary = {}
+var _from_stick := false
+var _echo := false
 
 
 func build() -> void:
@@ -18,13 +22,15 @@ func build() -> void:
 		cards.append(card)
 		stage.add_child(card)
 	start_button = button("LOBBY_START", Rect2(1280, 892, 500, 86), _start)
-	button("MENU_BACK", Rect2(140, 892, 300, 86), Game.goto_menu)
-	var bar := UiHintBar.new([["accept", "HINT_JOIN"], ["back", "HINT_LEAVE"], ["start", "HINT_START"]])
+	button("MENU_BACK", Rect2(140, 892, 300, 86), _to_menu)
+	var bar := UiHintBar.new([["accept", "HINT_JOIN"], ["sides", "HINT_LOOK"], ["back", "HINT_LEAVE"],
+		["start", "HINT_START"]])
 	bar.position = Vector2(0, 1000)
 	stage.add_child(bar)
 	for s: Signal in [PlayerManager.slot_joined, PlayerManager.slot_left, PlayerManager.slot_reconnected]:
 		s.connect(_on_slots_changed)
 	PlayerManager.slot_disconnected.connect(_on_disconnected)
+	PlayerManager.slot_changed.connect(_on_slot_changed)
 	_drop_lost()
 	_refresh.call_deferred()
 
@@ -63,8 +69,52 @@ func _refresh() -> void:
 	focus_item(items[1] if start_button.disabled else start_button, true)
 
 
+## A look or a second cook changed: the cards only, the focus stays.
+func _on_slot_changed(slot: PlayerSlot) -> void:
+	for card: UiPlayerCard in cards:
+		if card.slot == slot:
+			card.refresh()
+
+
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	_echo = key != null and key.echo
+	var motion := event as InputEventJoypadMotion
+	_from_stick = motion != null
+	if motion != null and motion.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var at: Vector2 = _sticks.get(motion.device, Vector2.ZERO)
+		if motion.axis == JOY_AXIS_LEFT_X:
+			at.x = motion.axis_value
+		else:
+			at.y = motion.axis_value
+		_sticks[motion.device] = at
+	super._input(event)
+
+
+## A seated player's directions choose: left / right the cook, up / down one cook or two.
+func _choose(act: StringName, slot: PlayerSlot, device: int) -> void:
+	# a held key or a slanted stick must not race through the cooks or flip the number of them
+	if _echo:
+		return
+	var sideways := act == &"left" or act == &"right"
+	if _from_stick:
+		var at: Vector2 = _sticks.get(device, Vector2.ZERO)
+		if sideways != (absf(at.x) >= absf(at.y)):
+			return
+	if sideways:
+		PlayerManager.cycle_look(slot, -1 if act == &"left" else 1)
+	elif PlayerManager.slots.size() == 1:
+		PlayerManager.set_duo(not PlayerManager.duo_wanted)
+	else:
+		return
+	AudioManager.play(&"ui_move")
+
+
 func handle(act: StringName, device: int) -> void:
 	var slot := PlayerManager.slot_for(device)
+	if slot != null and act in [&"left", &"right", &"up", &"down"]:
+		_choose(act, slot, device)
+		return
 	match act:
 		&"accept":
 			if slot == null:
@@ -81,7 +131,7 @@ func handle(act: StringName, device: int) -> void:
 			if slot != null:
 				PlayerManager.leave(device)
 			else:
-				Game.goto_menu()
+				_to_menu()
 
 
 func _join(device: int) -> void:
@@ -91,6 +141,12 @@ func _join(device: int) -> void:
 		PlayerManager.rumble(device, 0.3, 0.6, 0.2)
 
 
+func _to_menu() -> void:
+	PlayerManager.save_choices()
+	Game.goto_menu()
+
+
 func _start() -> void:
 	if not PlayerManager.slots.is_empty():
+		PlayerManager.save_choices()
 		Game.goto_level_select()

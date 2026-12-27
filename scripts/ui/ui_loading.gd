@@ -1,7 +1,7 @@
 class_name UiLoading extends UiScreen
 ## Covers the kitchen while shaders warm up.
 
-const TIPS := 5
+const TIPS := 6
 
 var level_id := ""
 

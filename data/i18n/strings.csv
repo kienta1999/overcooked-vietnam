@@ -13,6 +13,7 @@ HINT_BACK,Quay lại,Back,返回,戻る,뒤로,กลับ
 HINT_JOIN,Vào chơi,Join,加入,参加,참가,เข้าร่วม
 HINT_LEAVE,Rời,Leave,离开,抜ける,나가기,ออก
 HINT_START,Bắt đầu,Start,开始,スタート,시작,เริ่ม
+HINT_LOOK,Đổi đầu bếp,Change cook,换厨师,キャラ変更,요리사 변경,เปลี่ยนเชฟ
 LOBBY_TITLE,Ai vào bếp?,Who is cooking?,谁来掌勺？,料理するのは誰？,누가 요리할까요?,ใครจะเข้าครัว?
 LOBBY_START,Bắt đầu,Start,开始,スタート,시작,เริ่ม
 LOBBY_JOIN,Bấm để vào,Press to join,按键加入,押して参加,눌러서 참가,กดเพื่อเข้าร่วม
@@ -20,6 +21,16 @@ LOBBY_READY,Sẵn sàng!,Ready!,准备好了！,準備OK！,준비 완료!,พ�
 PLAYER_N,P%d,P%d,P%d,P%d,P%d,P%d
 DEVICE_KB,Bàn phím,Keyboard,键盘,キーボード,키보드,คีย์บอร์ด
 DEVICE_PAD,Tay cầm,Controller,手柄,コントローラー,컨트롤러,จอย
+LOBBY_ONE,1 đầu bếp,1 cook,1位厨师,1人,요리사 1명,เชฟ 1 คน
+LOBBY_TWO,2 đầu bếp,2 cooks,2位厨师,2人,요리사 2명,เชฟ 2 คน
+CHEF_0,Tí,Tí,Tí,Tí,Tí,Tí
+CHEF_1,Bin,Bin,Bin,Bin,Bin,Bin
+CHEF_2,Út,Út,Út,Út,Út,Út
+CHEF_3,Tám,Tám,Tám,Tám,Tám,Tám
+CHEF_4,Cô Ba,Cô Ba,Cô Ba,Cô Ba,Cô Ba,Cô Ba
+CHEF_5,Ông Sáu,Ông Sáu,Ông Sáu,Ông Sáu,Ông Sáu,Ông Sáu
+CHEF_6,Mèo Mướp,Tabby,虎斑猫,トラねこ,줄무늬냥,แมวลาย
+CHEF_7,Trâu,Buffalo,水牛,水牛,물소,เจ้าทุย
 SELECT_TITLE,Chọn quán,Pick a shop,选择店铺,お店を選ぶ,가게 선택,เลือกร้าน
 SELECT_BEST,Cao nhất: %s,Best: %s,最高：%s,ベスト：%s,최고: %s,สูงสุด: %s
 SELECT_NEW,Chưa mở hàng,Not played yet,尚未开张,未プレイ,아직 안 함,ยังไม่เคยเล่น
@@ -137,6 +148,7 @@ CTRL_GRAB,"Lấy, đặt, chọn","Pick up, put down, select",拿起、放下、
 CTRL_WORK,"Giữ để thái, đánh trứng, rửa, cuốn","Hold to chop, whisk, wash, roll",长按：切菜、打蛋、洗碗、卷,長押しで切る・混ぜる・洗う・巻く,"길게 눌러 썰기, 젓기, 설거지, 말기",กดค้างเพื่อหั่น ตีไข่ ล้าง ม้วน
 CTRL_THROW,"Cầm nguyên liệu: giữ để ngắm, thả để ném","Holding food: hold to aim, let go to throw",手持食材：长按瞄准，松开投掷,食材を持って長押しで狙い、離して投げる,"재료를 들고 길게 눌러 조준, 떼면 던지기",ถือวัตถุดิบ: กดค้างเพื่อเล็ง ปล่อยเพื่อโยน
 CTRL_DASH,"Lướt nhanh, quay lại","Dash, go back",冲刺、返回,ダッシュ、戻る,"대시, 뒤로",พุ่งตัว ย้อนกลับ
+CTRL_SWITCH,Đổi qua lại 2 đầu bếp (chơi 1 mình),Switch between 2 cooks (solo),切换两位厨师（单人）,2人の切り替え（ひとり用）,두 요리사 전환 (혼자),สลับเชฟ 2 คน (เล่นคนเดียว)
 CTRL_PAUSE,Tạm dừng,Pause,暂停,ポーズ,일시 정지,หยุดชั่วคราว
 PAD_PS,PlayStation,PlayStation,PlayStation,PlayStation,PlayStation,PlayStation
 PAD_XBOX,Xbox,Xbox,Xbox,Xbox,Xbox,Xbox
@@ -145,7 +157,7 @@ HOWTO_HEAD,Một ca nấu,One shift,营业流程,営業の流れ,영업의 흐�
 HOWTO_1,"Làm đúng y phiếu đơn, thiếu hay thừa đều không được.","Match the order ticket exactly: nothing missing, nothing extra.",严格按订单出餐：不能少，也不能多。,注文票どおりに作ろう。足りなくても、余分でもダメ。,"주문서 그대로 만드세요. 빠져도, 더 넣어도 안 돼요.",ทำให้ตรงตามออร์เดอร์ ขาดหรือเกินก็ไม่ได้
 HOWTO_2,"Giữ nút để thái, đánh trứng; luộc, nướng, chiên, hấp trên bếp cho chín.","Hold to chop or whisk; boil, grill, fry or steam on the stoves.",长按切菜或打蛋；在灶台上煮、烤、煎、蒸。,長押しで切る・混ぜる。コンロでゆでる・焼く・揚げる・蒸す。,"길게 눌러 썰고 저으세요. 화구에서 삶고, 굽고, 튀기고, 찝니다.",กดค้างเพื่อหั่นหรือตีไข่ แล้วต้ม ย่าง ทอด หรือนึ่งบนเตา
 HOWTO_3,"Ráp món vào tô, đĩa hoặc ly rồi mang ra quầy giao.","Assemble in a bowl, plate or cup and take it to the counter.",用碗、盘或杯装好，端到出餐口。,どんぶり、皿、グラスに盛って、カウンターへ。,"그릇, 접시, 컵에 담아 카운터로 가져가세요.",จัดใส่ชาม จาน หรือแก้ว แล้วนำไปที่ช่องเสิร์ฟ
-HOWTO_4,"Giao càng sớm, tiền tip càng nhiều.",The faster you serve the bigger the tip.,上菜越快，小费越多。,早く出すほどチップが増える。,빨리 낼수록 팁이 많아져요.,ยิ่งเสิร์ฟเร็ว ยิ่งได้ทิปมาก
+HOWTO_4,"Giao sớm có tip. Giao lần lượt từ trái sang, tip nhân tới 4 lần.",Serve early for tips. Serve from the left and tips grow up to x4.,上菜早有小费。从左到右依次上菜，小费最高4倍。,早く出すとチップ。左から順に出すと最大4倍。,빨리 내면 팁. 왼쪽부터 순서대로 내면 최대 4배.,เสิร์ฟเร็วได้ทิป เสิร์ฟจากซ้ายไปขวา ทิปคูณสูงสุด 4
 PAUSE_TITLE,Tạm dừng,Paused,已暂停,ポーズ中,일시 정지,หยุดชั่วคราว
 PAUSE_RESUME,Tiếp tục,Resume,继续,再開,계속하기,เล่นต่อ
 PAUSE_RESTART,Chơi lại,Restart,重新开始,やり直す,다시 시작,เริ่มใหม่
@@ -156,9 +168,11 @@ TIP_2,"Chia việc ra: người thái, người bưng.","Split the work: one cho
 TIP_3,Lướt nhanh giúp đến quầy kịp giờ.,A quick dash gets you to the counter in time.,冲刺一下，及时赶到出餐口。,ダッシュすればカウンターに間に合う。,대시로 카운터까지 제때 도착하세요.,พุ่งตัวช่วยให้ไปถึงช่องเสิร์ฟทันเวลา
 TIP_4,"Ném nguyên liệu cho bạn đang tay không, bạn ấy sẽ tự bắt.",Throw food to a friend with empty hands and they catch it.,把食材扔给空着手的伙伴，对方会自动接住。,手ぶらの仲間に食材を投げると、キャッチしてくれるよ。,빈손인 친구에게 재료를 던지면 알아서 받아요.,โยนวัตถุดิบให้เพื่อนที่มือว่าง เพื่อนจะรับเอง
 TIP_5,"Bếp bốc lửa thì cầm bình chữa cháy, giữ nút thái để xịt.",Stove on fire? Take the extinguisher and hold the work button to spray.,炉灶着火时，拿起灭火器，按住切菜键喷射。,コンロが燃えたら消火器を持ち、作業ボタン長押しで噴射。,화구에 불이 나면 소화기를 들고 작업 버튼을 길게 눌러 뿌리세요.,ถ้าเตาไฟไหม้ ให้หยิบถังดับเพลิงแล้วกดปุ่มหั่นค้างไว้เพื่อฉีด
+TIP_6,Giao đơn từ trái sang phải để tiền tip tăng dần.,Serve orders from left to right and the tips keep growing.,从左到右依次上菜，小费会越来越多。,左の注文から順に出すと、チップがどんどん増える。,왼쪽 주문부터 차례로 내면 팁이 계속 늘어나요.,เสิร์ฟออเดอร์จากซ้ายไปขวา ทิปจะเพิ่มขึ้นเรื่อยๆ
 RESULT_WIN,Hết giờ!,Shift over!,收工！,営業終了！,영업 끝!,หมดเวลา!
 RESULT_LOSE,"Ế quá, làm lại!","Slow day, try again!",生意冷清，再来一次！,売上不足、もう一度！,"장사가 안됐네요, 다시!",ขายไม่ดีเลย ลองใหม่!
 RESULT_SERVED,Món đã giao,Dishes served,已上菜品,出した料理,완성한 요리,จานที่เสิร์ฟ
+RESULT_IN_ORDER,%d món đúng thứ tự,%d in order,%d份按顺序,順番どおり %d,순서대로 %d개,ตามลำดับ %d
 RESULT_TIPS,Tiền tip,Tips,小费,チップ,팁,ทิป
 RESULT_EXPIRED,Đơn hết giờ,Orders missed,错过的订单,逃した注文,놓친 주문,ออร์เดอร์ที่พลาด
 RESULT_MONEY,Tổng tiền,Total,总收入,合計,합계,รวม
@@ -167,6 +181,8 @@ RESULT_NEXT,Quán kế,Next shop,下一家,次のお店,다음 가게,ร้า�
 RESULT_SELECT,Chọn quán,Shops,选择店铺,お店一覧,가게 목록,เลือกร้าน
 HUD_GO,Bắt đầu!,Go!,开始！,スタート！,시작!,ลุย!
 HUD_TIP,Tip +%s,Tip +%s,小费 +%s,チップ +%s,팁 +%s,ทิป +%s
+HUD_TIP_X,Tip x%d +%s,Tip x%d +%s,小费 x%d +%s,チップ x%d +%s,팁 x%d +%s,ทิป x%d +%s
+HUD_SWITCH,Đổi đầu bếp,Switch cook,切换厨师,切り替え,요리사 전환,สลับเชฟ
 HUD_RECONNECT,Kết nối lại tay cầm P%d,Reconnect controller P%d,请重新连接P%d的手柄,P%dのコントローラーを接続し直してください,P%d 컨트롤러를 다시 연결하세요,เชื่อมต่อจอยของ P%d อีกครั้ง
 HUD_TAKEOVER,Hoặc bấm nút này trên một tay cầm khác,Or press this button on another controller,或在另一个手柄上按此键,または別のコントローラーでこのボタンを押す,또는 다른 컨트롤러에서 이 버튼을 누르세요,หรือกดปุ่มนี้บนจอยอื่น
 EVENT_LEAK_WARN,Sắp dột mưa!,Leak coming!,要漏雨了！,雨漏りしそう！,비가 새려고 해요!,หลังคาใกล้จะรั่วแล้ว!

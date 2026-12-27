@@ -369,6 +369,35 @@ def s_splash_in(v):
     return mix((0, spray, .3), (.015, plop, 1.0), (.1, fade(bubbles(.24, 6, 320, 800), .01, .06), .35))
 
 
+@own_rng(2301)
+def s_combo_up(v):
+    """Three quick bells climbing, a little after the serving chime so both are heard."""
+    notes = (784.0, 987.8, 1318.5)
+    parts = [(.2 + i * .075, bell(f, .28 + .14 * i, 9 - i * 2), .5 + .12 * i) for i, f in enumerate(notes)]
+    parts.append((.35, noise(.3, 5000, 10000) * env(.3, .01, 12), .12))
+    return mix(*parts)
+
+
+@own_rng(2302)
+def s_combo_lost(v):
+    """Something cracking, then two notes sagging."""
+    crack = noise(.09, 700, 5000) * env(.09, .001, 55)
+    def sag(f, sec):
+        y = sine(glide(f, f * .84, sec), sec) + .3 * sine(glide(f * 2, f * 1.68, sec), sec)
+        return y * env(sec, .008, 8)
+    return mix((0, crack, .55), (0, wood(210, .1), .6), (.07, sag(440, .2), .75), (.23, sag(311, .42), .75))
+
+
+@own_rng(2303)
+def s_switch(v):
+    """A quick hop from one cook to the other: a swish and two rising blips."""
+    d = .2
+    x = t(d)
+    swish = noise(d, 900, 4500) * np.sin(np.pi * x / d) ** 3
+    blip = lambda f: sine(glide(f, f * 1.35, .07), .07) * env(.07, .004, 30)
+    return mix((0, swish, .3), (0, blip(520 + 40 * v), .8), (.075, blip(780 + 60 * v), .9))
+
+
 def edges(y, sec):
     """Equal power fade in and out, so that pieces played one over the other's tail join up."""
     n = int(sec * SR)
@@ -447,6 +476,7 @@ SFX = {  # name: (function, variants, peak)
     "throw": (s_throw, 3, .5), "catch": (s_catch, 2, .55), "land": (s_land, 3, .55), "splash_in": (s_splash_in, 2, .55),
     "fire_start": (s_fire_start, 2, .6), "fire_loop": (s_fire_loop, 3, .34), "spray": (s_spray, 3, .28),
     "fire_out": (s_fire_out, 2, .45),
+    "combo_up": (s_combo_up, 1, .65), "combo_lost": (s_combo_lost, 1, .6), "switch": (s_switch, 3, .5),
 }
 
 

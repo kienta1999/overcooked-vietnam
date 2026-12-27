@@ -19,6 +19,10 @@ class FakeQueue extends RefCounted:
 	signal order_added(order: FakeOrder)
 	signal order_expired(order: FakeOrder)
 	signal order_served(order: FakeOrder, price: int, tip: int)
+	signal combo_changed(combo: int)
+	const COMBO_MAX := 4
+	var combo := 0
+	var in_order := 0
 	var orders: Array[FakeOrder] = []
 	var _uid := 0
 
@@ -33,15 +37,29 @@ class FakeQueue extends RefCounted:
 		order_added.emit(o)
 		return o
 
+	func multiplier() -> int:
+		return clampi(combo, 1, COMBO_MAX)
+
+	## `tip` is what gets paid, already multiplied.
 	func serve(index: int, price: int, tip: int) -> void:
 		var o := orders[index]
 		orders.remove_at(index)
+		var before := combo
+		combo = mini(combo + 1, COMBO_MAX) if index == 0 else 0
+		if index == 0:
+			in_order += 1
 		order_served.emit(o, price, tip)
+		if combo != before:
+			combo_changed.emit(combo)
 
 	func expire(index: int) -> void:
 		var o := orders[index]
 		orders.remove_at(index)
+		var before := combo
+		combo = 0
 		order_expired.emit(o)
+		if combo != before:
+			combo_changed.emit(combo)
 
 
 class FakeScore extends RefCounted:
@@ -54,6 +72,21 @@ class FakeScore extends RefCounted:
 class FakeHolder extends Node3D:
 	var code := ""
 	var held: RefCounted
+	var slot: PlayerSlot
+
+
+class FakeDuo extends RefCounted:
+	signal switched(active: Node3D)
+	var active: FakeHolder
+	var resting: FakeHolder
+	var switches := 0
+
+	func switch_cook() -> void:
+		var was := active
+		active = resting
+		resting = was
+		switches += 1
+		switched.emit(active)
 
 
 class FakeItem extends RefCounted:
@@ -76,6 +109,8 @@ var score := FakeScore.new()
 var time_left := 180.0
 var players: Array = []
 var stations: Array = []
+## Only with one person who has two cooks, as in the game.
+var duo: FakeDuo
 var slots: Array[PlayerSlot] = []
 var ticks := 0
 
@@ -85,6 +120,8 @@ static func create(level_id: String, p_slots: Array[PlayerSlot], _rng_seed: int 
 	s.level = LevelConfig.load_level(level_id)
 	s.time_left = s.level.duration
 	s.slots = p_slots
+	if p_slots.size() == 1 and p_slots[0].partner >= 0:
+		s.duo = FakeDuo.new()
 	return s
 
 
@@ -103,18 +140,26 @@ func _ready() -> void:
 			add_child(holder)
 			stations.append(holder)
 	for slot: PlayerSlot in slots:
-		var holder := FakeHolder.new()
-		var character := Visuals.character(slot.index)
-		holder.position = Vector3(-2.0 + slot.index * 1.4, 0, 0.6)
-		holder.add_child(character)
-		add_child(holder)
-		players.append(holder)
+		_add_cook(slot, slot.look, slot.index)
+	if duo != null:
+		_add_cook(slots[0], slots[0].partner, 1)
+		duo.active = players[0]
+		duo.resting = players[1]
 	var camera := Camera3D.new()
 	camera.fov = 40.0
 	camera.position = Vector3(0, size.x * 0.85 + 1.0, size.x * 0.6 + 1.0)
 	camera.rotation_degrees = Vector3(-55, 0, 0)
 	add_child(camera)
 	camera.make_current()
+
+
+func _add_cook(slot: PlayerSlot, look: int, seat: int) -> void:
+	var holder := FakeHolder.new()
+	holder.slot = slot
+	holder.position = Vector3(-2.0 + players.size() * 1.4, 0, 0.6)
+	holder.add_child(Visuals.character(look, seat))
+	add_child(holder)
+	players.append(holder)
 
 
 func _physics_process(delta: float) -> void:
@@ -126,7 +171,7 @@ func _physics_process(delta: float) -> void:
 
 func result(stars: int = 2) -> Dictionary:
 	return {"level_id": level.id, "money": 245, "stars": stars, "thresholds": [120, 210, 330], "served": 5,
-		"expired": 1, "tips": 36, "players": maxi(slots.size(), 1)}
+		"expired": 1, "tips": 36, "players": maxi(slots.size(), 1), "in_order": queue.in_order}
 
 
 func finish(stars: int = 2) -> void:

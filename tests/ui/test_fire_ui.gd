@@ -48,12 +48,12 @@ func test_banner_shows_the_button_to_whoever_has_the_extinguisher() -> void:
 	assert_eq(String(TranslationServer.get_translation_object("vi").get_message("EVENT_FIRE_SPRAY")), "Giữ để xịt tắt lửa!")
 
 
-func test_loading_picks_among_five_tips() -> void:
+func test_loading_picks_among_six_tips() -> void:
 	var seen := {}
 	for i: int in 100:
 		seen[UiLoading.tip_key("level_%d" % i)] = true
-	assert_eq(seen.size(), 5)
-	assert_true(seen.has("TIP_5"))
+	assert_eq(seen.size(), 6)
+	assert_true(seen.has("TIP_6"))
 
 
 func test_fire_art_is_built_and_eases() -> void:
