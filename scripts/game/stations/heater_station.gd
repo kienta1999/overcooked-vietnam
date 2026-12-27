@@ -3,9 +3,12 @@ class_name HeaterStation extends Station
 
 const WARN_SFX_EVERY: float = 0.8
 const PUFF_EVERY: float = 0.6
+const EPS: float = 0.0001
 
 var kind: String = "boil"
 var timer: CookTimer = null
+## Seconds burnt food has been left here; at fire_after the heater catches fire.
+var overheat: float = 0.0
 var _warn_in: float = 0.0
 var _puff_in: float = 0.0
 var _clock: float = 0.0
@@ -27,16 +30,30 @@ func tick(delta: float) -> void:
 	_clock += delta
 	if powered:
 		timer.tick(delta)
+		var burnt: bool = (held as ItemState).heat == ItemState.Heat.BURNT
+		# Only a level with an extinguisher has fire.
+		var overheating: bool = burnt and session.fires != null
+		if overheating:
+			overheat += delta
 		_warn_in -= delta
-		if timer.is_warning() and _warn_in <= 0.0:
+		if (timer.is_warning() or overheating) and _warn_in <= 0.0:
 			_warn_in = WARN_SFX_EVERY
 			session.sound(&"burn_warning", position)
 		_puff_in -= delta
 		if _puff_in <= 0.0:
-			_puff_in = PUFF_EVERY
-			var burnt: bool = (held as ItemState).heat == ItemState.Heat.BURNT
+			_puff_in = PUFF_EVERY * (0.5 if overheating else 1.0)
 			session.effect(&"smoke" if burnt else &"steam", position + Vector3(0, top_height() + 0.25, 0))
+		if overheating and overheat >= GameData.num("fire_after") - EPS:
+			# Refused while the station is still safe: tried again the next tick.
+			session.fires.ignite(self)
 	_show()
+
+
+func set_burning(on: bool) -> void:
+	super(on)
+	overheat = 0.0
+	if on:
+		_set_model_active(false)
 
 
 func progress() -> float:
@@ -50,6 +67,7 @@ func is_warning() -> bool:
 func _held_changed() -> void:
 	var item: ItemState = held as ItemState
 	timer = null
+	overheat = 0.0
 	_warn_in = 0.0
 	_puff_in = 0.0
 	if item != null:
@@ -87,6 +105,8 @@ func _show() -> void:
 	var item: ItemState = held as ItemState
 	if item.heat == ItemState.Heat.BURNT:
 		ui.show_icon(WorldUI.Icon.BURNT, _clock)
+		if overheat > 0.0:
+			ui.show_bar(minf(overheat / GameData.num("fire_after"), 1.0), WorldUI.DANGER, false)
 	elif timer.is_warning():
 		ui.show_icon(WorldUI.Icon.WARNING, _clock)
 		ui.show_bar(timer.progress(), WorldUI.DANGER, false)

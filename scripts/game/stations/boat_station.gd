@@ -79,3 +79,7 @@ func _at(bank: int) -> Vector3:
 ## Yaw of a boat heading for a bank.
 func _heading(bank: int) -> float:
 	return PI / 2.0 if bank == 1 else -PI / 2.0
+
+
+func can_burn() -> bool:
+	return false

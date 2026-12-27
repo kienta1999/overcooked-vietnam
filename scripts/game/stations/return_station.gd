@@ -35,3 +35,7 @@ func _update_label() -> void:
 		_label.position.y = top_height() + 0.55
 		add_child(_label)
 	_label.text = "" if waiting.is_empty() else "x%d" % (waiting.size() + 1)
+
+
+func can_burn() -> bool:
+	return false

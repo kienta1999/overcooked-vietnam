@@ -35,6 +35,15 @@ func tick(delta: float) -> void:
 	_show()
 
 
+func set_burning(on: bool) -> void:
+	super(on)
+	if on and _active:
+		_active = false
+		if model.has_method(&"set_active"):
+			model.call(&"set_active", false)
+	_show()
+
+
 func progress() -> float:
 	return (held as DishState).drip_progress if is_dripping() else -1.0
 

@@ -29,3 +29,7 @@ func on_grab(player: Player) -> bool:
 func _swallow() -> void:
 	session.sound(&"trash", position)
 	session.effect(&"poof", position + Vector3(0, top_height() + 0.1, 0))
+
+
+func can_burn() -> bool:
+	return false

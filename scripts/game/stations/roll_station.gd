@@ -56,6 +56,11 @@ func on_grab(player: Player) -> bool:
 	return super(player)
 
 
+## Whatever lies on the mat burns with it.
+func scorch() -> void:
+	set_held(null)
+
+
 func on_interact(_player: Player, delta: float) -> StringName:
 	if not is_ready_to_roll():
 		return &""

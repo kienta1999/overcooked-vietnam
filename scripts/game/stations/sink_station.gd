@@ -49,3 +49,7 @@ func _held_changed() -> void:
 
 func _show() -> void:
 	_make_indicator().show_bar(progress(), WorldUI.WORK)
+
+
+func can_burn() -> bool:
+	return false
