@@ -4,7 +4,10 @@ class_name UiHud extends CanvasLayer
 const MARGIN := Vector2(58, 34)  # 3 % safe area at 1920x1080
 const TICKET_GAP := 12.0
 const EVENT_KEYS := {&"leak": ["EVENT_LEAK_WARN", "EVENT_LEAK_ON"], &"blackout": ["EVENT_DARK_WARN", "EVENT_DARK_ON"],
-		&"train": ["EVENT_TRAIN_WARN", "EVENT_TRAIN_ON"], &"scooter": ["EVENT_SCOOTER_WARN", "EVENT_SCOOTER_ON"]}
+		&"train": ["EVENT_TRAIN_WARN", "EVENT_TRAIN_ON"], &"scooter": ["EVENT_SCOOTER_WARN", "EVENT_SCOOTER_ON"],
+		&"fire": ["EVENT_FIRE_ON", "EVENT_FIRE_ON"]}
+## each banner is this tall plus the gap; a fire can run at once with two other events
+const BANNER_STEP := 100.0
 
 var session: Node
 var tickets: Dictionary = {}  # order uid -> UiTicket
@@ -43,7 +46,7 @@ func setup(p_session: Node) -> void:
 	_root.add_child(_rail)
 	_money = _corner(_paint_money, Vector2(400, 190), Vector2(0, 1))
 	_clock = _corner(_paint_clock, Vector2(280, 150), Vector2(1, 1))
-	_banner = _corner(_paint_banner, Vector2(580, 200), Vector2(1, 0))
+	_banner = _corner(_paint_banner, Vector2(580, BANNER_STEP * 3), Vector2(1, 0))
 	_center = UiCanvas.new(_paint_countdown, Rect2(), true)
 	_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_center)
@@ -252,10 +255,14 @@ func _on_event_changed(id: StringName, active: bool) -> void:
 
 func _paint_banner(c: UiCanvas) -> void:
 	var y := 0.0
-	for id: Variant in warnings:
+	for id: Variant in banner_order():
 		var entry: Dictionary = warnings[id]
 		var keys: Array = EVENT_KEYS.get(id, ["", ""])
 		var rect := Rect2(0, y, 580, 84)
+		if id == &"fire":
+			_paint_fire_banner(c, rect, float(entry.time), tr(keys[1]))
+			y += BANNER_STEP
+			continue
 		var blink: bool = not entry.active and fmod(float(entry.time), 0.4) < 0.2
 		UiStyle.plate(c, rect, UiStyle.CHILI if blink else UiStyle.MUSTARD, UiStyle.INK, 30, false)
 		var at := Vector2(56, rect.get_center().y)
@@ -265,7 +272,39 @@ func _paint_banner(c: UiCanvas) -> void:
 		UiStyle.text(c, Vector2(322, rect.get_center().y), tr(keys[1 if entry.active else 0]), 32,
 			UiStyle.CREAM if blink else UiStyle.INK, UiStyle.heavy_font(), HORIZONTAL_ALIGNMENT_CENTER, 0,
 			UiStyle.INK, 460)
-		y += 100.0
+		y += BANNER_STEP
+
+
+## The events shown, top to bottom: a fire first, it is the one to act on.
+func banner_order() -> Array:
+	var ids: Array = warnings.keys()
+	if ids.has(&"fire"):
+		ids.erase(&"fire")
+		ids.push_front(&"fire")
+	return ids
+
+
+## Red for as long as anything burns, with a flame for a sign; it beats so it is not tuned out.
+func _paint_fire_banner(c: UiCanvas, rect: Rect2, age: float, line: String) -> void:
+	var beat := pow(absf(sin(age * PI * 1.5)), 6.0)
+	var plate := rect.grow(beat * 4.0)
+	UiStyle.plate(c, plate, UiStyle.CHILI, UiStyle.CREAM, 30, false)
+	var at := Vector2(56, rect.get_center().y)
+	c.draw_circle(at, 33.0 + beat * 2.0, UiStyle.CREAM, true, -1.0, true)
+	var flame := PackedVector2Array([Vector2(1, -28), Vector2(9, -12), Vector2(14, -17), Vector2(22, 2),
+		Vector2(19, 17), Vector2(9, 25), Vector2(-9, 25), Vector2(-19, 17), Vector2(-22, 3), Vector2(-14, -11),
+		Vector2(-10, -1), Vector2(-6, -17)])
+	var heart := PackedVector2Array([Vector2(1, -5), Vector2(10, 10), Vector2(7, 21), Vector2(0, 24),
+		Vector2(-8, 20), Vector2(-10, 10), Vector2(-4, 3)])
+	for pair: Array in [[flame, UiStyle.CHILI], [heart, UiStyle.MUSTARD]]:
+		var points := PackedVector2Array()
+		for p: Vector2 in pair[0]:
+			points.append(at + p)
+		c.draw_colored_polygon(points, pair[1])
+		points.append(points[0])
+		c.draw_polyline(points, pair[1], 2.0, true)
+	UiStyle.text(c, Vector2(322, rect.get_center().y), line, 32, UiStyle.CREAM, UiStyle.heavy_font(),
+		HORIZONTAL_ALIGNMENT_CENTER, 8, UiStyle.INK, 460)
 
 
 func _on_countdown(n: int) -> void:

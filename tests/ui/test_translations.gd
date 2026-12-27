@@ -57,8 +57,8 @@ func test_data_driven_keys_exist() -> void:
 		assert_true(rows.has("FAMILY_" + family) and rows.has("ABOUT_" + family), family)
 	for code_key: String in UiLanguage.name_keys():
 		assert_true(rows.has(code_key), code_key)
-	for i in [1, 2, 3]:
-		assert_true(rows.has("TIP_%d" % i))
+	for i: int in range(1, UiLoading.TIPS + 1):
+		assert_true(rows.has("TIP_%d" % i), "TIP_%d" % i)
 	for i in [1, 2, 3, 4]:
 		assert_true(rows.has("HOWTO_%d" % i))
 
@@ -120,6 +120,12 @@ func test_every_contract_sfx_exists() -> void:
 		assert_eq(AudioManager.variants(n).size(), 3, n)
 	for track: String in ["menu", "day", "night"]:
 		assert_true(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), track)
+
+
+func test_fire_sounds_exist() -> void:
+	var variants := {"fire_start": 2, "fire_loop": 3, "spray": 3, "fire_out": 2}
+	for n: String in variants:
+		assert_eq(AudioManager.variants(n).size(), variants[n], n)
 
 
 func test_first_launch_follows_the_system_language() -> void:
