@@ -106,6 +106,14 @@ static func _burst(fx_name: StringName) -> CPUParticles3D:
 			p.damping_min = 2.0
 			p.damping_max = 3.0
 			p.color_ramp = _fade(0.9)
+		&"fire_out":
+			# the hiss of steam where a fire was: bigger and slower than a poof
+			p = _base(_puff(Color(0.96, 0.98, 1.0), 0.56), 18, 1.1)
+			_throw(p, 0.6, 1.5, 65.0, Vector3(0, 0.7, 0))
+			p.emission_sphere_radius = 0.24
+			p.damping_min = 1.2
+			p.damping_max = 2.0
+			p.color_ramp = _fade(0.95)
 		_:
 			push_warning("unknown fx %s" % fx_name)
 			return null

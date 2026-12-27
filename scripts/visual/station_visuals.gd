@@ -4,7 +4,7 @@ class_name StationVisuals extends RefCounted
 const CODES: Dictionary = {
 	"T": "table", "C": "chop", "P": "boil", "G": "grill", "F": "broth_pho", "H": "broth_hue",
 	"K": "coffee", "R": "roll", "B": "tray", "D": "tray", "L": "tray", "V": "serve",
-	"U": "return", "W": "sink", "X": "trash", "#": "planter",
+	"U": "return", "W": "sink", "X": "trash", "#": "planter", "M": "stand",
 	"S": "pan", "E": "steamer", "A": "whisk", "J": "rice_white", "Y": "rice_yellow", "N": "sauce_cham",
 	"Q": "broth_quang", "O": "broth_hutieu", "I": "coconut", "Z": "peanut",
 }

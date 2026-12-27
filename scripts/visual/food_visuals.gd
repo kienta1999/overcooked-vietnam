@@ -14,7 +14,11 @@ static var _materials: Dictionary = {}
 
 
 static func item(key: String) -> Node3D:
-	return _node(item_mesh(item_file(key)), key)
+	var file: String = item_file(key)
+	# A fire burns raw and chopped things too, and most of those have no burnt model of their own.
+	if key.ends_with(":burnt") and not file.ends_with("_burnt"):
+		return _node(_charred_mesh(file), key)
+	return _node(item_mesh(file), key)
 
 
 static func dish(vessel: String, parts: Array[String], dirty: bool) -> Node3D:
@@ -95,6 +99,33 @@ static func item_mesh(name: String) -> ArrayMesh:
 		mesh.surface_set_material(s, _material(source.resource_name))
 	_meshes[name] = mesh
 	return mesh
+
+
+## The same model burnt: nearly black, a little of its own colour left so it can be told apart,
+## with flecks of grey ash.
+static func _charred_mesh(name: String) -> ArrayMesh:
+	var key: String = name + "#burnt"
+	if _meshes.has(key):
+		return _meshes[key]
+	var source: ArrayMesh = item_mesh(name)
+	var out := ArrayMesh.new()
+	for s: int in source.get_surface_count():
+		var arrays: Array = source.surface_get_arrays(s)
+		var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for i: int in colours.size():
+			var c: Color = colours[i]
+			var fleck: float = sin(at[i].x * 71.0) * sin(at[i].z * 83.0) * sin(at[i].y * 97.0 + 1.3)
+			var char_colour := Color(0.36, 0.32, 0.29) if fleck > 0.3 else Color(0.11, 0.075, 0.06)
+			var light: float = 0.55 + 0.55 * c.get_luminance()
+			var burnt: Color = c.lerp(char_colour * light, 0.86)
+			burnt.a = c.a
+			colours[i] = burnt
+		arrays[Mesh.ARRAY_COLOR] = colours
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(s, source.surface_get_material(s))
+	_meshes[key] = out
+	return out
 
 
 ## pieces: Array of [file name, Transform3D]

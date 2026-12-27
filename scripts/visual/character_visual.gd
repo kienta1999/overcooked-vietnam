@@ -15,6 +15,10 @@ const HAND_CATCH := Vector3(0.0, 1.95, -0.15)
 const FIST := Vector3(0.07, -0.32, 0.04)
 const ITEM_OFF := Vector3(0.14, 0.14, 0.0)
 
+## The extinguisher while spraying: low in front of the chest, tipped towards the fire.
+const HAND_SPRAY := Vector3(0.0, 0.5, 0.56)
+const SPRAY_TILT := 0.42
+
 # arm and body angles of the throw: drawn back beside the head, overhead, flung forward
 const BACK_ARM := Vector3(-0.35, 0.0, 2.35)
 const OVER_ARM := Vector3(-2.6, 0.0, 0.95)
@@ -46,6 +50,7 @@ var _throw: float = 0.0
 var _catch: float = 0.0
 var _hit: float = 0.0
 var _hit_total: float = 0.0
+var _spray_blend: float = 0.0
 var _stars: Node3D
 var _blink_in: float = 2.0
 var _body_base: Vector3
@@ -201,6 +206,18 @@ func advance(delta: float) -> void:
 			body_rot.x = 0.15 + r * 0.06
 			head_rot.x = -0.05
 
+	# both hands on the extinguisher, which kicks a little; the legs still walk
+	_spray_blend = lerpf(_spray_blend, 1.0 if _action == &"spray" else 0.0, 1.0 - exp(-20.0 * delta))
+	if _spray_blend < 0.002:
+		_spray_blend = 0.0
+	var shake := Vector3(sin(_time * 47.0), sin(_time * 61.0), sin(_time * 39.0)) * 0.011 * _spray_blend
+	if _spray_blend > 0.0:
+		arm_l = arm_l.lerp(Vector3(-1.2 + shake.y * 3.0, 0.0, 0.42), _spray_blend)
+		arm_r = arm_r.lerp(Vector3(-1.2 + shake.y * 3.0, 0.0, -0.42), _spray_blend)
+		body_rot.x = lerpf(body_rot.x, 0.14, _spray_blend)
+		body_rot.z += shake.x * 2.0
+		head_rot.x = lerpf(head_rot.x, -0.14, _spray_blend)
+
 	# aim, throw and catch lie over walking and carrying; `held_at` is where the item goes
 	var held_at := HAND_REST
 	var held_weight: float = 0.0
@@ -280,7 +297,8 @@ func advance(delta: float) -> void:
 	_arm_r.scale.y = 1.0 + stretch.y
 	if held_weight > 0.0 and _catch <= 0.0:
 		held_at = _fist() + ITEM_OFF
-	hand.position = HAND_REST.lerp(held_at, held_weight)
+	hand.position = HAND_REST.lerp(held_at, held_weight).lerp(HAND_SPRAY, _spray_blend) + shake
+	hand.rotation.x = SPRAY_TILT * _spray_blend
 
 	_apply_hit(delta)
 
