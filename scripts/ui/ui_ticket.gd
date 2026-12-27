@@ -13,6 +13,10 @@ var ratio := 1.0
 var target_x := 0.0
 var leaving := 0.0  # > 0 once served or expired
 var happy := false
+## The oldest order wears a flag: serving it keeps the tip multiplier growing.
+var first := false
+## 0..1, how far the flag has unrolled.
+var mark := 0.0
 var _time := 0.0
 
 
@@ -38,6 +42,8 @@ func leave(p_happy: bool) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if leaving <= 0.0:
+		mark = move_toward(mark, 1.0 if first else 0.0, delta * 3.5)
 	if leaving > 0.0:
 		leaving += delta
 		position.y += (-260.0 if happy else 420.0) * leaving * delta
@@ -91,6 +97,8 @@ func _draw() -> void:
 	if ratio > 0.02:
 		draw_style_box(UiStyle.box(bar_color(), Color.TRANSPARENT, 0, 8), Rect2(bar.position,
 			Vector2(bar.size.x * clampf(ratio, 0.0, 1.0), bar.size.y)))
+	if mark > 0.0:
+		_draw_flag()
 	if leaving > 0.0:
 		var c := Vector2(w / 2.0, 66)
 		draw_circle(c, 46, UiStyle.JADE if happy else UiStyle.CHILI, true, -1.0, true)
@@ -101,3 +109,27 @@ func _draw() -> void:
 		else:
 			draw_line(c + Vector2(-17, -17), c + Vector2(17, 17), Color.WHITE, 11, true)
 			draw_line(c + Vector2(-17, 17), c + Vector2(17, -17), Color.WHITE, 11, true)
+
+
+## A mustard ribbon with a star hanging over the top right corner: "this one next".
+func _draw_flag() -> void:
+	var drop := ease(mark, -2.0)
+	var grow := 1.0 + sin(mark * PI) * 0.3
+	var bob := sin(_time * 3.0) * 1.5 if mark >= 1.0 else 0.0
+	draw_set_transform(Vector2(size.x - 34.0, -22.0 + bob), 0.0, Vector2(grow, drop * grow))
+	var ribbon := PackedVector2Array([Vector2(-23, 0), Vector2(23, 0), Vector2(23, 66), Vector2(0, 52),
+		Vector2(-23, 66)])
+	var shade := PackedVector2Array()
+	for point: Vector2 in ribbon:
+		shade.append(point + Vector2(3, 5))
+	draw_colored_polygon(shade, Color(0.15, 0.05, 0.02, 0.25))
+	draw_colored_polygon(ribbon, UiStyle.MUSTARD)
+	ribbon.append(ribbon[0])
+	draw_polyline(ribbon, UiStyle.INK, 4.0, true)
+	var star := PackedVector2Array()
+	for i in 10:
+		star.append(Vector2(0, 27) + Vector2.from_angle(-PI / 2.0 + i * PI / 5.0) * (17.0 if i % 2 == 0 else 8.0))
+	draw_colored_polygon(star, UiStyle.CREAM)
+	star.append(star[0])
+	draw_polyline(star, UiStyle.INK, 3.0, true)
+	draw_set_transform(Vector2.ZERO)

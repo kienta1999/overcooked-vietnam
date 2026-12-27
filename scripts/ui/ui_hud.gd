@@ -8,12 +8,27 @@ const EVENT_KEYS := {&"leak": ["EVENT_LEAK_WARN", "EVENT_LEAK_ON"], &"blackout":
 		&"fire": ["EVENT_FIRE_ON", "EVENT_FIRE_ON"]}
 ## each banner is this tall plus the gap; a fire can run at once with two other events
 const BANNER_STEP := 100.0
+## The money plate and, beside it, the combo badge: together no wider than the old money plate, so
+## nothing of the kitchen is newly covered.
+const MONEY_PLATE := Rect2(0, 78, 226, 112)
+const BADGE_PLATE := Rect2(232, 78, 100, 112)
+const COMBO_MAX := 4
+const LOST_TIME := 0.9
+## The hint goes once the player has switched this often.
+const SWITCHES_LEARNT := 2
 
 var session: Node
 var tickets: Dictionary = {}  # order uid -> UiTicket
 var tutorial: UiTutorial
 var countdown_number := -1
 var warnings: Dictionary = {}  # event id -> {"active": bool, "time": float}
+## What the badge shows: serves in order so far, and the factor (1 = hidden).
+var combo := 0
+var factor := 1
+## Factor of a combo that just broke, while its badge falls off.
+var lost_factor := 0
+var lost_age := 0.0
+var switch_hint: UiCanvas
 
 var _root: Control
 var _rail: Control
@@ -28,6 +43,9 @@ var _expired_recipes: Array[String] = []
 var _shown_money := 0
 var _money_pop := 0.0
 var _floaters: Array[Dictionary] = []
+## Tips of this frame: the factor is read once the queue has finished with the serve.
+var _tips: Array[int] = []
+var _combo_pop := 0.0
 var _count_age := 99.0
 var _time_low_played := false
 
@@ -58,6 +76,10 @@ func setup(p_session: Node) -> void:
 		tutorial.offset_right = 490
 		tutorial.offset_top = -104 - MARGIN.y
 		tutorial.offset_bottom = -MARGIN.y
+	switch_hint = UiCanvas.new(_paint_switch_hint, Rect2(), true)
+	switch_hint.visible = false
+	_root.add_child(switch_hint)
+	switch_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_reconnect = UiCanvas.new(_paint_reconnect, Rect2(), true)
 	_reconnect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_reconnect.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -105,7 +127,9 @@ func _process(delta: float) -> void:
 	_count_age += delta
 	_money_pop = maxf(_money_pop - delta * 3.0, 0.0)
 	_update_tickets()
+	_update_combo(delta)
 	_update_money(delta)
+	_update_switch_hint()
 	for id: Variant in warnings.keys():
 		var entry: Dictionary = warnings[id]
 		entry.time += delta
@@ -145,6 +169,7 @@ func _update_tickets() -> void:
 			_rail.add_child(ticket)
 			pass  # GameSession emits this sound
 		ticket.target_x = next_x
+		ticket.first = next_x == 0.0
 		ticket.ratio = float(order.get("time_left")) / maxf(float(order.get("time_total")), 0.01)
 		next_x += ticket.size.x + TICKET_GAP
 	_place_banner(MARGIN.x + next_x - TICKET_GAP)
@@ -177,7 +202,7 @@ func _on_served(order: Object, price: int, tip: int) -> void:
 	_served_recipes.append(str(order.get("recipe_id")))
 	_floaters.append({"text": "+" + UiData.money(price), "age": 0.0, "color": UiStyle.PAPER})
 	if tip > 0:
-		_floaters.append({"text": tr("HUD_TIP") % UiData.money(tip), "age": 0.0, "color": UiStyle.MUSTARD, "lane": 1})
+		_tips.append(tip)
 
 
 func _on_expired(order: Object) -> void:
@@ -192,28 +217,171 @@ func _update_money(delta: float) -> void:
 			_floaters.append({"text": "-" + UiData.money(_shown_money - money), "age": 0.0, "color": Color("ff9c8a")})
 		_shown_money = money
 		_money_pop = 1.0
+	for tip: int in _tips:
+		var line := tr("HUD_TIP") % UiData.money(tip) if factor <= 1 else tr("HUD_TIP_X") % [factor, UiData.money(tip)]
+		_floaters.append({"text": line, "age": 0.0, "color": UiStyle.MUSTARD, "lane": 1})
+	_tips.clear()
 	for f: Dictionary in _floaters:
 		f.age += delta
 	_floaters = _floaters.filter(func(f: Dictionary) -> bool: return f.age < 1.5)
 
 
+## The queue counts the combo. A queue without one (an older session) shows no badge.
+func _update_combo(delta: float) -> void:
+	_combo_pop = maxf(_combo_pop - delta * 3.0, 0.0)
+	if lost_factor > 0:
+		lost_age += delta
+		if lost_age > LOST_TIME:
+			lost_factor = 0
+	var queue: Variant = session.get("queue")
+	if queue == null:
+		return
+	var value: Variant = queue.get("combo")
+	var now := int(value) if value != null else 0
+	var now_factor := 1
+	if value != null:
+		now_factor = int(queue.call("multiplier")) if (queue as Object).has_method("multiplier") \
+			else clampi(now, 1, COMBO_MAX)
+	if now_factor > factor:
+		_combo_pop = 1.0
+		lost_factor = 0
+	elif now_factor <= 1 and factor > 1:
+		lost_factor = factor
+		lost_age = 0.0
+	combo = now
+	factor = now_factor
+
+
 func _paint_money(c: UiCanvas) -> void:
-	var plate := Rect2(0, 78, 330, 112)
+	var plate := MONEY_PLATE
 	UiStyle.plate(c, plate, UiStyle.JADE, UiStyle.CREAM, 40, false)
-	var coin := Vector2(68, plate.get_center().y)
-	c.draw_circle(coin, 36, UiStyle.MUSTARD, true, -1.0, true)
-	c.draw_arc(coin, 36, 0, TAU, 40, UiStyle.INK, 5, true)
-	c.draw_arc(coin, 25, 0, TAU, 32, Color("b9801c"), 4, true)
-	c.draw_rect(Rect2(coin - Vector2(8, 8), Vector2(16, 16)), UiStyle.JADE_DARK)
-	var size := int(64 * (1.0 + sin(_money_pop * PI) * 0.25))
-	UiStyle.text(c, Vector2(212, plate.get_center().y), UiData.money(_shown_money), size, UiStyle.CREAM,
-		UiStyle.title_font(), HORIZONTAL_ALIGNMENT_CENTER, 12, UiStyle.INK, 190)
+	var coin := Vector2(44, plate.get_center().y)
+	c.draw_circle(coin, 28, UiStyle.MUSTARD, true, -1.0, true)
+	c.draw_arc(coin, 28, 0, TAU, 40, UiStyle.INK, 5, true)
+	c.draw_arc(coin, 19, 0, TAU, 32, Color("b9801c"), 4, true)
+	c.draw_rect(Rect2(coin - Vector2(6, 6), Vector2(12, 12)), UiStyle.JADE_DARK)
+	var size := int(60 * (1.0 + sin(_money_pop * PI) * 0.25))
+	UiStyle.text(c, Vector2(142, plate.get_center().y), UiData.money(_shown_money), size, UiStyle.CREAM,
+		UiStyle.title_font(), HORIZONTAL_ALIGNMENT_CENTER, 12, UiStyle.INK, 132)
+	_paint_combo(c)
 	for f: Dictionary in _floaters:
 		if f.age < 0.0:
 			continue
 		var alpha := clampf((1.5 - f.age) * 2.0, 0.0, 1.0)
-		UiStyle.text(c, Vector2(200, 30 + 46 * int(f.get("lane", 0)) - f.age * 60.0), f.text, 40, Color(f.color, alpha), UiStyle.title_font(),
+		UiStyle.text(c, Vector2(166, 30 + 46 * int(f.get("lane", 0)) - f.age * 60.0), f.text, 40, Color(f.color, alpha), UiStyle.title_font(),
 			HORIZONTAL_ALIGNMENT_CENTER, 12, Color(UiStyle.INK, alpha))
+
+
+## x2 mustard, x3 orange, x4 chili with rays and sparks; a broken one turns grey, cracks and drops.
+func _paint_combo(c: UiCanvas) -> void:
+	var centre := BADGE_PLATE.get_center()
+	var half := BADGE_PLATE.size / 2.0
+	if factor > 1:
+		var beat := 1.0 + sin(c.time * 7.0) * 0.025 if factor >= COMBO_MAX else 1.0
+		var grow := (1.0 + sin(_combo_pop * PI) * 0.3) * beat
+		var tilt := sin(_combo_pop * PI * 3.0) * 0.1 * _combo_pop
+		c.draw_set_transform(centre, tilt, Vector2.ONE * grow)
+		var step := clampi(factor - 2, 0, 2)
+		var fill: Color = [UiStyle.MUSTARD, Color("e8701c"), UiStyle.CHILI][step]
+		var ink: Color = UiStyle.INK if step == 0 else UiStyle.CREAM
+		var rim: Color = [UiStyle.CREAM, UiStyle.CREAM, UiStyle.MUSTARD][step]
+		c.draw_style_box(UiStyle.box(fill, UiStyle.INK, 5, 30, 8), Rect2(-half, BADGE_PLATE.size))
+		if step == 2:
+			for i in 12:
+				var a := TAU * i / 12.0 + c.time * 0.8
+				c.draw_colored_polygon(PackedVector2Array([Vector2(0, -10),
+					Vector2(0, -10) + Vector2.from_angle(a - 0.13) * 42.0,
+					Vector2(0, -10) + Vector2.from_angle(a + 0.13) * 42.0]), Color(1.0, 0.82, 0.35, 0.55))
+		var border := UiStyle.box(Color.TRANSPARENT, rim, 4, 23)
+		border.draw_center = false
+		c.draw_style_box(border, Rect2(-half, BADGE_PLATE.size).grow(-7))
+		UiStyle.text(c, Vector2(0, -12), "x%d" % factor, 62, ink, UiStyle.title_font(), HORIZONTAL_ALIGNMENT_CENTER,
+			10 if step > 0 else 0, UiStyle.INK)
+		_paint_pips(c, combo)
+		if step == 2:
+			for i in 3:
+				var a := c.time * 2.2 + TAU * i / 3.0
+				var at := Vector2(cos(a) * (half.x + 4.0), sin(a) * (half.y + 2.0))
+				var r := 9.0 + sin(c.time * 9.0 + i * 2.0) * 3.0
+				c.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r * 0.3, -r * 0.3),
+					at + Vector2(r, 0), at + Vector2(r * 0.3, r * 0.3), at + Vector2(0, r), at + Vector2(-r * 0.3, r * 0.3),
+					at + Vector2(-r, 0), at + Vector2(-r * 0.3, -r * 0.3)]), Color("fff0a8"))
+	elif lost_factor > 0:
+		var t := lost_age / LOST_TIME
+		var alpha := clampf((1.0 - t) * 2.5, 0.0, 1.0)
+		# a short shake where it was, then the two halves part and fall
+		var fall := maxf(t - 0.3, 0.0) / 0.7
+		var shake := sin(lost_age * 70.0) * 5.0 * maxf(0.3 - t, 0.0) / 0.3
+		var grey := Color(0.56, 0.53, 0.5, alpha)
+		for side: int in [-1, 1]:
+			var at := centre + Vector2(shake + side * fall * 34.0, fall * fall * 110.0)
+			c.draw_set_transform(at, side * fall * 0.7, Vector2.ONE)
+			var shape := PackedVector2Array([Vector2(0, -half.y), Vector2(side * (half.x - 20), -half.y),
+				Vector2(side * half.x, -half.y + 20), Vector2(side * half.x, half.y - 20),
+				Vector2(side * (half.x - 20), half.y), Vector2(0, half.y), Vector2(9, 24), Vector2(-9, 4),
+				Vector2(8, -18), Vector2(-7, -36)])
+			c.draw_colored_polygon(shape, grey)
+			shape.append(shape[0])
+			c.draw_polyline(shape, Color(UiStyle.INK, alpha), 4.0, true)
+			UiStyle.text(c, Vector2(side * 22, -12), "x" if side < 0 else str(lost_factor), 56,
+				Color(0.9, 0.87, 0.82, alpha), UiStyle.title_font())
+	c.draw_set_transform(Vector2.ZERO)
+
+
+func _paint_pips(c: UiCanvas, filled: int) -> void:
+	for i in COMBO_MAX:
+		var at := Vector2((i - (COMBO_MAX - 1) / 2.0) * 20.0, 33)
+		c.draw_circle(at, 8.5, UiStyle.INK, true, -1.0, true)
+		c.draw_circle(at, 5.5, Color("fff8e4") if i < filled else UiStyle.MUTED, true, -1.0, true)
+
+
+func _duo() -> Object:
+	var value: Variant = session.get("duo")
+	return value as Object if value != null else null
+
+
+## Bottom centre until the player has found the button. While the tutorial is up it sits on its
+## right end instead: in the middle it would hide the bowls the tutorial asks for.
+func _update_switch_hint() -> void:
+	var duo := _duo()
+	switch_hint.visible = duo != null and int(duo.get("switches")) < SWITCHES_LEARNT
+	if not switch_hint.visible:
+		return
+	var width := _switch_hint_width()
+	var lift := MARGIN.y
+	var left := -width / 2.0
+	if tutorial != null and tutorial.visible:
+		lift += tutorial.size.y + 10.0
+		left = tutorial.offset_right - width
+	switch_hint.offset_left = left
+	switch_hint.offset_right = left + width
+	switch_hint.offset_top = -lift - 68.0
+	switch_hint.offset_bottom = -lift
+
+
+func _switch_device() -> int:
+	var duo := _duo()
+	var active: Variant = duo.get("active") if duo != null else null
+	var slot: Variant = active.get("slot") if active != null else null
+	if slot != null:
+		return (slot as PlayerSlot).device
+	return PlayerManager.slots[0].device if not PlayerManager.slots.is_empty() else PlayerManager.KEYBOARD
+
+
+func _switch_hint_width() -> float:
+	var text := UiStyle.heavy_font().get_string_size(tr("HUD_SWITCH"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	return UiGlyph.width(PlayerManager.glyph_set(_switch_device()), "switch", 22.0) + text + 70.0
+
+
+func _paint_switch_hint(c: UiCanvas) -> void:
+	var set_name := PlayerManager.glyph_set(_switch_device())
+	c.draw_style_box(UiStyle.box(UiStyle.CREAM, UiStyle.INK, 5, 30, 8), Rect2(Vector2.ZERO, c.size))
+	var w := UiGlyph.width(set_name, "switch", 22.0)
+	var y := c.size.y / 2.0
+	var beat := 1.0 + pow(absf(sin(c.time * 3.0)), 8.0) * 0.12
+	UiGlyph.draw(c, Vector2(28 + w / 2.0, y), 22.0 * beat, set_name, "switch")
+	UiStyle.text(c, Vector2(42 + w, y), tr("HUD_SWITCH"), 30, UiStyle.INK, UiStyle.heavy_font(),
+		HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func clock_text() -> String:
