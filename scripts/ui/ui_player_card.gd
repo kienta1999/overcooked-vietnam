@@ -4,8 +4,6 @@ class_name UiPlayerCard extends Control
 const W := 400.0
 const H := 660.0
 const HOP_TIME := 0.3
-## The second cook wears the colour of seat 2, in the game and here.
-const PARTNER_SEAT := 1
 ## Where the two cooks of one person stand, either side of the middle.
 const APART := 0.63
 
@@ -71,7 +69,7 @@ func _build_stage() -> void:
 	camera.rotation_degrees = Vector3(-10, 0, 0)
 	_port.add_child(camera)
 	_disc = _make_disc(index, 0.72)
-	_partner_disc = _make_disc(PARTNER_SEAT, 0.54)
+	_partner_disc = _make_disc(PlayerSlot.partner_seat(index), 0.54)
 
 
 func _make_disc(seat: int, radius: float) -> MeshInstance3D:
@@ -116,7 +114,7 @@ func refresh() -> void:
 		_character = _swap(_character, now.x, index)
 		_hop = HOP_TIME
 	if now.y != _built.y:
-		_partner = _swap(_partner, now.y, PARTNER_SEAT)
+		_partner = _swap(_partner, now.y, PlayerSlot.partner_seat(index))
 		_partner_hop = HOP_TIME
 	_built = now
 	var two := _partner != null
@@ -215,7 +213,7 @@ func _draw_seated() -> void:
 	# names under the cooks
 	if slot.partner >= 0:
 		_name_plate(Vector2(112, 470), 172, slot.look, UiStyle.PLAYER_COLORS[index])
-		_name_plate(Vector2(W - 112, 470), 172, slot.partner, UiStyle.PLAYER_COLORS[PARTNER_SEAT])
+		_name_plate(Vector2(W - 112, 470), 172, slot.partner, UiStyle.PLAYER_COLORS[PlayerSlot.partner_seat(index)])
 	else:
 		_name_plate(Vector2(W / 2.0, 470), 260, slot.look, UiStyle.PLAYER_COLORS[index])
 	_prompt(518, set_name, "sides", tr("HINT_LOOK"), UiStyle.INK, 26)

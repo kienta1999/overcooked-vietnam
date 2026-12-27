@@ -17,3 +17,8 @@ func _init(p_index: int = 0, p_device: int = -1) -> void:
 	index = p_index
 	device = p_device
 	look = p_index
+
+
+## Colour seat of the second cook of whoever sits in `seat`: blue, or red for the blue seat.
+static func partner_seat(seat: int) -> int:
+	return 0 if seat == 1 else 1
