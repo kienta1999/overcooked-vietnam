@@ -44,7 +44,7 @@ extinguisher per level puts it out. No new button: with the extinguisher in hand
 | cho_dem | `#UBBTTT..TDDTPP#` | `#UBBMTT..TDDTPP#` |
 | pho_den_long | `#UTBBTTTDDTTT#` | `#UTBBTMTDDTTT#` |
 | mua_mua | `#UXBBDDLKKtosiT#` | `#UXBBDMLKKtosiT#` |
-| ha_noi | `#TUBDL==KKAqT#` | `#MUBDL==KKAqT#` |
+| ha_noi | `#TUBDL==KKAqT#` | `#UMBDL==KKAqT#` |
 | hue | `#UTBBTTTDDTT#` | `#UTBBTMTDDTT#` |
 | da_nang | `#UTBBTTTLLTT#` | `#UTBBTMTLLTT#` |
 | hoi_an | `#TUDD---DDTT#` | `#TUDM---DDTT#` |
