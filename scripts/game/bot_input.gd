@@ -13,5 +13,9 @@ func _input(_event: InputEvent) -> void:
 
 
 func update(delta: float) -> void:
+	# Bots never play a duo, but tests drive one through this input.
+	if parked:
+		_rest()
+		return
 	if brain != null:
 		brain.call(&"think", delta)

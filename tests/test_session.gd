@@ -186,3 +186,47 @@ func test_replacement_pad_takes_over_the_seat() -> void:
 	pad.move = Vector2.ONE
 	pad.update(1.0 / 60.0)
 	assert_eq(pad.move, Vector2.ZERO, "a lost pad stops the cook")
+
+
+func test_combo_money_result_and_sounds() -> void:
+	var s: GameSession = await _playing("pho_sang", 2)
+	var sounds: Array[StringName] = []
+	s.sfx.connect(func(id: StringName, _at: Vector3) -> void:
+		if String(id).begins_with("combo"):
+			sounds.append(id))
+	s.queue.orders.clear()
+	for i: int in 7:
+		s.queue.orders.append(Order.new("pho_khong" if i < 6 else "pho_bo", 100.0, 100 + i))
+	for i: int in 5:
+		assert_true(s.queue.try_serve("pho_khong"))
+	assert_eq(sounds, [&"combo_up", &"combo_up", &"combo_up"] as Array[StringName], "at 2, 3 and 4")
+	assert_true(s.queue.try_serve("pho_bo"))
+	assert_eq(sounds.back(), &"combo_lost")
+	assert_eq(sounds.size(), 4)
+	# Tips of 6 at x1..x4 and x4, then the plain tip of the dish out of order.
+	var tips: int = 6 + 12 + 18 + 24 + 24 + OrderQueue.tip_for(s.book.price("pho_bo"), 1.0)
+	assert_eq(s.score.tip_total, tips)
+	assert_eq(s.score.money, 5 * 30 + s.book.price("pho_bo") + tips)
+	assert_eq(s.result().tips, tips)
+	assert_eq(s.result().in_order, 5)
+	# A run of one is nothing to mourn.
+	s.queue.orders.append(Order.new("pho_khong", 100.0, 200))
+	s.queue.try_serve("pho_khong")
+	s.queue.orders.append(Order.new("pho_khong", 0.001, 201))
+	s.queue.tick(0.1)
+	assert_eq(sounds.size(), 4)
+
+
+func test_bots_take_the_oldest_order_unless_one_is_about_to_go() -> void:
+	var s: GameSession = await _playing("pho_sang", 1)
+	var director: BotDirector = BotDirector.attach(s)
+	director.detach()
+	s.queue.orders.clear()
+	for i: int in 3:
+		s.queue.orders.append(Order.new("pho_khong", 100.0, i + 1))
+	s.queue.orders[1].time_left = 40.0
+	assert_eq(director._new_job().order_uid, 1)
+	s.queue.orders[1].time_left = 34.0
+	assert_eq(director._new_job().order_uid, 2)
+	s.queue.orders[2].time_left = 20.0
+	assert_eq(director._new_job().order_uid, 3, "the most urgent of those")
