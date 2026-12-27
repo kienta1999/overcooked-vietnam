@@ -2,7 +2,7 @@
 
 Game nấu ăn co-op món Việt, 1–4 người chơi trên cùng một máy. Godot 4.8, GDScript.
 10 màn, 14 món với 33 phiên bản từ đơn giản đến đầy đủ. Tiếng Việt, Anh, Trung, Nhật, Hàn, Thái.
-Hà Nội có tàu chạy giữa bếp, Hội An có thuyền chở đồ qua sông, Sài Gòn có xe máy cắt ngang.
+Hà Nội có tàu chạy giữa bếp, Hội An có thuyền chở đồ qua sông, Sài Gòn có xe máy cắt ngang. Bỏ quên đồ trên bếp thì cháy bếp, phải lấy bình đi dập.
 
 *Sidewalk Kitchen: a couch co-op game about cooking Vietnamese street food, for 1–4 players. In Vietnamese, English, Chinese, Japanese, Korean and Thai.*
 
@@ -66,11 +66,13 @@ Bản tiếng Anh:
 | Lấy / đặt | J hoặc Space | X / A |
 | Thái, rửa | K hoặc E | Vuông / X |
 | Ném nguyên liệu | Giữ K hoặc E để ngắm, thả ra để ném | Giữ Vuông / X, thả ra |
+| Xịt lửa (đang cầm bình) | Giữ K hoặc E | Giữ Vuông / X |
 | Lướt | L hoặc Shift | Tròn / B |
 | Tạm dừng | Esc | Options / Menu |
 
 Bàn phím là một người chơi; mỗi tay cầm thêm một người. Vào sảnh thì mỗi người bấm nút Lấy để vào.
 Chỉ ném được nguyên liệu. Bạn đang rảnh tay thì tự bắt; ném trúng thớt, nồi, quầy thì vào luôn; trượt thì rơi xuống sàn, nhặt lại được. Rơi xuống sông là mất.
+Từ màn 2, đồ cháy khét để thêm 5 giây là bếp bốc lửa và lửa lan dần sang bên. Bình chữa cháy để trên giá sọc đỏ trắng, xịt không bao giờ hết. Dập xong cất bình về giá để rảnh tay.
 Màn sau mở khi màn trước được 1 sao; muốn mở hết thì bật trong Cài đặt.
 
 ## Phát triển

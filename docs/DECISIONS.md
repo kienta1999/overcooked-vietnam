@@ -122,3 +122,12 @@ Throwing (details beyond `PLAN_NEM.md`):
 - The highlight of the targeted loose item is the player's own frame, made smaller, so `LooseItem` has no ring of its own.
 - A marker from `Visuals.throw_marker` may have `set_peak(metres)`; it is given the extra height of the real arc, which is higher over a lane.
 - `GameSession.throws` and `catches` count for the tools.
+
+Fire (details beyond `PLAN_LUA.md`):
+
+- `Fires` exists only on levels with a stand `M`; `GameSession.fires` is null on the others, and there burnt food never lights anything.
+- A burning station is not ticked and hides its own icons and bars, so nothing covers the flame.
+- Food that was put out does not light the heater again; fire from next door, or new food burnt there, does. Burnt food cannot be chopped.
+- The banner reads "get the extinguisher" until a person holds it, then shows that person's own button.
+- Only when every player is a bot does one of them fight fires: with people in the kitchen that is their job.
+- Two `GameSession`s alive at once share one physics world: one session per test when cooks move.
