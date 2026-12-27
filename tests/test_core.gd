@@ -311,16 +311,16 @@ func test_an_expired_order_breaks_the_run() -> void:
 func test_star_table_for_two_players() -> void:
 	# Par by hand: one order per interval, worth the weighted price of what has joined by then.
 	var table: Dictionary = {
-		"pho_sang": [85, 160, 235],
-		"xe_banh_mi": [70, 135, 195],
-		"cho_dem": [125, 235, 345],
-		"pho_den_long": [130, 240, 355],
-		"mua_mua": [135, 250, 370],
-		"ha_noi": [130, 240, 355],
-		"hue": [135, 255, 370],
-		"da_nang": [130, 240, 355],
-		"hoi_an": [135, 255, 375],
-		"sai_gon": [150, 285, 415],
+		"pho_sang": [85, 160, 260],
+		"xe_banh_mi": [70, 135, 215],
+		"cho_dem": [125, 235, 375],
+		"pho_den_long": [130, 240, 385],
+		"mua_mua": [135, 250, 405],
+		"ha_noi": [130, 240, 385],
+		"hue": [135, 255, 405],
+		"da_nang": [130, 240, 385],
+		"hoi_an": [135, 255, 410],
+		"sai_gon": [150, 285, 455],
 	}
 	assert_eq(LevelConfig.all_ids().size(), 10)
 	for id: String in LevelConfig.all_ids():
@@ -330,13 +330,13 @@ func test_star_table_for_two_players() -> void:
 
 
 func test_star_thresholds_for_other_player_counts() -> void:
-	# Three stars in Hanoi would be 190 and 545 without the correction.
+	# Three stars in Hanoi would be 210 and 595 without the correction.
 	var level: LevelConfig = LevelConfig.load_level("ha_noi")
 	var solo: Array[int] = ScoreKeeper.star_thresholds(level, 1)
 	var four: Array[int] = ScoreKeeper.star_thresholds(level, 4)
 	gut.p("%s %s" % [solo, four])
-	assert_almost_eq(solo[2], int(190 * 1.4), 5)
-	assert_almost_eq(four[2], int(545 * 0.9), 5)
+	assert_almost_eq(solo[2], int(210 * 1.4), 5)
+	assert_almost_eq(four[2], int(595 * 0.9), 5)
 	for t: Array[int] in [solo, four]:
 		assert_true(t[0] < t[1] and t[1] < t[2])
 
@@ -364,6 +364,6 @@ func test_fuller_dishes_join_later() -> void:
 func test_stars() -> void:
 	var score := ScoreKeeper.new()
 	score.setup(LevelConfig.load_level("pho_sang"), 2)
-	for pair: Array in [[0, 0], [84, 0], [85, 1], [160, 2], [234, 2], [235, 3]]:
+	for pair: Array in [[0, 0], [84, 0], [85, 1], [160, 2], [259, 2], [260, 3]]:
 		score.money = pair[0]
 		assert_eq(score.stars(), pair[1], "money %d" % pair[0])

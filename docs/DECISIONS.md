@@ -131,3 +131,12 @@ Fire (details beyond `PLAN_LUA.md`):
 - The banner reads "get the extinguisher" until a person holds it, then shows that person's own button.
 - Only when every player is a bot does one of them fight fires: with people in the kitchen that is their job.
 - Two `GameSession`s alive at once share one physics world: one session per test when cooks move.
+
+Serving in order, characters, two cooks (details beyond `PLAN_BA_MON.md`):
+
+- `star_ratio` for the third star is 1.2 as planned. Of 60 bot runs one stays below it (Sài Gòn, 2 bots, one seed).
+- `PlayerSlot.partner_seat()` is the one rule for the second cook's colour: blue, or red when the lone player sits in the blue seat.
+- Shirts are white in the character files and marked in `UV.y`; `ArtLib.seat_material()` gives the seat's colour, one shared material per seat. The aprons of looks 1 and 2 change outside their own seat, so they never look like another seat's shirt.
+- The work a resting cook finishes ends as soon as its station, or what lies on it, changes: it never starts on the next thing.
+- `PlayerManager` keeps the looks and the number of cooks in memory and saves them once, when the lobby is left, because every save re-applies all settings.
+- The HUD reads the combo each frame instead of listening to `combo_changed`, and works with sessions that have none.

@@ -457,7 +457,8 @@ func fire_holder() -> PlayerSlot:
 	var cooks: Variant = session.get(&"players")
 	if cooks is Array:
 		for p: Variant in cooks:
-			if p is Player and (p as Player).held is Extinguisher and (p as Player).slot.device != -2:
+			if p is Player and (p as Player).held is Extinguisher and (p as Player).slot.device != -2 \
+					and not (p as Player).input.parked:
 				return (p as Player).slot
 	return null
 

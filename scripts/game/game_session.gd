@@ -103,8 +103,7 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 	for i: int in count:
 		_add_cook(slots[i], slots[i].index, slots[i].look, spawns[i])
 	if count == 1 and slots[0].partner >= 0:
-		# Blue as the second seat, unless the lone player sits there.
-		_add_cook(slots[0], 1 if slots[0].index != 1 else 0, slots[0].partner, spawns[1])
+		_add_cook(slots[0], PlayerSlot.partner_seat(slots[0].index), slots[0].partner, spawns[1])
 		duo = Duo.new()
 		duo.setup(self, players[0], players[1])
 
