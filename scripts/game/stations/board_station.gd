@@ -17,7 +17,7 @@ func can_accept(thing: RefCounted) -> bool:
 
 func on_interact(_player: Player, delta: float) -> StringName:
 	var item: ItemState = held as ItemState
-	if item == null or item.chopped:
+	if item == null or item.chopped or item.heat == ItemState.Heat.BURNT:
 		return &""
 	_sfx_in -= delta
 	if _sfx_in <= 0.0:

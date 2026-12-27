@@ -29,8 +29,8 @@ extinguisher per level puts it out. No new button: with the extinguisher in hand
 - **Spraying.** Hold work with it in hand. Walking and turning stay as they are, no dash while spraying. Every burning station whose centre is within `spray_range` 2.4 m and
   `spray_angle` 40 degrees either side of `facing` is sprayed. After `fire_out` 1.5 s of spray (not necessarily in one go) the fire is out, with a puff of steam. Not sprayed, a fire recovers at half that speed.
   Never runs empty. Works during a blackout. Two sprayers cannot happen: there is one extinguisher.
-- **After.** A station that was put out cannot catch fire again for `fire_safe` 5 s. The burnt food is still on it and must go to the bin; its own clock starts over from zero
-  after being put out, so a forgotten stove can burn again.
+- **After.** A station that was put out cannot catch fire again for `fire_safe` 5 s. The burnt food is still on it and must go to the bin; it does not light the
+  stove again by itself (changed while merging: 5 s were not enough to carry the extinguisher back first). Fire from next door still can.
 - **No money is lost** by a fire, apart from the orders missed. A level that ends in flames ends as usual.
 - **Banner.** `event_changed(&"fire", true)` when the first station burns, `(&"fire", false)` when the last one is out. `environment.set_event` is not called for it.
 

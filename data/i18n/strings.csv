@@ -178,6 +178,7 @@ EVENT_TRAIN_ON,Tàu đang qua!,Train passing!,火车通过中！,列車通過中
 EVENT_SCOOTER_WARN,"Xe máy tới, né ra!","Scooter coming, step aside!",摩托车来了，快让开！,バイクが来る、よけて！,"오토바이가 와요, 비키세요!",มอเตอร์ไซค์มา หลบเร็ว!
 EVENT_SCOOTER_ON,Coi chừng xe!,Watch the road!,小心车辆！,バイクに注意！,차 조심!,ระวังรถ!
 EVENT_FIRE_ON,Cháy bếp! Lấy bình xịt!,Fire! Grab the extinguisher!,着火了！快拿灭火器！,火事だ！消火器を取って！,불이야! 소화기를 잡으세요!,ไฟไหม้! หยิบถังดับเพลิง!
+EVENT_FIRE_SPRAY,Giữ để xịt tắt lửa!,Hold to spray the fire!,长按喷射灭火！,長押しで消火！,길게 눌러 불 끄기!,กดค้างเพื่อฉีดดับไฟ!
 TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate,从食材箱拿河粉,食材箱からフォーの麺を取る,재료 상자에서 쌀국수 면을 꺼내세요,หยิบเส้นเฝอจากลังวัตถุดิบ
 TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait,把河粉放进煮锅，等它煮熟,麺を鍋に入れて、ゆで上がるまで待つ,면을 냄비에 넣고 익을 때까지 기다리세요,ใส่เส้นลงหม้อต้มแล้วรอจนสุก
 TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở đã chín vào,Take a bowl and add the cooked noodles,拿一个碗，装入煮好的河粉,どんぶりを取って、ゆでた麺を入れる,그릇을 들고 익은 면을 담으세요,หยิบชามแล้วใส่เส้นที่สุกแล้ว

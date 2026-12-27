@@ -9,6 +9,8 @@ var kind: String = "boil"
 var timer: CookTimer = null
 ## Seconds burnt food has been left here; at fire_after the heater catches fire.
 var overheat: float = 0.0
+## This food has burnt down and been put out: it does not light the heater a second time.
+var _doused: bool = false
 var _warn_in: float = 0.0
 var _puff_in: float = 0.0
 var _clock: float = 0.0
@@ -32,7 +34,7 @@ func tick(delta: float) -> void:
 		timer.tick(delta)
 		var burnt: bool = (held as ItemState).heat == ItemState.Heat.BURNT
 		# Only a level with an extinguisher has fire.
-		var overheating: bool = burnt and session.fires != null
+		var overheating: bool = burnt and not _doused and session.fires != null
 		if overheating:
 			overheat += delta
 		_warn_in -= delta
@@ -52,6 +54,7 @@ func tick(delta: float) -> void:
 func set_burning(on: bool) -> void:
 	super(on)
 	overheat = 0.0
+	_doused = not on
 	if on:
 		_set_model_active(false)
 
@@ -68,6 +71,7 @@ func _held_changed() -> void:
 	var item: ItemState = held as ItemState
 	timer = null
 	overheat = 0.0
+	_doused = false
 	_warn_in = 0.0
 	_puff_in = 0.0
 	if item != null:

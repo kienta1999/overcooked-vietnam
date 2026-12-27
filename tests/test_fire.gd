@@ -325,7 +325,7 @@ func test_spray_range_and_angle() -> void:
 		assert_eq(s.fires.spray(p, DT), case[2], str(case))
 
 
-func test_put_out_food_stays_and_the_stove_can_burn_again() -> void:
+func test_put_out_food_stays_but_does_not_light_the_stove_again() -> void:
 	_start()
 	var grill: HeaterStation = _at(0, 1) as HeaterStation
 	grill.set_held(_item("banh_mi:whole:burnt"))
@@ -336,10 +336,25 @@ func test_put_out_food_stays_and_the_stove_can_burn_again() -> void:
 	_spray(1.7)
 	assert_false(grill.burning)
 	assert_not_null(grill.held)
-	_run(4.5)
+	_run(12.0)
+	assert_false(grill.burning, "time to carry the extinguisher back first")
+	s.fires.ignite(grill)
+	assert_true(grill.burning, "a neighbour can still set it on fire")
+	s.fires.spray(p, 5.0)
 	assert_false(grill.burning)
-	_run(1.0)
-	assert_true(grill.burning)
+	_run(5.1)
+	grill.set_held(_item("banh_mi:whole:burnt"))
+	_run(5.2)
+	assert_true(grill.burning, "new food forgotten there burns like the first")
+
+
+func test_burnt_food_cannot_be_chopped() -> void:
+	_start()
+	var board: Station = s.stations.filter(func(x: Station) -> bool: return x is BoardStation)[0]
+	board.set_held(_item("dua_leo:whole:raw"))
+	s.fires.ignite(board)
+	board.set_burning(false)
+	assert_eq(board.on_interact(p, DT), &"")
 
 
 func test_fire_spreads_and_is_fought_in_the_dark() -> void:

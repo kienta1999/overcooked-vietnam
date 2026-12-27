@@ -260,7 +260,7 @@ func _paint_banner(c: UiCanvas) -> void:
 		var keys: Array = EVENT_KEYS.get(id, ["", ""])
 		var rect := Rect2(0, y, 580, 84)
 		if id == &"fire":
-			_paint_fire_banner(c, rect, float(entry.time), tr(keys[1]))
+			_paint_fire_banner(c, rect, float(entry.time))
 			y += BANNER_STEP
 			continue
 		var blink: bool = not entry.active and fmod(float(entry.time), 0.4) < 0.2
@@ -284,8 +284,19 @@ func banner_order() -> Array:
 	return ids
 
 
+## The person who has the extinguisher in hand, else null.
+func fire_holder() -> PlayerSlot:
+	var cooks: Variant = session.get(&"players")
+	if cooks is Array:
+		for p: Variant in cooks:
+			if p is Player and (p as Player).held is Extinguisher and (p as Player).slot.device != -2:
+				return (p as Player).slot
+	return null
+
+
 ## Red for as long as anything burns, with a flame for a sign; it beats so it is not tuned out.
-func _paint_fire_banner(c: UiCanvas, rect: Rect2, age: float, line: String) -> void:
+## Says to get the extinguisher, then which button sprays.
+func _paint_fire_banner(c: UiCanvas, rect: Rect2, age: float) -> void:
 	var beat := pow(absf(sin(age * PI * 1.5)), 6.0)
 	var plate := rect.grow(beat * 4.0)
 	UiStyle.plate(c, plate, UiStyle.CHILI, UiStyle.CREAM, 30, false)
@@ -303,8 +314,12 @@ func _paint_fire_banner(c: UiCanvas, rect: Rect2, age: float, line: String) -> v
 		c.draw_colored_polygon(points, pair[1])
 		points.append(points[0])
 		c.draw_polyline(points, pair[1], 2.0, true)
-	UiStyle.text(c, Vector2(322, rect.get_center().y), line, 32, UiStyle.CREAM, UiStyle.heavy_font(),
-		HORIZONTAL_ALIGNMENT_CENTER, 8, UiStyle.INK, 460)
+	var holder: PlayerSlot = fire_holder()
+	var line := tr("EVENT_FIRE_ON" if holder == null else "EVENT_FIRE_SPRAY")
+	if holder != null:
+		UiGlyph.draw(c, Vector2(132, rect.get_center().y), 27.0, PlayerManager.glyph_set(holder.device), "interact")
+	UiStyle.text(c, Vector2(322 if holder == null else 360, rect.get_center().y), line, 32, UiStyle.CREAM,
+		UiStyle.heavy_font(), HORIZONTAL_ALIGNMENT_CENTER, 8, UiStyle.INK, 460 if holder == null else 390)
 
 
 func _on_countdown(n: int) -> void:

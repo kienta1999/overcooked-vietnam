@@ -37,6 +37,17 @@ func test_fire_banner_has_its_line() -> void:
 	assert_eq(String(TranslationServer.translate("EVENT_FIRE_ON")), "Cháy bếp! Lấy bình xịt!")
 
 
+func test_banner_shows_the_button_to_whoever_has_the_extinguisher() -> void:
+	var slots: Array[PlayerSlot] = [PlayerSlot.new(0, -1)]
+	var s: GameSession = add_child_autofree(GameSession.create("cho_dem", slots, 1))
+	var hud := add_child_autofree(UiHud.new()) as UiHud
+	hud.setup(s)
+	assert_null(hud.fire_holder())
+	s.players[0].set_held(s.fires.extinguisher)
+	assert_eq(hud.fire_holder(), slots[0])
+	assert_eq(String(TranslationServer.get_translation_object("vi").get_message("EVENT_FIRE_SPRAY")), "Giữ để xịt tắt lửa!")
+
+
 func test_loading_picks_among_five_tips() -> void:
 	var seen := {}
 	for i: int in 100:
