@@ -28,8 +28,8 @@ func _play(level_id: String, count: int, game_seed: int) -> void:
 	director.throws = not OS.get_cmdline_user_args().has("nothrow")
 	while s.phase != GameSession.Phase.DONE:
 		await get_tree().physics_frame
-	print("money %s players=%d seed=%d money=%d thresholds=%s throws=%d catches=%d stall=%.1f" % [level_id, count, game_seed, s.score.money,
-			s.score.thresholds, s.throws, s.catches, director.longest_stall])
+	print("money %s players=%d seed=%d money=%d thresholds=%s throws=%d catches=%d stall=%.1f in_order=%d/%d" % [level_id, count, game_seed, s.score.money,
+			s.score.thresholds, s.throws, s.catches, director.longest_stall, s.queue.in_order, s.score.served_count])
 	director.detach()
 	s.queue_free()
 	await get_tree().process_frame
