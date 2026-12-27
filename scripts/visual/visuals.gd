@@ -28,6 +28,21 @@ static func throw_marker(color: Color) -> Node3D:
 	return ThrowMarker.new(color)
 
 
+## Fire on a station, to stand at its Top marker: set_strength(0..1), eased inside.
+static func fire() -> Node3D:
+	return FireVisual.new()
+
+
+## The fire extinguisher, about 0.55 m high, origin at its foot, nozzle towards +Z.
+static func extinguisher() -> Node3D:
+	return ArtLib.model("stations/extinguisher")
+
+
+## Foam along +Z from hand height, to stand at the cook's feet: set_active(on).
+static func spray() -> Node3D:
+	return SprayVisual.new()
+
+
 static func environment(level: LevelConfig) -> Node3D:
 	return EnvironmentVisuals.make(level)
 

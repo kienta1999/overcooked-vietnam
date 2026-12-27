@@ -155,6 +155,7 @@ TIP_1,Đừng để nồi quá lâu kẻo cháy.,Do not leave the pot too long o
 TIP_2,"Chia việc ra: người thái, người bưng.","Split the work: one chops, one carries.",分工合作：一人切菜，一人端菜。,分担しよう。切る人と運ぶ人。,"일을 나누세요. 한 명은 썰고, 한 명은 나르고.",แบ่งงานกัน คนหนึ่งหั่น อีกคนยก
 TIP_3,Lướt nhanh giúp đến quầy kịp giờ.,A quick dash gets you to the counter in time.,冲刺一下，及时赶到出餐口。,ダッシュすればカウンターに間に合う。,대시로 카운터까지 제때 도착하세요.,พุ่งตัวช่วยให้ไปถึงช่องเสิร์ฟทันเวลา
 TIP_4,"Ném nguyên liệu cho bạn đang tay không, bạn ấy sẽ tự bắt.",Throw food to a friend with empty hands and they catch it.,把食材扔给空着手的伙伴，对方会自动接住。,手ぶらの仲間に食材を投げると、キャッチしてくれるよ。,빈손인 친구에게 재료를 던지면 알아서 받아요.,โยนวัตถุดิบให้เพื่อนที่มือว่าง เพื่อนจะรับเอง
+TIP_5,"Bếp bốc lửa thì cầm bình chữa cháy, giữ nút thái để xịt.",Stove on fire? Take the extinguisher and hold the work button to spray.,炉灶着火时，拿起灭火器，按住切菜键喷射。,コンロが燃えたら消火器を持ち、作業ボタン長押しで噴射。,화구에 불이 나면 소화기를 들고 작업 버튼을 길게 눌러 뿌리세요.,ถ้าเตาไฟไหม้ ให้หยิบถังดับเพลิงแล้วกดปุ่มหั่นค้างไว้เพื่อฉีด
 RESULT_WIN,Hết giờ!,Shift over!,收工！,営業終了！,영업 끝!,หมดเวลา!
 RESULT_LOSE,"Ế quá, làm lại!","Slow day, try again!",生意冷清，再来一次！,売上不足、もう一度！,"장사가 안됐네요, 다시!",ขายไม่ดีเลย ลองใหม่!
 RESULT_SERVED,Món đã giao,Dishes served,已上菜品,出した料理,완성한 요리,จานที่เสิร์ฟ
@@ -176,6 +177,7 @@ EVENT_TRAIN_WARN,"Tàu tới, tránh đường ray!","Train coming, clear the tr
 EVENT_TRAIN_ON,Tàu đang qua!,Train passing!,火车通过中！,列車通過中！,기차 통과 중!,รถไฟกำลังผ่าน!
 EVENT_SCOOTER_WARN,"Xe máy tới, né ra!","Scooter coming, step aside!",摩托车来了，快让开！,バイクが来る、よけて！,"오토바이가 와요, 비키세요!",มอเตอร์ไซค์มา หลบเร็ว!
 EVENT_SCOOTER_ON,Coi chừng xe!,Watch the road!,小心车辆！,バイクに注意！,차 조심!,ระวังรถ!
+EVENT_FIRE_ON,Cháy bếp! Lấy bình xịt!,Fire! Grab the extinguisher!,着火了！快拿灭火器！,火事だ！消火器を取って！,불이야! 소화기를 잡으세요!,ไฟไหม้! หยิบถังดับเพลิง!
 TUT_NOODLE,Lấy bánh phở ở thùng nguyên liệu,Take rice noodles from the crate,从食材箱拿河粉,食材箱からフォーの麺を取る,재료 상자에서 쌀국수 면을 꺼내세요,หยิบเส้นเฝอจากลังวัตถุดิบ
 TUT_BOIL,Đặt bánh phở vào bếp luộc rồi chờ chín,Put the noodles on the boiler and wait,把河粉放进煮锅，等它煮熟,麺を鍋に入れて、ゆで上がるまで待つ,면을 냄비에 넣고 익을 때까지 기다리세요,ใส่เส้นลงหม้อต้มแล้วรอจนสุก
 TUT_BOWL,Lấy một cái tô rồi bỏ bánh phở đã chín vào,Take a bowl and add the cooked noodles,拿一个碗，装入煮好的河粉,どんぶりを取って、ゆでた麺を入れる,그릇을 들고 익은 면을 담으세요,หยิบชามแล้วใส่เส้นที่สุกแล้ว

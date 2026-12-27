@@ -1,6 +1,8 @@
 class_name UiLoading extends UiScreen
 ## Covers the kitchen while shaders warm up.
 
+const TIPS := 5
+
 var level_id := ""
 
 
@@ -45,9 +47,14 @@ func _paint(c: UiCanvas) -> void:
 	c.draw_line(bowl + Vector2(-158, 58), bowl + Vector2(158, 58), UiStyle.CHILI, 18, true)
 	c.draw_style_box(UiStyle.box(UiStyle.CREAM, UiStyle.INK, 6, 14), Rect2(bowl + Vector2(-70, 130), Vector2(140, 34)))
 	UiStyle.text(c, Vector2(960, 800), tr("LOADING"), 46, UiStyle.CREAM, UiStyle.title_font())
-	var tip := "TIP_%d" % (1 + absi(level_id.hash()) % 4)
+	var tip := tip_key(level_id)
 	UiStyle.text(c, Vector2(960, 880), tr(tip), 32, UiStyle.MUSTARD, UiStyle.soft_font(),
 		HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, 1500)
+
+
+## The tip a level's loading screen shows, the same every time.
+static func tip_key(id: String) -> String:
+	return "TIP_%d" % (1 + absi(id.hash()) % TIPS)
 
 
 func handle(_act: StringName, _device: int) -> void:

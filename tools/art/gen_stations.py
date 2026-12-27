@@ -8,7 +8,7 @@ import os
 import random
 import sys
 
-from artkit import (GLOW, MATTE, METAL, SATIN, WET, Node, cyl, ellipsoid, lathe, prism, rbox, torus,
+from artkit import (GLOW, MATTE, METAL, SATIN, WET, Mesh, Node, cyl, ellipsoid, lathe, prism, rbox, torus,
                     tube, write_glb)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -324,6 +324,77 @@ def planter():
                                    seg=8, rings=5).paint("#ff7fa3", SATIN, ao=0))
         parts.append(ellipsoid(x, y + 0.012, z, 0.022, 0.018, 0.022, seg=8, rings=5).paint(YELLOW, SATIN, ao=0))
     return st(*parts, seed=15)
+
+
+def patch(r, y0, outline, colour, a=0.0, mat=SATIN):
+    """A flat shape (x across, y up, star-shaped round its middle) wrapped onto a cylinder of
+    radius r, facing the angle `a` in degrees from +Z."""
+    pts = [(0.0, sum(y for _, y in outline) / len(outline))] + list(outline)
+    pos, nrm = [], []
+    for x, y in pts:
+        ang = math.radians(a) + x / r
+        pos.append((r * math.sin(ang), y0 + y, r * math.cos(ang)))
+        nrm.append((math.sin(ang), 0.0, math.cos(ang)))
+    n = len(outline)
+    return Mesh(pos, nrm, [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]).paint(colour, mat, ao=0)
+
+
+def extinguisher():
+    """A red bottle, origin at its foot, nozzle towards +Z. The label is on the front and the back,
+    so it shows however the stand is turned."""
+    red, red_d, black = "#e3281c", "#a81a12", "#23262c"
+    parts = [cyl(0, 0.022, 0, 0.142, 0.044, 24, 0.012).paint(black, SATIN),
+             lathe([(0.128, 0.035), (0.14, 0.06), (0.14, 0.34), (0.128, 0.385), (0.095, 0.418),
+                    (0.05, 0.432), (0.0, 0.435)], 24).paint(red, WET, ao=0.22),
+             cyl(0, 0.355, 0, 0.1425, 0.016, 24, 0.004).paint(red_d, SATIN),
+             cyl(0, 0.445, 0, 0.052, 0.05, 14, 0.01).paint(STEEL, METAL),
+             rbox(0, 0.486, 0, 0.085, 0.05, 0.085, 0.016, 2).paint(black, SATIN),
+             # the grip and the lever over it, towards the back
+             rbox(0, 0.497, -0.085, 0.05, 0.022, 0.12, 0.01, 1).paint(black, SATIN),
+             rbox(0, 0, -0.075, 0.05, 0.022, 0.15, 0.01, 1).rot(rx=13).move(0, 0.54, 0).paint("#f5c21f", SATIN),
+             torus(-0.06, 0.49, 0.0, 0.022, 0.007, seg=12, sides=4).paint("#ffd23a", METAL)]
+    # the hose runs down the right side and ends in a horn that points forward
+    parts.append(tube([(0.035, 0.49, 0.0), (0.12, 0.5, 0.0), (0.175, 0.45, 0.01), (0.19, 0.34, 0.03),
+                       (0.178, 0.25, 0.07), (0.14, 0.245, 0.12)], 0.022, 8).paint(black, SATIN))
+    horn = cyl(0, 0, 0, 0.024, 0.1, 12, 0.006, r_top=0.048).rot(rx=90)
+    parts.append(horn.move(0.135, 0.248, 0.17).paint(black, SATIN))
+    for a in (0, 180):
+        # in narrow strips, so that the flat pieces follow the bottle
+        for k in range(6):
+            x = -0.096 + k * 0.032
+            parts.append(patch(0.1432, 0.232, [(x, -0.09), (x + 0.032, -0.09), (x + 0.032, 0.09), (x, 0.09)],
+                               "#fdf8ea", a))
+        parts.append(patch(0.1472, 0.222, [(0.0, -0.066), (0.038, -0.052), (0.052, -0.012), (0.036, 0.022),
+                                          (0.03, 0.002), (0.014, 0.034), (0.006, 0.08), (-0.028, 0.036),
+                                          (-0.05, -0.01), (-0.038, -0.052)], "#ef4a12", a))
+        parts.append(patch(0.1498, 0.207, [(0.0, -0.046), (0.022, -0.034), (0.024, -0.008), (0.002, 0.036),
+                                           (-0.022, -0.006), (-0.022, -0.034)], "#ffc21c", a))
+    # a little over life size, so it reads from the game camera
+    return Node("Extinguisher", parts=[m.scale(1.14) for m in parts])
+
+
+def stand():
+    """The extinguisher's own place: a red counter, a pale top, a striped edge and a red ring."""
+    red, white = "#d8261b", "#fdf6e6"
+    parts = []
+    edge, deep, step = 0.497, 0.105, 1.0 / 8
+    for side in range(4):
+        # slanted stripes along one side of the top, and on the rim below it
+        for i in range(8):
+            x = -0.5 + i * step
+            colour = red if i % 2 == 0 else white
+            lo, hi = (x, x + step), (x + 0.06, x + step + 0.06)
+            quad = [(max(-edge, min(edge, lo[0])), edge), (max(-edge, min(edge, lo[1])), edge),
+                    (max(-edge + deep, min(edge - deep, hi[1])), edge - deep),
+                    (max(-edge + deep, min(edge - deep, hi[0])), edge - deep)]
+            quad = [q for k, q in enumerate(quad) if math.dist(q, quad[k - 1]) > 1e-4]
+            parts.append(prism(quad, 0.896, 0.906).paint(colour, SATIN, ao=0).rot(ry=side * 90))
+            rim = rbox(x + step / 2, 0.855, 0.499, step, 0.09, 0.012, 0.0).paint(colour, SATIN, ao=0.1)
+            parts.append(rim.rot(ry=side * 90))
+    disc_ = cyl(0, 0.903, 0, 0.27, 0.008, 28, 0.002).paint("#ffd9a0", SATIN, ao=0)
+    ring = torus(0, 0, 0, 0.27, 0.036, seg=32, sides=8).scale(1, 0.45, 1).move(0, 0.912, 0)
+    parts += [disc_, ring.paint(red, SATIN, ao=0)]
+    return st(*parts, tiles=("#c92a1e", "#dc3a2a"), top="#f3eddd", seed=19)
 
 
 # ingredient crates: one box, only the colours differ -> (wall, rim, inside)
@@ -703,6 +774,7 @@ ALL = {
     "coconut": coconut, "peanut": peanut,
     "deco_cloth": deco_cloth, "deco_chopsticks": deco_chopsticks, "deco_sauces": deco_sauces,
     "deco_napkins": deco_napkins,
+    "stand": stand, "extinguisher": extinguisher,
 }
 
 if __name__ == "__main__":
