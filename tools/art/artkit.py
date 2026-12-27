@@ -1,7 +1,9 @@
 """Small mesh kit for the procedural world art.
 
 All coordinates are Godot coordinates: +Y up, +Z front. Every vertex carries an sRGB colour and a
-material code in UV.x (read by assets/shaders/world_toon.gdshader). Output is a .glb with a node tree.
+material code in UV.x (read by assets/shaders/world_toon.gdshader). UV.y marks the parts that take
+their colour from a cook's seat: 1 the shirt, 2 its darker trim,
+3 and 4 two aprons that would look like another seat's shirt and so change outside their own. Output is a .glb with a node tree.
 """
 import json
 import math
@@ -25,6 +27,7 @@ class Mesh:
         n = len(self.pos)
         self.col = np.ones((n, 3)) if col is None else col
         self.mat = np.zeros(n) if mat is None else mat
+        self.tint = 0.0
         self._orient()
 
     def _orient(self):
@@ -45,6 +48,13 @@ class Mesh:
         shade = 1.0 - ao * (1.0 - t) ** 1.6
         self.col = np.clip(c[None, :] * shade[:, None], 0, 1)
         self.mat = np.full(len(self.pos), float(mat))
+        return self
+
+    def seat(self, part=1, mat=MATTE, ao=0.14):
+        """Painted white with the same shading; the shader multiplies in the colour that the
+        seat's material has for this part (1 shirt, 2 shirt trim, 3 and 4 aprons)."""
+        self.paint("#ffffff", mat, ao)
+        self.tint = float(part)
         return self
 
     def move(self, x=0.0, y=0.0, z=0.0):
@@ -344,6 +354,7 @@ def write_glb(path, root):
             col = np.concatenate([col, np.ones((len(col), 1))], axis=1).astype("<f4")
             uv = np.zeros((len(pos), 2), "<f4")
             uv[:, 0] = np.concatenate([p.mat for p in node.parts])
+            uv[:, 1] = np.concatenate([np.full(len(p.pos), p.tint) for p in node.parts])
             offs, total = [], 0
             for p in node.parts:
                 offs.append(p.idx + total)

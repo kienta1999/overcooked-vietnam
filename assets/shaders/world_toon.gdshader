@@ -5,10 +5,29 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 
 uniform float glow = 1.5;
 uniform float rim_strength = 0.10;
+// Only the cooks' materials set this: UV.y then marks the shirt (1), its trim (2) and two aprons
+// (3, 4), which are white in the model and take a colour from the seat. Colours are sRGB, as the
+// vertex colours are.
+uniform float seat_tint = 0.0;
+uniform vec3 shirt = vec3(1.0);
+uniform vec3 shirt_dark = vec3(1.0);
+uniform vec3 apron_yellow = vec3(1.0);
+uniform vec3 apron_green = vec3(1.0);
 
 void fragment() {
 	// MSAA can extrapolate colours below zero, and pow() of that is NaN.
-	vec3 c = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
+	vec3 base = max(COLOR.rgb, vec3(0.0));
+	int part = int(UV.y * seat_tint + 0.5);
+	if (part == 1) {
+		base *= shirt;
+	} else if (part == 2) {
+		base *= shirt_dark;
+	} else if (part == 3) {
+		base *= apron_yellow;
+	} else if (part == 4) {
+		base *= apron_green;
+	}
+	vec3 c = pow(base, vec3(2.2));
 	int kind = int(UV.x + 0.5);
 	ALBEDO = c;
 	ROUGHNESS = 0.72;

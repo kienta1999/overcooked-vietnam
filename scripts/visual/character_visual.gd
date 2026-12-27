@@ -3,6 +3,7 @@ class_name CharacterVisual extends Node3D
 
 var hand: Marker3D
 
+const LOOKS: int = 8
 const SIZE: float = 1.08
 const THROW_TIME: float = 0.25
 const CATCH_TIME: float = 0.25
@@ -57,11 +58,13 @@ var _body_base: Vector3
 var _head_base: Vector3
 
 
-func _init(index: int = 0, _seat: int = -1) -> void:
+func _init(index: int = 0, seat: int = -1) -> void:
 	hand = Marker3D.new()
 	hand.name = "Hand"
 	hand.position = HAND_REST
-	_rig = ArtLib.model("characters/char_%d" % posmod(index, 4))
+	var look: int = posmod(index, LOOKS)
+	var shirt: int = posmod(look if seat < 0 else seat, ArtLib.SHIRTS.size())
+	_rig = ArtLib.model("characters/char_%d" % look, ArtLib.seat_material(shirt))
 	_rig.scale = Vector3.ONE * SIZE
 	add_child(_rig)
 	add_child(hand)
