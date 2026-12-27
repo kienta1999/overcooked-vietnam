@@ -369,6 +369,67 @@ def s_splash_in(v):
     return mix((0, spray, .3), (.015, plop, 1.0), (.1, fade(bubbles(.24, 6, 320, 800), .01, .06), .35))
 
 
+def edges(y, sec):
+    """Equal power fade in and out, so that pieces played one over the other's tail join up."""
+    n = int(sec * SR)
+    ramp = np.sin(np.linspace(0, np.pi / 2, n))
+    y[:n] *= ramp
+    y[-n:] *= ramp[::-1]
+    return y
+
+
+def crackles(sec, count, lo, hi):
+    """Small dry snaps scattered over `sec` seconds, most of them quiet."""
+    y = np.zeros(int(sec * SR))
+    for _ in range(count):
+        d = rng.uniform(0.004, 0.016)
+        snap = noise(d, lo, hi * rng.uniform(0.6, 1.0)) * env(d, 0.0004, 380)
+        i = rng.integers(0, len(y) - len(snap))
+        y[i:i + len(snap)] += snap * rng.uniform(0.15, 1.0) ** 2
+    return y
+
+
+@own_rng(2201)
+def s_fire_start(v):
+    """Whoomp: the air catching, a soft thump under it, then the first crackles."""
+    d = 0.8
+    x = t(d)
+    body = noise(d, 60, 420 + 90 * v) * np.minimum(1, x / .11) ** 2 * np.exp(-np.maximum(x - .11, 0) * 6.5)
+    air = noise(d, 500, 2600) * np.exp(-((x - .12) / .09) ** 2)
+    thump = sine(glide(120 + 14 * v, 48, .3), .3) * env(.3, .02, 10)
+    return mix((0, fade(body, .005, .08), .9), (0, fade(air, .005, .05), .28), (.04, thump, .7),
+               (.16, crackles(.6, 16, 900, 6000), .45))
+
+
+@own_rng(2210)
+def s_fire_loop(v):
+    """About a second of a small fire: a low breathing roar and crackles. Repeated while it burns."""
+    d = 1.12
+    x = t(d)
+    roar = noise(d, 90, 700) * (0.8 + 0.2 * np.sin(2 * np.pi * (2.6 + 0.4 * v) * x + v))
+    hiss = noise(d, 2000, 6000)
+    return edges(mix((0, roar, .34), (0, hiss, .035), (0, crackles(d, 34, 900, 7000), .95)), .12)
+
+
+@own_rng(2220)
+def s_spray(v):
+    """The hiss of the extinguisher, a little over a quarter of a second."""
+    d = 0.32
+    x = t(d)
+    y = noise(d, 1800 + 200 * v, 8500) * (0.9 + 0.1 * np.sin(2 * np.pi * 31 * x))
+    return edges(y + noise(d, 350, 1500) * .35, .065)
+
+
+@own_rng(2230)
+def s_fire_out(v):
+    """Water on a hot pan: a sizzle that dies away with a few last spits."""
+    d = 0.95
+    x = t(d)
+    y = noise(d, 2200 - 300 * v, 7800) * np.exp(-x * 4.2) * np.minimum(1, x / .015)
+    low = noise(d, 300, 1400) * np.exp(-x * 7) * np.minimum(1, x / .015)
+    return fade(mix((0, y, .8), (0, low, .35), (0, crackles(d, 14, 2000, 8000) * np.exp(-x * 2.5), .5)), .004, .2)
+
+
 SFX = {  # name: (function, variants, peak)
     "chop": (s_chop, 3, .7), "chop_done": (s_chop_done, 1, .6), "boil": (s_boil, 1, .45),
     "sizzle": (s_sizzle, 1, .4), "cook_done": (s_cook_done, 1, .65), "burn_warning": (s_burn_warning, 1, .55),
@@ -384,6 +445,8 @@ SFX = {  # name: (function, variants, peak)
     "scooter_horn": (s_scooter_horn, 1, .55), "scooter_pass": (s_scooter_pass, 2, .5),
     "hit": (s_hit, 3, .72), "boat_dock": (s_boat_dock, 2, .5),
     "throw": (s_throw, 3, .5), "catch": (s_catch, 2, .55), "land": (s_land, 3, .55), "splash_in": (s_splash_in, 2, .55),
+    "fire_start": (s_fire_start, 2, .6), "fire_loop": (s_fire_loop, 3, .34), "spray": (s_spray, 3, .28),
+    "fire_out": (s_fire_out, 2, .45),
 }
 
 
