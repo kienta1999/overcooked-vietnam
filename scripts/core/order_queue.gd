@@ -13,6 +13,8 @@ var orders: Array[Order] = []
 var book: RecipeBook
 var interval: float = 0.0
 var patience_scale: float = 1.0
+## Set on a boss level: no arrival clock, tickets come as the boss wants dishes.
+var boss: BossFight = null
 ## Serves of the first order in a row, 0..combo_max, and all of them in this run.
 var combo: int = 0
 var in_order: int = 0
@@ -67,10 +69,15 @@ func tick(delta: float) -> void:
 			orders.remove_at(i)
 			var before: int = combo
 			combo = 0
+			if boss != null:
+				boss.expired(o.course)
 			order_expired.emit(o)
 			_tell_combo(before)
 		else:
 			i += 1
+	if boss != null:
+		_tick_boss(delta)
+		return
 	if _started and orders.is_empty():
 		_next_in = minf(_next_in, GameData.num("empty_queue_delay"))
 	_next_in -= delta
@@ -78,6 +85,23 @@ func tick(delta: float) -> void:
 		_add(_pick())
 		_started = true
 		_next_in = interval
+
+
+func set_boss(fight: BossFight) -> void:
+	boss = fight
+	_next_in = BossFight.ARRIVAL
+
+
+func _tick_boss(delta: float) -> void:
+	if orders.size() >= boss.wanted_open():
+		_next_in = BossFight.ARRIVAL
+		return
+	_next_in -= delta
+	if _next_in <= EPS:
+		_next_in = BossFight.ARRIVAL
+		var course: int = boss.take_ticket()
+		_weights = boss.dishes_of(course)
+		_add(_pick(), course)
 
 
 ## The factor the last serve in order got, 1 when the run is broken.
@@ -120,10 +144,11 @@ static func tip_for(price: int, ratio: float) -> int:
 	return 0
 
 
-func _add(recipe_id: String) -> void:
+func _add(recipe_id: String, course: int = 0) -> void:
 	_repeat = _repeat + 1 if recipe_id == _last else 1
 	_last = recipe_id
 	var o := Order.new(recipe_id, book.patience(recipe_id) * patience_scale, _next_uid)
+	o.course = course
 	_next_uid += 1
 	orders.append(o)
 	order_added.emit(o)

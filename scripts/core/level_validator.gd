@@ -49,6 +49,7 @@ static func validate(level: LevelConfig, book: RecipeBook = null) -> Array[Strin
 	_check_starts(level, errors)
 	_check_hazard(level, errors)
 	_check_needs(level, book, codes, errors)
+	_check_boss(level, errors)
 	return errors
 
 
@@ -160,3 +161,32 @@ static func _check_needs(level: LevelConfig, book: RecipeBook, codes: Dictionary
 	for code: String in need:
 		if not codes.has(code):
 			errors.append("missing '%s' (%s)" % [code, need[code]])
+
+
+static func _check_boss(level: LevelConfig, errors: Array[String]) -> void:
+	if level.boss.is_empty():
+		return
+	for key: String in ["need", "open", "star_left"]:
+		if (level.boss.get(key, []) as Array).size() != 4:
+			errors.append("boss '%s' needs four entries" % key)
+	var courses: Array = level.boss.get("courses", [])
+	if courses.size() != 3:
+		errors.append("boss needs three courses")
+	var layout: String = "".join(level.layout)
+	if not layout.contains("M"):
+		errors.append("boss without an extinguisher stand 'M'")
+	var share: float = 0.0
+	for course: Dictionary in courses:
+		share += float(course.share)
+		for id: String in course.dishes:
+			if not level.weights.has(id):
+				errors.append("boss dish %s has no weight" % id)
+		for attack: String in course.attacks:
+			if not BossFight.ATTACKS.has(StringName(attack)):
+				errors.append("unknown attack '%s'" % attack)
+			elif attack in ["train", "scooter"] and not (layout.contains("=") and level.hazard.get("passes", {}).has(attack)):
+				errors.append("%s without a lane '=' and its pass" % attack)
+			elif attack == "leak" and layout.count("~") < 4:
+				errors.append("leak needs four '~'")
+	if absf(share - 1.0) > 0.001:
+		errors.append("boss shares sum to %s, not 1" % share)

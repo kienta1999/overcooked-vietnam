@@ -31,6 +31,12 @@ func add_expired(price: int) -> void:
 ## by the time it arrives (see `starts` in the level). `star_players` corrects it for the number
 ## of cooks: one cook gets new orders early whenever the queue is empty, four get in each other's way.
 static func star_thresholds(level: LevelConfig, player_count: int) -> Array[int]:
+	# A boss level gives stars for the seconds left, not for money.
+	if not level.boss.is_empty():
+		var left: Array[int] = []
+		for t: Variant in level.boss.star_left[clampi(player_count, 1, 4) - 1]:
+			left.append(int(t))
+		return left
 	var book := RecipeBook.load_default()
 	var interval: float = OrderQueue.interval_for(level, player_count)
 	var count: int = floori((level.duration - GameData.num("star_margin")) / interval + 0.000001)
