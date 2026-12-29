@@ -8,7 +8,7 @@ const POOL_SIZE := 16
 const REPEAT_MS := 70
 const STEADY: Array[StringName] = [&"countdown", &"go", &"time_low", &"finish", &"star", &"cook_done",
 	&"order_new", &"order_expired", &"ui_ok", &"ui_back", &"train_horn", &"train_pass", &"boat_dock",
-	&"combo_up", &"combo_lost"]
+	&"combo_up", &"combo_lost", &"ogre_roar", &"ogre_full", &"ogre_sad"]
 const URGENT_PITCH := 1.12
 const MUSIC_DB := -6.0
 
@@ -68,7 +68,7 @@ func play(sfx_name: StringName, _at: Vector3 = Vector3.INF) -> void:
 	player.play()
 
 
-## &"menu", &"day", &"night", or &"" to stop. Asking for the playing track does nothing.
+## &"menu", &"day", &"night", &"boss", or &"" to stop. Asking for the playing track does nothing.
 func play_music(track: StringName) -> void:
 	set_music_urgent(false)
 	if track == _track:

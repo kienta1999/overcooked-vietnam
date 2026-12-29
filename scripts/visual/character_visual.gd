@@ -62,6 +62,8 @@ func _init(index: int = 0, seat: int = -1) -> void:
 	hand = Marker3D.new()
 	hand.name = "Hand"
 	hand.position = HAND_REST
+	# the boss keeps its eyes on whoever carries something
+	add_to_group(&"cook_visuals")
 	var look: int = posmod(index, LOOKS)
 	var shirt: int = posmod(look if seat < 0 else seat, ArtLib.SHIRTS.size())
 	_rig = ArtLib.model("characters/char_%d" % look, ArtLib.seat_material(shirt))
@@ -104,6 +106,10 @@ func set_action(a: StringName) -> void:
 
 func set_carrying(on: bool) -> void:
 	_carrying = on
+
+
+func is_carrying() -> bool:
+	return _carrying
 
 
 func play_dash() -> void:
