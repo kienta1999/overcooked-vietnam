@@ -272,6 +272,12 @@ func _lie(delta: float) -> void:
 	position.y = sin(clampf(done, 0.0, 1.0) * PI) * THROW_HEIGHT
 
 
+## Puts a cook that is in the air after a hit down at once.
+func settle() -> void:
+	if stun_left > 0.0:
+		position = _thrown_to
+
+
 ## Stops moving, used when the level ends.
 func halt() -> void:
 	cancel_aim()

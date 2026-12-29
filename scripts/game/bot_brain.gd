@@ -15,6 +15,8 @@ const LOOK_AHEAD: float = 0.45
 const THROW_HOLD: float = 0.25
 ## A fire this close is sprayed from where the bot stands.
 const SPRAY_FROM: float = 2.0
+## How far outside a slam ring a bot wants to be.
+const DODGE_MARGIN: float = 0.15
 
 var director: BotDirector
 var player: Player
@@ -37,6 +39,10 @@ var _throw_to: Station = null
 var _throw_left: float = 0.0
 ## Our item in the air.
 var _sent: ItemState = null
+## A slow bot (see BotDirector.pause): time still to stand, and what it last did.
+var _rest: float = 0.0
+var _held_was: String = ""
+var _action_was: StringName = &""
 
 
 func _init(p_director: BotDirector, p_player: Player) -> void:
@@ -58,6 +64,14 @@ func think(delta: float) -> void:
 		_throw_to = null
 		_flee(hazards)
 		return
+	var boss: Boss = director.session.boss
+	if boss != null and director.dodges and player.stun_left <= 0.0 and boss.danger(player.position, DODGE_MARGIN):
+		player.cancel_aim()
+		_throw_to = null
+		_dodge(boss)
+		return
+	if director.pause > 0.0 and _resting(delta):
+		return
 	var here: Vector2i = director.session.tile_at(player.position)
 	var was: int = crossing
 	crossing = 0
@@ -68,6 +82,8 @@ func think(delta: float) -> void:
 		crossing_row = here.y
 	if hazards != null and hazards.closed():
 		_hold_back(hazards)
+	if boss != null and director.dodges:
+		_keep_out(boss)
 
 
 func _act(delta: float) -> void:
@@ -246,6 +262,55 @@ func _hold_back(hazards: Hazards) -> void:
 		player.input.move.x = 0.0
 	else:
 		player.input.move.y = 0.0
+
+
+## Just did something: a slow bot takes its time before the next step.
+func _resting(delta: float) -> bool:
+	var now: String = Station.visual_key(player.held)
+	if now != _held_was or (_action_was != &"" and player.action == &""):
+		_rest = director.pause
+	_held_was = now
+	_action_was = player.action
+	_rest -= delta
+	return _rest > 0.0
+
+
+## Out of a slam ring, to the nearest tile outside all of them.
+func _dodge(boss: Boss) -> void:
+	var session: GameSession = director.session
+	var level: LevelConfig = session.level
+	var here: Vector2i = session.tile_at(player.position)
+	var came: Dictionary = {here: here}
+	var todo: Array[Vector2i] = [here]
+	var i: int = 0
+	while i < todo.size():
+		var t: Vector2i = todo[i]
+		i += 1
+		var closed: bool = session.hazards != null and session.hazards.closed() and session.hazards.lane_tiles.has(t)
+		if not closed and not boss.danger(level.tile_position(t.x, t.y), DODGE_MARGIN):
+			while came[t] != here and t != here:
+				t = came[t]
+			var to: Vector3 = level.tile_position(t.x, t.y) - player.position
+			player.input.move = Vector2(to.x, to.z).normalized()
+			break
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = t + d
+			if not came.has(n) and n.x >= 0 and n.y >= 0 and n.x < level.size().x and n.y < level.size().y \
+					and LevelValidator.is_floor(level.layout[n.y][n.x]):
+				came[n] = t
+				todo.append(n)
+	_wiggle = 0.0
+	_stuck = 0.0
+	_approach = Vector2i(-1, -1)
+
+
+## Whatever the bot wanted to do, it does not walk into a slam ring.
+func _keep_out(boss: Boss) -> void:
+	var move: Vector2 = player.input.move
+	if move != Vector2.ZERO and boss.danger(player.position + Vector3(move.x, 0.0, move.y) * LOOK_AHEAD, DODGE_MARGIN):
+		player.input.move = Vector2.ZERO
+		waiting = true
+		_stuck = 0.0
 
 
 ## Claims the bridge before stepping on it, or stands clear while it is used the other way.

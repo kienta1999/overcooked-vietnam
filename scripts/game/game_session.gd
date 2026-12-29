@@ -12,6 +12,8 @@ enum Phase { COUNTDOWN, PLAYING, DONE }
 
 const COUNTDOWN_TIME: float = 3.0
 const TIME_LOW_AT: float = 30.0
+## On a boss level `finished` waits, so that the end can be seen.
+const END_TIME: float = 2.5
 ## Two cooks are normally 0.7 m apart or more.
 const PART_BELOW: float = 0.2
 const PART_STEP: float = 0.02
@@ -26,6 +28,8 @@ var hazards: Hazards = null
 ## Fire and the extinguisher, null on levels without a stand.
 var fires: Fires = null
 var time_left: float = 0.0
+## The boss of the last level, null on other levels.
+var boss: Boss = null
 ## People at the table. Every rule that scales with the number of players uses this;
 ## `players` holds the cooks, two of them for one person playing a duo.
 var player_count: int = 1
@@ -59,6 +63,8 @@ var _count_shown: int = 4
 var _low_said: bool = false
 var _combo: int = 0
 var _offset := Vector2.ZERO
+var _end_left: float = 0.0
+var _end_result: Dictionary = {}
 
 
 static func create(level_id: String, slots: Array[PlayerSlot], rng_seed: int = 0) -> GameSession:
@@ -117,6 +123,12 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 		hazards.setup(self)
 		add_child(hazards)
 
+	if not level.boss.is_empty():
+		boss = Boss.new()
+		boss.setup(self, rng_seed)
+		add_child(boss)
+		queue.set_boss(boss.fight)
+
 	camera = KitchenCamera.new()
 	camera.setup(level.size(), Vector3.INF if level.boss.is_empty() else level.boss_seat())
 	add_child(camera)
@@ -166,6 +178,7 @@ func _is_walkable(at: Vector3) -> bool:
 
 func step(delta: float) -> void:
 	if phase == Phase.DONE:
+		_step_end(delta)
 		return
 	tick_count += 1
 	if phase == Phase.COUNTDOWN:
@@ -177,8 +190,13 @@ func step(delta: float) -> void:
 		p.input.update(delta)
 		p.tick(delta)
 	_part_players()
+	if boss != null and boss.fight.won:
+		_finish()
+		return
 	_step_flying(delta)
 	events.tick(delta)
+	if boss != null:
+		boss.tick(delta)
 	if hazards != null:
 		hazards.tick(delta)
 	for s: Station in stations:
@@ -197,7 +215,7 @@ func step(delta: float) -> void:
 
 
 func result() -> Dictionary:
-	return {
+	var out: Dictionary = {
 		"level_id": level.id,
 		"money": score.money,
 		"stars": score.stars(),
@@ -208,6 +226,11 @@ func result() -> Dictionary:
 		"in_order": queue.in_order,
 		"players": player_count,
 	}
+	if boss != null:
+		out.stars = boss.fight.stars(time_left)
+		out["boss"] = {"fed": boss.fight.fed, "need": boss.fight.need, "left": time_left,
+				"star_left": boss.fight.star_left(), "won": boss.fight.won}
+	return out
 
 
 func sound(sfx_name: StringName, at: Vector3) -> void:
@@ -222,6 +245,20 @@ func deny(player: Player) -> void:
 	sound(&"deny", player.position)
 	if player.slot.device >= 0:
 		PlayerManager.rumble(player.slot.device, 0.4, 0.0, 0.12)
+
+
+## A cook is knocked out by a train, a scooter or the boss, and comes down at `to`.
+func hit_cook(p: Player, to: Vector3) -> void:
+	var lost: RefCounted = p.knock_out(to)
+	# The vessel comes back dirty, so none is ever lost.
+	if lost is DishState:
+		dish_served((lost as DishState).vessel)
+	elif lost is Extinguisher:
+		fires.send_home()
+	sound(&"hit", p.position)
+	effect(&"poof", p.position + Vector3(0, 0.8, 0))
+	if p.slot.device >= 0:
+		PlayerManager.rumble(p.slot.device, 0.8, 0.8, 0.4)
 
 
 func tile_at(pos: Vector3) -> Vector2i:
@@ -394,7 +431,23 @@ func _finish() -> void:
 		if int(r.stars) > 0:
 			p.visual.cheer()
 	sound(&"finish", Vector3.ZERO)
-	finished.emit(r)
+	if boss == null:
+		finished.emit(r)
+		return
+	for p: Player in players:
+		p.settle()
+	boss.finish()
+	_end_result = r
+	_end_left = END_TIME
+
+
+func _step_end(delta: float) -> void:
+	if _end_left <= 0.0:
+		return
+	_end_left -= delta
+	if _end_left <= 0.0001:
+		_end_left = 0.0
+		finished.emit(_end_result)
 
 
 func _update_stack_labels() -> void:
@@ -412,6 +465,8 @@ func _on_order_added(_order: Order) -> void:
 
 func _on_order_served(_order: Order, price: int, tip: int) -> void:
 	score.add_sale(price, tip)
+	if boss != null:
+		boss.fed()
 
 
 func _on_combo_changed(combo: int) -> void:
@@ -425,6 +480,8 @@ func _on_combo_changed(combo: int) -> void:
 func _on_order_expired(order: Order) -> void:
 	score.add_expired(book.price(order.recipe_id))
 	sound(&"order_expired", Vector3.ZERO)
+	if boss != null:
+		boss.angry()
 
 
 func _on_event_warning(event_id: StringName) -> void:

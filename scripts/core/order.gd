@@ -5,6 +5,8 @@ var recipe_id: String
 var time_left: float
 var time_total: float
 var uid: int
+## Course of the boss level the ticket belongs to.
+var course: int = 0
 
 
 func _init(p_recipe: String = "", p_time: float = 0.0, p_uid: int = 0) -> void:

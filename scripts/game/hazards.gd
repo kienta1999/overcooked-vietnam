@@ -43,6 +43,11 @@ func setup(p_session: GameSession) -> void:
 	lane.finished.connect(_on_finished)
 
 
+## A pass the boss asks for.
+func call_pass(kind: StringName) -> void:
+	lane.call_pass(kind, session.level.hazard.passes[String(kind)])
+
+
 ## A pass is announced or running: the lane is not safe to be on.
 func closed() -> bool:
 	return lane.state != &"idle"
@@ -122,27 +127,19 @@ func _hit(p: Player) -> void:
 		if q != p and q.stun_left > 0.0:
 			taken.append(q.landing_tile())
 	var safe: Vector2i = safe_tile(p.position, taken)
-	var lost: RefCounted = p.knock_out(session.level.tile_position(safe.x, safe.y))
-	# The vessel comes back dirty, so none is ever lost.
-	if lost is DishState:
-		session.dish_served((lost as DishState).vessel)
-	elif lost is Extinguisher:
-		session.fires.send_home()
-	session.sound(&"hit", p.position)
-	session.effect(&"poof", p.position + Vector3(0, 0.8, 0))
-	if p.slot.device >= 0:
-		PlayerManager.rumble(p.slot.device, 0.8, 0.8, 0.4)
+	session.hit_cook(p, session.level.tile_position(safe.x, safe.y))
 
 
 func _place_models() -> void:
 	var at: Array[float] = lane.positions()
 	for i: int in _models.size():
 		var a: float = at[i] - lane.lane_length / 2.0
-		_models[i].position = Vector3(center, 0.0, a) if vertical else Vector3(a, 0.0, center)
+		var across: float = center + (i - 0.5 if lane.abreast else 0.0)
+		_models[i].position = Vector3(across, 0.0, a) if vertical else Vector3(a, 0.0, across)
 
 
 func _banner() -> bool:
-	return lane.kind == &"train" or lane.pass_index < SCOOTER_BANNERS
+	return lane.called or lane.kind == &"train" or lane.pass_index < SCOOTER_BANNERS
 
 
 func _show_state() -> void:

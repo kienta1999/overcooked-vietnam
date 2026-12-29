@@ -21,7 +21,12 @@ var length: float = 1.0
 var lane_length: float = 0.0
 var every: float = 0.0
 var elapsed: float = 0.0
+## No timetable of its own: passes come from call_pass().
+var called: bool = false
+## The vehicles drive side by side instead of one behind the other.
+var abreast: bool = false
 
+var _scooters: int = 0
 var _warning: float = 0.0
 var _speed: float = 1.0
 var _total: float = 0.0
@@ -34,6 +39,15 @@ var _gap: float = GameData.num("scooter_pair_gap")
 func setup(cfg: Dictionary, p_lane_length: float, players: int, total: float = 0.0) -> void:
 	kind = StringName(String(cfg.id))
 	lane_length = p_lane_length
+	called = bool(cfg.get("called", false))
+	if called:
+		every = INF
+		_next_at = INF
+		_total = 0.0
+		elapsed = 0.0
+		state = &"idle"
+		pass_index = -1
+		return
 	length = float(cfg.length)
 	_speed = float(cfg.speed)
 	_warning = float(cfg.warning)
@@ -45,6 +59,31 @@ func setup(cfg: Dictionary, p_lane_length: float, players: int, total: float = 0
 	pass_index = -1
 	direction = 1
 	count = 1
+
+
+## One pass now: a train, or two scooters side by side.
+func call_pass(p_kind: StringName, cfg: Dictionary) -> void:
+	kind = p_kind
+	length = float(cfg.length)
+	_speed = float(cfg.speed)
+	_warning = float(cfg.warning)
+	_next_at = elapsed + _warning
+	state = &"warning"
+	pass_index += 1
+	abreast = kind == &"scooter"
+	count = 2 if abreast else 1
+	_gap = 0.0
+	direction = 1
+	if abreast:
+		direction = 1 if _scooters % 2 == 0 else -1
+		_scooters += 1
+	warned.emit()
+
+
+## Seconds a called pass takes from starting to leaving.
+func pass_time(p_kind: StringName, cfg: Dictionary) -> float:
+	var train: float = lane_length + 2.0 * _lead + float(cfg.length)
+	return train / float(cfg.speed)
 
 
 func tick(delta: float) -> void:
