@@ -417,3 +417,13 @@ func test_time_over_is_a_loss() -> void:
 	assert_eq(got.size(), 1)
 	assert_false(got[0].boss.won)
 	assert_eq(got[0].stars, 0)
+
+
+func test_the_slam_gets_faster_with_each_course() -> void:
+	var f := BossFight.new()
+	f.setup(LevelConfig.load_level("chan_tinh").boss, 2)
+	var seen: Array[float] = [f.warnings[&"slam"]]
+	f.course_changed.connect(func(_c: int) -> void: seen.append(f.warnings[&"slam"]))
+	while not f.won:
+		f.feed()
+	assert_eq(seen, [2.0, 1.7, 1.4] as Array[float])

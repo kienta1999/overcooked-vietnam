@@ -60,6 +60,7 @@ func setup(cfg: Dictionary, players: int) -> void:
 	_courses = cfg.courses
 	_solo_gap = float(cfg.solo_gap) if _players == 1 else 1.0
 	_wait = float(cfg.first_attack)
+	warnings[&"slam"] = float(_courses[0].slam_warning)
 	starts = [0, 0, 0]
 	var share: float = 0.0
 	for i: int in range(1, 3):
@@ -106,6 +107,7 @@ func feed() -> void:
 	var now: int = course_of(fed)
 	if now > course:
 		course = now
+		warnings[&"slam"] = float(_courses[course].slam_warning)
 		_next = 0
 		_calm = CALM
 		course_changed.emit(course)

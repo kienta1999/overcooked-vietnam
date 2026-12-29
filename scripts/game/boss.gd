@@ -8,7 +8,7 @@ const END_ACT: float = 2.5
 
 var session: GameSession
 var fight := BossFight.new()
-## Slams coming: {"at": Vector3, "left": float}.
+## Slams coming: {"at": Vector3, "left": float, "total": float}.
 var marks: Array[Dictionary] = []
 
 var _ogre: Node3D
@@ -50,7 +50,7 @@ func setup(p_session: GameSession, rng_seed: int) -> void:
 func tick(delta: float) -> void:
 	for i: int in marks.size():
 		marks[i].left = maxf(float(marks[i].left) - delta, 0.0)
-		_rings[i].call(&"set_progress", 1.0 - float(marks[i].left) / float(fight.warnings[&"slam"]))
+		_rings[i].call(&"set_progress", 1.0 - float(marks[i].left) / float(marks[i].total))
 	for b: Dictionary in _breaths:
 		b.left = maxf(float(b.left) - delta, 0.0)
 		(b.node as Node3D).call(&"set_progress", 1.0 - float(b.left) / float(fight.warnings[&"breath"]))
@@ -193,7 +193,7 @@ func _aim_slams(seconds: float) -> void:
 			continue
 		taken.append(tile)
 		var at: Vector3 = session.level.tile_position(tile.x, tile.y)
-		marks.append({"at": at, "left": seconds})
+		marks.append({"at": at, "left": seconds, "total": seconds})
 		var ring: Node3D = BossArt.mark(&"slam", BossFight.SLAM_RADIUS)
 		ring.position = at
 		add_child(ring)

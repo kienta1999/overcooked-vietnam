@@ -23,7 +23,7 @@ keeps the boss in the picture (`KitchenCamera.setup(tiles, seat)`) are already t
 - **Attacks.** One conductor, one attack at a time, so the obstacles never pile up by chance. The first comes at `first_attack` s, the next `gap` s after the last one was
   **over**, times `solo_gap` with one player. The list of the course is played in order, round and round. No random choice of the kind. No attack is warned in the last 3 s before the end.
   - `slam`: the fist comes down on the floor. `slams` spots (never more than there are players), each on the tile where a cook stands when it is warned. The cook being played in a duo, never the resting one.
-    A red ring shows the spot for 2.0 s, then the fist lands: every cook within 1.1 m of the middle is knocked out exactly as by a train (`Player.knock_out`, the vessel comes back dirty,
+    A red ring shows the spot for `slam_warning` (2.0 s, later 1.7 s and 1.4 s; changed after the playtest), then the fist lands: every cook within 1.1 m of the middle is knocked out exactly as by a train (`Player.knock_out`, the vessel comes back dirty,
     the extinguisher goes home, grace afterwards), landing on the nearest free floor tile outside the ring that is not on a closed lane. Food on the floor inside the ring is gone. Counters and what is on them are never harmed.
   - `leak` (14 s) and `blackout` (8 s): the same events as in level 5, warned 2 s before.
   - `train`: one pass, as in Hà Nội. `scooter`: one pass of two scooters side by side, one on each rail, as in Sài Gòn. Both on the lane, with the numbers in `hazard.passes`. Directions as today.
