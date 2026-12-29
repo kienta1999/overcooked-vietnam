@@ -11,6 +11,8 @@ var dishes: Dictionary
 var events: Array
 ## The moving obstacle of the level (train, scooter or boat); empty = none.
 var hazard: Dictionary
+## The boss of the level: what it wants and how it attacks (see BossFight); empty = none.
+var boss: Dictionary
 var layout: PackedStringArray
 
 
@@ -31,12 +33,19 @@ static func load_level(level_id: String) -> LevelConfig:
 	c.dishes = d.dishes
 	c.events = d.events
 	c.hazard = d.get("hazard", {})
+	c.boss = d.get("boss", {})
 	c.layout = PackedStringArray(d.layout as Array)
 	return c
 
 
 func start_of(recipe_id: String) -> float:
 	return float(starts.get(recipe_id, 0.0))
+
+
+## Where the boss sits, on the floor behind the kitchen: over the serving windows, clear of the
+## order tickets in the top left corner.
+func boss_seat() -> Vector3:
+	return Vector3(tile_position(layout[0].find("V"), 0).x + 0.5, 0.0, -size().y / 2.0 - 1.7)
 
 
 func size() -> Vector2i:

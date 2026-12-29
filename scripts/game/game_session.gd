@@ -118,7 +118,7 @@ func _build(level_id: String, slots: Array[PlayerSlot], rng_seed: int) -> void:
 		add_child(hazards)
 
 	camera = KitchenCamera.new()
-	camera.setup(level.size())
+	camera.setup(level.size(), Vector3.INF if level.boss.is_empty() else level.boss_seat())
 	add_child(camera)
 
 

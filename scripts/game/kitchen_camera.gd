@@ -10,11 +10,20 @@ const BOTTOM_MARGIN: float = 0.05
 const SIDE_MARGIN: float = 0.03
 const PROP_HEIGHT: float = 1.6
 
+## Half the width and the height of the boss behind the kitchen.
+const CROWN := Vector2(2.4, 3.4)
+
 var _size := Vector2i(1, 1)
+var _crown: Array[Vector3] = []
 
 
-func setup(tiles: Vector2i) -> void:
+## `seat` is where a boss sits; it has to be in the picture too.
+func setup(tiles: Vector2i, seat: Vector3 = Vector3.INF) -> void:
 	_size = tiles
+	_crown.clear()
+	if seat != Vector3.INF:
+		for side: float in [-CROWN.x, CROWN.x]:
+			_crown.append(seat + Vector3(side, CROWN.y, 0.0))
 	fov = FOV_DEG
 	keep_aspect = Camera3D.KEEP_HEIGHT
 	rotation_degrees = Vector3(-PITCH_DEG, 0, 0)
@@ -29,12 +38,12 @@ func _ready() -> void:
 
 func frame() -> void:
 	var screen: Vector2 = get_viewport().get_visible_rect().size
-	position = solve(_size, screen.x / screen.y)
+	position = solve(_size, screen.x / screen.y, _crown)
 
 
 ## Smallest distance (and vertical shift) at which every corner of the kitchen
 ## box lands inside the margins.
-static func solve(tiles: Vector2i, aspect: float) -> Vector3:
+static func solve(tiles: Vector2i, aspect: float, crown: Array[Vector3] = []) -> Vector3:
 	var view := Basis.from_euler(Vector3(deg_to_rad(-PITCH_DEG), 0, 0))
 	var right: Vector3 = view.x
 	var up: Vector3 = view.y
@@ -45,7 +54,7 @@ static func solve(tiles: Vector2i, aspect: float) -> Vector3:
 	var side: float = tan_v * aspect * (1.0 - 2.0 * SIDE_MARGIN)
 	var hx: float = tiles.x / 2.0
 	var hz: float = tiles.y / 2.0
-	var points: Array[Vector3] = []
+	var points: Array[Vector3] = crown.duplicate()
 	for x: float in [-hx, hx]:
 		for z: float in [-hz, hz]:
 			points.append(Vector3(x, 0.0, z))

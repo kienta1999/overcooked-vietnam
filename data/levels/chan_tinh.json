@@ -1,0 +1,70 @@
+{
+  "id": "chan_tinh",
+  "duration": 270,
+  "interval": 20,
+  "weights": {
+    "pho_khong": 1,
+    "banh_mi_pate": 1,
+    "pho_bo_khong_rau": 2,
+    "banh_mi_cha": 1,
+    "bun_cha_khong_rau": 1,
+    "com_tam_suon": 1,
+    "pho_bo": 3,
+    "bun_cha": 3,
+    "com_tam_suon_trung": 2,
+    "com_tam": 3
+  },
+  "dishes": {
+    "bowl": 4,
+    "plate": 4
+  },
+  "events": [],
+  "hazard": {
+    "id": "train",
+    "called": true, "first": 9999, "every": 9999, "warning": 3.0, "speed": 14, "length": 8,
+    "passes": {
+      "train": {"warning": 3.0, "speed": 14, "length": 8},
+      "scooter": {"warning": 2.0, "speed": 9, "length": 1.8}
+    }
+  },
+  "boss": {
+    "need": [9, 13, 16, 18],
+    "open": [2, 3, 4, 5],
+    "star_left": [[0, 25, 55], [0, 25, 55], [0, 25, 55], [0, 25, 55]],
+    "first_attack": 20,
+    "solo_gap": 1.4,
+    "courses": [
+      {
+        "share": 0.3,
+        "dishes": {"pho_khong": 1, "banh_mi_pate": 1, "pho_bo_khong_rau": 2, "banh_mi_cha": 2},
+        "gap": 20,
+        "slams": 1,
+        "attacks": ["slam", "leak", "slam", "scooter"]
+      },
+      {
+        "share": 0.35,
+        "dishes": {"pho_bo": 2, "bun_cha_khong_rau": 1, "bun_cha": 2, "banh_mi_cha": 1},
+        "gap": 17,
+        "slams": 2,
+        "attacks": ["train", "slam", "blackout", "slam", "leak"]
+      },
+      {
+        "share": 0.35,
+        "dishes": {"com_tam_suon": 1, "com_tam_suon_trung": 2, "com_tam": 2, "pho_bo": 1, "bun_cha": 1},
+        "gap": 14,
+        "slams": 3,
+        "attacks": ["breath", "scooter", "slam", "train", "breath", "slam", "blackout"]
+      }
+    ]
+  },
+  "layout": [
+    "#abhF==CCcTVVmp#",
+    "P....==.....~~.G",
+    "P.1.T==...TT.2.G",
+    "n...T==...TT...G",
+    "N....==...TT...S",
+    "w.3..==..~~..4.A",
+    "r....==..~.....J",
+    "#WUTT==BMDDXedq#"
+  ]
+}
