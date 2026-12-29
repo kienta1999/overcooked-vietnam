@@ -140,3 +140,12 @@ Serving in order, characters, two cooks (details beyond `PLAN_BA_MON.md`):
 - The work a resting cook finishes ends as soon as its station, or what lies on it, changes: it never starts on the next thing.
 - `PlayerManager` keeps the looks and the number of cooks in memory and saves them once, when the lobby is left, because every save re-applies all settings.
 - The HUD reads the combo each frame instead of listening to `combo_changed`, and works with sessions that have none.
+
+## Boss level (details beyond `PLAN_BOSS.md`)
+
+- `BossFight` keeps the one clock of the attacks (warning, then how long it lasts); the leak, the blackout and the lane pass run on their own timers of the same length.
+- A skipped breath (3 or more stations burning) gives way to the next attack in the list at once; a skipped angry breath waits a normal gap.
+- An angry breath that had to wait for another attack is warned as soon as that one is over. It does not move the list of the course on.
+- The blows (which cook, which station) use the session's seed; only the kind of attack is never random.
+- A scooter pass is two abreast, its direction alternating from one scooter pass to the next.
+- Playtest options: `tools/money.tscn -- chan_tinh <players> <seeds> [pause=0.7] [nododge]`.
