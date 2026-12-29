@@ -92,19 +92,54 @@ func in_order_text() -> String:
 	return tr("RESULT_IN_ORDER") % int(result.in_order) if result.has("in_order") else ""
 
 
+## How the feast went; empty on every other level.
+func boss_result() -> Dictionary:
+	return result.get("boss", {})
+
+
+func title_key() -> String:
+	if not boss_result().is_empty():
+		return "RESULT_BOSS_WIN" if bool(boss_result().get("won", false)) else "RESULT_BOSS_LOSE"
+	return "RESULT_WIN" if int(result.get("stars", 0)) > 0 else "RESULT_LOSE"
+
+
+## What each star asks for: money, or on a boss level the time still on the clock.
+func star_text(i: int) -> String:
+	var boss := boss_result()
+	var needs: Array = result.get("thresholds", [0, 0, 0]) if boss.is_empty() else boss.get("star_left", [0, 0, 0])
+	var need := int(needs[i]) if i < needs.size() else 0
+	return UiData.money(need) if boss.is_empty() else clock(need)
+
+
+## Whole seconds, rounded down so that it never shows a star that was not reached.
+static func clock(seconds: float) -> String:
+	var s := int(maxf(seconds, 0.0))
+	return "%d:%02d" % [s / 60, s % 60]
+
+
+## The three lines under the stars, `f` of the way through counting up.
+func rows(f: float) -> Array:
+	var tips: Array = ["RESULT_TIPS", UiData.money(roundi(float(result.get("tips", 0)) * f)), UiStyle.JADE]
+	var boss := boss_result()
+	if not boss.is_empty():
+		var fed := "%d / %d" % [roundi(float(boss.get("fed", 0)) * f), int(boss.get("need", 0))]
+		return [["RESULT_FED", fed, UiStyle.JADE],
+			["RESULT_LEFT", clock(float(boss.get("left", 0.0)) * f), UiStyle.JADE], tips]
+	return [["RESULT_SERVED", str(roundi(float(result.get("served", 0)) * f)), UiStyle.JADE], tips,
+		["RESULT_EXPIRED", str(roundi(float(result.get("expired", 0)) * f)), UiStyle.CHILI]]
+
+
 func _next() -> void:
 	Game.start_level(next_level())
 
 
 func _paint(c: UiCanvas) -> void:
-	var stars := int(result.get("stars", 0))
 	UiStyle.plate(c, Rect2(400, 90, 1120, 910), UiStyle.CREAM, UiStyle.CHILI, 56)
 	UiStyle.plate(c, Rect2(620, 36, 680, 130), UiStyle.CHILI, UiStyle.CREAM, 60, false)
-	UiStyle.text(c, Vector2(960, 100), tr("RESULT_WIN" if stars > 0 else "RESULT_LOSE"), 68, UiStyle.CREAM,
+	UiStyle.text(c, Vector2(960, 100), tr(title_key()), 68, UiStyle.CREAM,
 		UiStyle.title_font(), HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, 610)
 	UiStyle.text(c, Vector2(960, 196), tr(UiData.level_key(str(result.get("level_id", "")))), 40, UiStyle.JADE_DARK,
 		UiStyle.title_font())
-	var thresholds: Array = result.get("thresholds", [0, 0, 0])
 	for i in 3:
 		var at := Vector2(960 + (i - 1) * 250, 356 - (24 if i == 1 else 0))
 		var r := 92.0 if i == 1 else 78.0
@@ -113,22 +148,17 @@ func _paint(c: UiCanvas) -> void:
 			var age := elapsed - (COUNT_TIME + STAR_GAP * i)
 			var pop := 1.0 + 0.5 * maxf(0.0, 1.0 - age * 4.0)
 			UiStyle.star(c, at, r * pop, true)
-		var need := int(thresholds[i]) if i < thresholds.size() else 0
-		UiStyle.text(c, Vector2(at.x, 462), UiData.money(need), 30, UiStyle.MUTED, UiStyle.heavy_font())
+		UiStyle.text(c, Vector2(at.x, 462), star_text(i), 30, UiStyle.MUTED, UiStyle.heavy_font())
 	var f := clampf(elapsed / COUNT_TIME, 0.0, 1.0)
 	f = 1.0 - pow(1.0 - f, 3.0)
-	var rows: Array = [["RESULT_SERVED", "served", false, UiStyle.JADE], ["RESULT_TIPS", "tips", true, UiStyle.JADE],
-		["RESULT_EXPIRED", "expired", false, UiStyle.CHILI]]
 	var y := 525.0
-	for row: Array in rows:
+	for row: Array in rows(f):
 		c.draw_style_box(UiStyle.box(UiStyle.PAPER, Color("cbb98f"), 2, 20), Rect2(520, y - 34, 880, 68))
 		var label := UiStyle.text(c, Vector2(560, y), tr(row[0]), 34, UiStyle.INK, null, HORIZONTAL_ALIGNMENT_LEFT)
-		if row[1] == "served" and not in_order_text().is_empty():
+		if row[0] == "RESULT_SERVED" and not in_order_text().is_empty():
 			UiStyle.text(c, Vector2(560 + label + 22, y + 2), in_order_text(), 26, UiStyle.MUTED, UiStyle.soft_font(),
 				HORIZONTAL_ALIGNMENT_LEFT, 0, UiStyle.INK, 700 - label)
-		var v := roundi(float(result.get(row[1], 0)) * f)
-		UiStyle.text(c, Vector2(1360, y), UiData.money(v) if row[2] else str(v), 44, row[3], UiStyle.title_font(),
-			HORIZONTAL_ALIGNMENT_RIGHT)
+		UiStyle.text(c, Vector2(1360, y), row[1], 44, row[2], UiStyle.title_font(), HORIZONTAL_ALIGNMENT_RIGHT)
 		y += 80.0
 	UiStyle.plate(c, Rect2(520, 752, 880, 112), UiStyle.JADE, UiStyle.CREAM, 34, false)
 	UiStyle.text(c, Vector2(560, 808), tr("RESULT_MONEY"), 44, UiStyle.CREAM, UiStyle.title_font(),

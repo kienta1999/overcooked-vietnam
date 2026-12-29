@@ -5,7 +5,14 @@ const MARGIN := Vector2(58, 34)  # 3 % safe area at 1920x1080
 const TICKET_GAP := 12.0
 const EVENT_KEYS := {&"leak": ["EVENT_LEAK_WARN", "EVENT_LEAK_ON"], &"blackout": ["EVENT_DARK_WARN", "EVENT_DARK_ON"],
 		&"train": ["EVENT_TRAIN_WARN", "EVENT_TRAIN_ON"], &"scooter": ["EVENT_SCOOTER_WARN", "EVENT_SCOOTER_ON"],
-		&"fire": ["EVENT_FIRE_ON", "EVENT_FIRE_ON"]}
+		&"fire": ["EVENT_FIRE_ON", "EVENT_FIRE_ON"],
+		&"slam": ["EVENT_SLAM_WARN", "EVENT_SLAM_WARN"], &"breath": ["EVENT_BREATH_WARN", "EVENT_BREATH_WARN"],
+		&"angry": ["EVENT_ANGRY_ON", "EVENT_ANGRY_ON"], &"course": ["EVENT_COURSE_ON", "EVENT_COURSE_ON"]}
+## How long a warning waits to be taken over; the breath has no event of its own, the fire does.
+const WARNING_TIME := 3.0
+const BREATH_TIME := 2.5
+## The bar of a boss level, top right; no ticket rail of that level reaches it.
+const BOSS_BAR := Vector2(562, 84)
 ## each banner is this tall plus the gap; a fire can run at once with two other events
 const BANNER_STEP := 100.0
 ## The money plate and, beside it, the combo badge: together no wider than the old money plate, so
@@ -29,6 +36,10 @@ var factor := 1
 var lost_factor := 0
 var lost_age := 0.0
 var switch_hint: UiCanvas
+## Only on a boss level, else null.
+var boss_bar: UiCanvas
+## Share of the bar that is filled; it runs after the dishes fed.
+var boss_fill := 0.0
 
 var _root: Control
 var _rail: Control
@@ -36,6 +47,10 @@ var _money: UiCanvas
 var _clock: UiCanvas
 var _center: UiCanvas
 var _banner: UiCanvas
+## A boss level has room for one banner under the bar; the others stand under the tickets.
+var _banner_more: UiCanvas
+var _boss_fed := 0
+var _boss_pop := 0.0
 var _reconnect: UiCanvas
 var _queue: Object
 var _served_recipes: Array[String] = []
@@ -85,6 +100,7 @@ func setup(p_session: Node) -> void:
 	_reconnect.process_mode = Node.PROCESS_MODE_ALWAYS
 	_reconnect.visible = false
 	_root.add_child(_reconnect)
+	_update_boss(0.0)
 	_connect(&"countdown", _on_countdown)
 	_connect(&"event_warning", _on_event_warning)
 	_connect(&"event_changed", _on_event_changed)
@@ -130,10 +146,11 @@ func _process(delta: float) -> void:
 	_update_combo(delta)
 	_update_money(delta)
 	_update_switch_hint()
+	_update_boss(delta)
 	for id: Variant in warnings.keys():
 		var entry: Dictionary = warnings[id]
 		entry.time += delta
-		if not entry.active and entry.time > 3.0:
+		if not entry.active and entry.time > (BREATH_TIME if id == &"breath" else WARNING_TIME):
 			warnings.erase(id)
 	var left := time_left()
 	if left <= 30.0 and left > 0.0 and not _time_low_played:
@@ -193,6 +210,8 @@ func _update_tickets() -> void:
 func _place_banner(rail_end: float) -> void:
 	var clear := rail_end <= _root.size.x - MARGIN.x - _banner.size.x
 	var top := MARGIN.y if clear else MARGIN.y + UiTicket.H + 14.0
+	if boss_bar != null:
+		top = MARGIN.y + BOSS_BAR.y + 12.0
 	var height := _banner.size.y
 	_banner.offset_top = top
 	_banner.offset_bottom = top + height
@@ -416,14 +435,24 @@ func _on_event_warning(id: StringName) -> void:
 
 func _on_event_changed(id: StringName, active: bool) -> void:
 	if active:
+		if id == &"fire":
+			warnings.erase(&"breath")
 		warnings[id] = {"active": true, "time": 0.0}
 	else:
 		warnings.erase(id)
 
 
 func _paint_banner(c: UiCanvas) -> void:
+	_paint_banners(c, banner_order() if boss_bar == null else banner_order().slice(0, 1))
+
+
+func _paint_banner_more(c: UiCanvas) -> void:
+	_paint_banners(c, banner_order().slice(1))
+
+
+func _paint_banners(c: UiCanvas, ids: Array) -> void:
 	var y := 0.0
-	for id: Variant in banner_order():
+	for id: Variant in ids:
 		var entry: Dictionary = warnings[id]
 		var keys: Array = EVENT_KEYS.get(id, ["", ""])
 		var rect := Rect2(0, y, 580, 84)
@@ -441,6 +470,85 @@ func _paint_banner(c: UiCanvas) -> void:
 			UiStyle.CREAM if blink else UiStyle.INK, UiStyle.heavy_font(), HORIZONTAL_ALIGNMENT_CENTER, 0,
 			UiStyle.INK, 460)
 		y += BANNER_STEP
+
+
+## What the boss wants and has had; null on every other level.
+func boss_fight() -> Object:
+	var boss: Variant = session.get("boss")
+	if boss == null:
+		return null
+	var fight: Variant = (boss as Object).get("fight")
+	return fight as Object if fight != null else null
+
+
+func _update_boss(delta: float) -> void:
+	var fight := boss_fight()
+	if fight == null:
+		return
+	if boss_bar == null:
+		boss_bar = _corner(_paint_boss, BOSS_BAR, Vector2(1, 0))
+		_banner_more = _corner(_paint_banner_more, Vector2(580, BANNER_STEP * 3), Vector2(0, 0))
+		_banner_more.offset_top = MARGIN.y + UiTicket.H + 14.0
+		_banner_more.offset_bottom = _banner_more.offset_top + BANNER_STEP * 3
+	var fed := int(fight.get("fed"))
+	if fed > _boss_fed:
+		_boss_pop = 1.0
+	_boss_fed = fed
+	_boss_pop = maxf(_boss_pop - delta * 3.0, 0.0)
+	boss_fill = move_toward(boss_fill, _boss_share(fight, fed), delta * 0.5)
+	# Once it is over nothing is coming any more, and the ogre is to be seen.
+	if bool(fight.get("won")) or time_left() <= 0.0:
+		warnings.clear()
+
+
+func _boss_share(fight: Object, dishes: int) -> float:
+	return clampf(float(dishes) / maxf(float(fight.get("need")), 1.0), 0.0, 1.0)
+
+
+func boss_text() -> String:
+	var fight := boss_fight()
+	return "" if fight == null else "%d / %d" % [int(fight.get("fed")), int(fight.get("need"))]
+
+
+## Where the courses change, as shares of the bar.
+func boss_notches() -> Array[float]:
+	var out: Array[float] = []
+	var fight := boss_fight()
+	if fight == null:
+		return out
+	var starts: Variant = fight.get("starts")
+	if starts is Array:
+		for at: Variant in starts as Array:
+			if int(at) > 0 and int(at) < int(fight.get("need")):
+				out.append(_boss_share(fight, int(at)))
+	return out
+
+
+func _paint_boss(c: UiCanvas) -> void:
+	var fight := boss_fight()
+	if fight == null:
+		return
+	var angry := warnings.has(&"angry")
+	c.draw_style_box(UiStyle.box(Color("ffd9cc") if angry else UiStyle.CREAM, UiStyle.INK, 5, 34, 8),
+		Rect2(Vector2.ZERO, BOSS_BAR))
+	var bar := Rect2(108, 24, 300, 38)
+	c.draw_style_box(UiStyle.box(Color("d8c8a6"), UiStyle.INK, 4, 14), bar)
+	if boss_fill > 0.0:
+		var fill := Rect2(bar.position, Vector2(bar.size.x * boss_fill, bar.size.y))
+		c.draw_style_box(UiStyle.box(UiStyle.JADE if boss_fill >= 1.0 else Color("e8791f"), UiStyle.INK, 4, 14),
+			Rect2(fill.position, Vector2(maxf(fill.size.x, 28.0), fill.size.y)))
+		c.draw_line(fill.position + Vector2(12, 11), fill.position + Vector2(maxf(fill.size.x - 12.0, 16.0), 11),
+			Color(1, 1, 1, 0.35), 6, true)
+	for share: float in boss_notches():
+		var x := bar.position.x + bar.size.x * share
+		c.draw_line(Vector2(x, bar.position.y - 8), Vector2(x, bar.end.y + 8), UiStyle.INK, 8, true)
+		c.draw_line(Vector2(x, bar.position.y - 5), Vector2(x, bar.end.y + 5), UiStyle.CREAM, 3, true)
+	var size := int(44 * (1.0 + sin(_boss_pop * PI) * 0.2))
+	UiStyle.text(c, Vector2(484, 42), boss_text(), size, UiStyle.INK, UiStyle.title_font(),
+		HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, 126)
+	var shake := Vector2(sin(c.time * 47.0) * 5.0, cos(c.time * 61.0) * 3.0) if angry else Vector2.ZERO
+	UiOgre.face(c, Vector2(52, 46) + shake, 37.0 * (1.0 + sin(_boss_pop * PI) * 0.15),
+		_boss_share(fight, int(fight.get("fed"))), angry)
 
 
 ## The events shown, top to bottom: a fire first, it is the one to act on.

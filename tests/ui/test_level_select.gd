@@ -1,5 +1,5 @@
 extends "res://tests/ui/ui_test.gd"
-## The scrolling street of ten shops.
+## The scrolling street of ten shops and the boss.
 
 
 func _open() -> UiLevelSelect:
@@ -44,20 +44,20 @@ func _click(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 		await send(e)
 
 
-func test_ten_cards_do_not_overlap() -> void:
+func test_eleven_cards_do_not_overlap() -> void:
 	var select := await _open()
-	assert_eq(select.cards.size(), 10)
-	for i in 10:
-		for j in range(i + 1, 10):
+	assert_eq(select.cards.size(), 11)
+	for i in 11:
+		for j in range(i + 1, 11):
 			var a := Rect2(select.cards[i].position, select.cards[i].size)
 			assert_false(a.intersects(Rect2(select.cards[j].position, select.cards[j].size)), "%d %d" % [i, j])
 
 
-func test_pad_and_keys_walk_all_ten_with_focus_on_screen() -> void:
+func test_pad_and_keys_walk_all_eleven_with_focus_on_screen() -> void:
 	var select := await _open()
 	assert_eq(_number(select), 1)
 	_assert_on_screen(select, "open")
-	for n in range(2, 11):
+	for n in range(2, 12):
 		await pad(JOY_BUTTON_DPAD_RIGHT)
 		assert_eq(_number(select), n)
 		_assert_on_screen(select, "pad right")
@@ -66,9 +66,9 @@ func test_pad_and_keys_walk_all_ten_with_focus_on_screen() -> void:
 	assert_eq(_number(select), 1, "wraps to the start")
 	_assert_on_screen(select, "wrap forward")
 	await key(KEY_A)
-	assert_eq(_number(select), 10, "wraps to the end")
+	assert_eq(_number(select), 11, "wraps to the end")
 	_assert_on_screen(select, "wrap back")
-	for n in range(9, 0, -1):
+	for n in range(10, 0, -1):
 		await key(KEY_LEFT)
 		assert_eq(_number(select), n)
 		_assert_on_screen(select, "key left")
@@ -132,17 +132,17 @@ func test_wheel_and_arrows_stop_at_the_ends() -> void:
 	var middle := _point_at(select.stage, Vector2(960, 870))
 	await _click(middle, MOUSE_BUTTON_WHEEL_UP)
 	assert_eq(_number(select), 1)
-	for i in 12:
+	for i in 13:
 		await get_tree().create_timer(0.1).timeout
 		await _click(middle, MOUSE_BUTTON_WHEEL_DOWN)
 		_assert_on_screen(select, "wheel")
-	assert_eq(_number(select), 10)
+	assert_eq(_number(select), 11)
 	await frames(2)
 	await get_tree().create_timer(0.8).timeout
 	assert_false(select.next_button.visible)
 	assert_true(select.prev_button.visible)
 	await _click(_point_at(select.prev_button, select.prev_button.size / 2.0))
-	assert_eq(_number(select), 9)
+	assert_eq(_number(select), 10)
 
 
 func test_card_shows_the_fullest_version_of_each_dish() -> void:
@@ -154,7 +154,7 @@ func test_card_shows_the_fullest_version_of_each_dish() -> void:
 func test_scenery_is_not_culled_when_scrolled() -> void:
 	var select := await _open()
 	var scenery := select.street.get_child(0) as UiStreet
-	for i in 10:
+	for i in 11:
 		var view := Rect2(Vector2.ZERO, select.get_viewport_rect().size)
 		assert_true(scenery.get_global_rect().encloses(view), "shop %d: %s in %s" % [i + 1, view, scenery.get_global_rect()])
 		await pad(JOY_BUTTON_DPAD_RIGHT)

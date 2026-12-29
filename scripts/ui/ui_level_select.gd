@@ -12,6 +12,8 @@ const ROAD_DROP := 40.0
 ## A card is on screen when it is at least this far inside the stage.
 const EDGE := 12.0
 const HOOD_LEVELS := 5
+## Width between the arrows that the strip of dots may take.
+const STRIP_ROOM := 1010.0
 ## level id that opens a region -> name of the region
 const REGIONS := {"ha_noi": "REGION_NORTH", "hue": "REGION_CENTRAL", "sai_gon": "REGION_SOUTH"}
 
@@ -22,6 +24,8 @@ var prev_button: Button
 var next_button: Button
 ## Distance the street has moved left, in stage pixels.
 var scroll := 0.0
+## Where the plate of the dots was drawn last.
+var strip_plate := Rect2()
 
 var _strip: UiCanvas
 var _last_card: UiLevelCard
@@ -51,6 +55,8 @@ func build() -> void:
 			boards.append(["SELECT_JOURNEY", UiStyle.CHILI])
 		if REGIONS.has(ids[i]):
 			boards.append([REGIONS[ids[i]], _region_colour(ids[i])])
+		if UiData.is_boss(ids[i]):
+			boards.append(["SELECT_FINALE", Color("5b2f63")])
 		if not boards.is_empty():
 			# centre of the space between the two cards
 			_signs.append({"x": x - (CARD_STEP - UiLevelCard.W) / 2.0 + SIGN_GAP / 2.0, "boards": boards})
@@ -253,32 +259,44 @@ func _paint_title(c: UiCanvas) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, 600)
 
 
-## Ten dots in two named halves: where you are on the street and how much more there is.
+## A dot per shop in two named halves, the boss a little apart at the end: where you are on the
+## street and how much more there is.
 func _paint_strip(c: UiCanvas) -> void:
-	var step_x := 46.0
 	var half_gap := 70.0
+	var boss_gap := 16.0
 	var count := cards.size()
-	var width := step_x * (count - 1) + half_gap
-	var x0 := 960.0 - width / 2.0
 	var labels := [tr("SELECT_HOOD"), tr("SELECT_JOURNEY")]
 	var font := UiStyle.heavy_font()
 	var lw: float = maxf(font.get_string_size(labels[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x,
 		font.get_string_size(labels[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x)
-	c.draw_style_box(UiStyle.box(UiStyle.CREAM, UiStyle.INK, 4, 32, 6),
-		Rect2(x0 - lw - 60, 6, width + (lw + 60) * 2.0, 64))
+	var bosses := cards.filter(func(card: UiLevelCard) -> bool: return card.boss).size()
+	var extra := half_gap + boss_gap * bosses
+	# the plate has to stay between the two arrows
+	var step_x := minf(46.0, (STRIP_ROOM - (lw + 60.0) * 2.0 - extra) / (count - 1))
+	var width := step_x * (count - 1) + extra
+	var x0 := 960.0 - width / 2.0
+	strip_plate = Rect2(x0 - lw - 60, 6, width + (lw + 60) * 2.0, 64)
+	c.draw_style_box(UiStyle.box(UiStyle.CREAM, UiStyle.INK, 4, 32, 6), strip_plate)
 	UiStyle.text(c, Vector2(x0 - 34, 38), labels[0], 26, UiStyle.JADE_DARK, font, HORIZONTAL_ALIGNMENT_RIGHT)
 	UiStyle.text(c, Vector2(x0 + width + 34, 38), labels[1], 26, UiStyle.CHILI_DARK, font,
 		HORIZONTAL_ALIGNMENT_LEFT)
-	c.draw_line(Vector2(960, 20), Vector2(960, 56), Color("cbb98f"), 4)
+	c.draw_line(Vector2(x0 + step_x * (HOOD_LEVELS - 1) + (step_x + half_gap) / 2.0, 20),
+		Vector2(x0 + step_x * (HOOD_LEVELS - 1) + (step_x + half_gap) / 2.0, 56), Color("cbb98f"), 4)
 	for i in count:
-		var at := Vector2(x0 + i * step_x + (half_gap if i >= HOOD_LEVELS else 0.0), 38)
 		var card := cards[i]
+		var at := Vector2(x0 + i * step_x + (half_gap if i >= HOOD_LEVELS else 0.0) + (boss_gap if card.boss else 0.0), 38)
 		var here := card == focused()
 		var seen := is_card_visible(card)
 		var fill := UiStyle.MUSTARD if SaveManager.best_stars(card.level_id) > 0 else \
 			(UiStyle.PAPER if card.unlocked else Color("cdbd9c"))
-		var r := 19.0 if here else 13.0
+		if card.boss and SaveManager.best_stars(card.level_id) == 0:
+			fill = Color("33264a")
+		var r := 19.0 if here else (16.0 if card.boss else 13.0)
 		c.draw_circle(at, r, UiStyle.CHILI if here else fill, true, -1.0, true)
 		c.draw_arc(at, r, 0, TAU, 32, UiStyle.INK if seen else UiStyle.MUTED, 4.0 if seen else 2.0, true)
 		if here:
 			UiStyle.text(c, at, str(card.number), 24, UiStyle.CREAM, UiStyle.title_font())
+		elif card.boss:
+			for side: float in [-1.0, 1.0]:
+				c.draw_circle(at + Vector2(side * 6.0, 1), 4.0, Color("ffd75e"), true, -1.0, true)
+				c.draw_line(at + Vector2(side * 11.0, -8), at + Vector2(side * 2.0, -4), UiStyle.INK, 3.0, true)

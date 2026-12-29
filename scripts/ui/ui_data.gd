@@ -56,6 +56,11 @@ static func level_key(level_id: String) -> String:
 	return "LEVEL_" + level_id.to_upper()
 
 
+static func is_boss(level_id: String) -> bool:
+	return ResourceLoader.exists("res://data/levels/%s.json" % level_id) \
+		and not LevelConfig.load_level(level_id).boss.is_empty()
+
+
 static func dish_key(recipe_id: String) -> String:
 	return "DISH_" + recipe_id.to_upper()
 
