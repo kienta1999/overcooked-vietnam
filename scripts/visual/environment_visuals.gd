@@ -70,6 +70,12 @@ const THEMES: Dictionary = {
 		"floor": ["#c4a08c", "#b29080"], "grout": "#604c4e", "ground": ["#363a55", "#31344e"],
 		"lamp": "#ffb866",
 	},
+	"chan_tinh": {
+		"sky": "#151b3a", "ambient": "#8f96cf", "ambient_energy": 0.63,
+		"sun": "#f7dcc0", "sun_energy": 0.88, "sun_angle": Vector3(-56, 22, 0),
+		"floor": ["#c59a72", "#b88c66"], "grout": "#6b4d3e", "ground": ["#4b4a5e", "#434256"],
+		"lamp": "#ffab55", "fog": {"color": "#3a4678", "begin": 27.0, "end": 36.0, "density": 0.55},
+	},
 }
 
 var _root: EnvironmentArt
@@ -182,6 +188,8 @@ func _build(level: LevelConfig) -> Node3D:
 			_lantern_street()
 		"mua_mua":
 			_rain_level(level)
+		"chan_tinh":
+			EnvironmentChanTinh.new().build(self, level)
 		"ha_noi", "hue", "da_nang", "hoi_an", "sai_gon":
 			EnvironmentXuyenViet.new().build(self, level.id)
 		_:
