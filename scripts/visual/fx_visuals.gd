@@ -100,6 +100,13 @@ static func _burst(fx_name: StringName) -> CPUParticles3D:
 			p = _base(_solid("line", Color("#fff3a0")), 8, 0.24)
 			_ring(p, 0.42, 1.5, 1.9)
 			p.particle_flag_align_y = true
+		&"slam":
+			# the dust thrown out under the ogre's fist
+			p = _base(_puff(Color(0.93, 0.85, 0.7), 0.6), 26, 0.6)
+			_ring(p, 0.8, 2.2, 3.4)
+			p.damping_min = 3.0
+			p.damping_max = 4.5
+			p.color_ramp = _fade(0.95)
 		&"poof":
 			p = _base(_puff(Color(1.0, 0.97, 0.9), 0.42), 12, 0.55)
 			_throw(p, 0.8, 1.6, 180.0, Vector3.ZERO)

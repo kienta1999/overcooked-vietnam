@@ -15,6 +15,9 @@ const CROWN := Vector2(2.4, 3.4)
 
 var _size := Vector2i(1, 1)
 var _crown: Array[Vector3] = []
+var _shake_amount: float = 0.0
+var _shake_time: float = 0.0
+var _shake_left: float = 0.0
 
 
 ## `seat` is where a boss sits; it has to be in the picture too.
@@ -30,7 +33,27 @@ func setup(tiles: Vector2i, seat: Vector3 = Vector3.INF) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
+## A short jolt of up to `amount` metres that only moves the picture: the camera stays put, so
+## everything that projects through its transform is unchanged.
+func shake(amount: float = 0.12, seconds: float = 0.25) -> void:
+	_shake_amount = amount
+	_shake_time = maxf(seconds, 0.01)
+	_shake_left = _shake_time
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_shake_left = maxf(_shake_left - delta, 0.0)
+	var k: float = _shake_left / _shake_time if _shake_time > 0.0 else 0.0
+	var t: float = (_shake_time - _shake_left) * 75.0
+	h_offset = sin(t * 1.3) * _shake_amount * k * 0.6
+	v_offset = -cos(t) * _shake_amount * k
+	if _shake_left <= 0.0:
+		set_process(false)
+
+
 func _ready() -> void:
+	set_process(false)
 	get_viewport().size_changed.connect(frame)
 	current = true
 	frame()

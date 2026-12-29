@@ -50,6 +50,22 @@ static func spray() -> Node3D:
 	return SprayVisual.new()
 
 
+## Chằn Tinh, origin on the floor at the boss's seat, faces +Z: set_course, set_hunger, play, mouth.
+static func ogre() -> Node3D:
+	return OgreVisual.new()
+
+
+## One blow of the ogre: origin where the knuckles touch the floor; strike(warning).
+static func ogre_fist() -> Node3D:
+	return OgreFist.new()
+
+
+## &"slam" (ring of the given radius on the floor) or &"breath" (sign over a station):
+## set_progress(0..1).
+static func danger_mark(kind: StringName, radius: float) -> Node3D:
+	return DangerMark.new(kind, radius)
+
+
 static func environment(level: LevelConfig) -> Node3D:
 	return EnvironmentVisuals.make(level)
 
