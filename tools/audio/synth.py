@@ -459,6 +459,110 @@ def s_fire_out(v):
     return fade(mix((0, y, .8), (0, low, .35), (0, crackles(d, 14, 2000, 8000) * np.exp(-x * 2.5), .5)), .004, .2)
 
 
+# ---------------------------------------------------------------- Chằn Tinh
+
+def growl(f0, f1, sec, rough=31.0, seed_shift=0.0):
+    """A big throat: stacked saw-like harmonics that rattle, with breath over them."""
+    x = t(sec)
+    f = glide(f0, f1, sec) * (1 + .025 * np.sin(2 * np.pi * 7.3 * x + seed_shift))
+    voice = sum(sine(f * k, sec) * g for k, g in ((1, .7), (2, 1.0), (3, .75), (4, .55), (5, .4), (6, .28), (8, .16)))
+    rattle = .62 + .38 * np.sin(2 * np.pi * rough * x + 2.0 * np.sin(2 * np.pi * 3.7 * x))
+    return np.tanh(voice * .8 * rattle) + noise(sec, 180, 1400) * .28 * rattle
+
+
+@own_rng(2401)
+def s_ogre_roar(v):
+    """A long roar that swells, shakes and falls away."""
+    d = 1.6
+    return mix((0, fade(growl(92, 68, d, 27), .14, .5), 1.0),
+               (.05, fade(growl(139, 99, d - .2, 33, 1.0), .2, .4), .45),
+               (0, fade(noise(d, 250, 2200), .25, .7), .25),
+               (.02, sine(glide(62, 44, 1.2), 1.2) * env(1.2, .15, 2.4), .5))
+
+
+@own_rng(2402)
+def s_ogre_growl(v):
+    """"Hừmmm": a short rumble that rises at the end, the warning of each attack."""
+    d = .72
+    x = t(d)
+    f0 = 84 + 9 * v
+    bend = f0 * (1 + .45 * np.clip((x - .4) / .3, 0, 1) ** 2)
+    voice = sum(sine(bend * k, d) / k ** .7 for k in range(1, 8))
+    rattle = .6 + .4 * np.sin(2 * np.pi * (24 + 4 * v) * x)
+    return fade(np.tanh(voice * rattle * .7) + noise(d, 150, 900) * .2, .07, .16)
+
+
+@own_rng(2403)
+def s_ogre_eat(v):
+    """A gulp and two wet chomps, then a pleased little "mm"."""
+    chomp = lambda f: mix((0, sine(glide(f, f * .45, .1), .1) * env(.1, .003, 30), 1.0),
+                          (0, noise(.08, 400, 2600) * env(.08, .002, 45), .6),
+                          (.012, wood(f * 1.5, .08), .35))
+    x = t(.3)
+    mm = sum(sine((150 + 12 * v) * (1 + .12 * x / .3) * k, .3) / k ** 1.3 for k in (1, 2, 3, 4))
+    gulp = sine(glide(150, 340 + 30 * v, .12), .12) * env(.12, .02, 16)
+    return mix((0, chomp(230 + 25 * v), .9), (.14, chomp(205 + 25 * v), .8), (.28, gulp, .8),
+               (.38, fade(mm, .05, .12), .28))
+
+
+@own_rng(2404)
+def s_ogre_angry(v):
+    """Two barks of temper and a fist on the wall."""
+    bark = lambda f, sec: fade(growl(f, f * .8, sec, 38), .02, .12)
+    thud = mix((0, sine(glide(120, 50, .2), .2) * env(.2, .002, 16), 1.0), (0, noise(.1, 150, 1500) * env(.1, .001, 40), .5))
+    return mix((0, bark(130, .3), .85), (.34, bark(112, .55), 1.0), (.12, thud, .7), (.55, thud, .8))
+
+
+@own_rng(2405)
+def s_slam(v):
+    """The fist lands: a deep boom, a crack of tiles and grit raining back down."""
+    boom = sine(glide(96, 34, .5), .5) * env(.5, .002, 8)
+    body = noise(.45, 40, 420) * env(.45, .002, 10)
+    crack = noise(.09, 900, 5000) * env(.09, .001, 50)
+    grit = crackles(.6, 26, 1200, 6000) * np.exp(-t(.6) * 4.0)
+    return mix((0, boom, 1.0), (0, body, .8), (0, crack, .45), (.004, wood(130, .16), .5), (.08, grit, .4))
+
+
+@own_rng(2406)
+def s_ogre_breath(v):
+    """A great indrawn breath, then the blast of fire."""
+    suck_time, blow_time = .7, .9
+    x = t(suck_time)
+    turn = x / suck_time
+    suck = (noise(suck_time, 250, 1100) * (1 - turn) + noise(suck_time, 800, 3200) * turn) * turn ** 1.6
+    y = t(blow_time)
+    blast = noise(blow_time, 90, 900) * np.minimum(1, y / .05) * np.exp(-np.maximum(y - .3, 0) * 5)
+    air = noise(blow_time, 900, 4500) * np.minimum(1, y / .05) * np.exp(-y * 4)
+    return mix((0, fade(suck, .05, .02), .55), (suck_time, fade(blast, .01, .1), 1.0),
+               (suck_time, fade(air, .01, .1), .35),
+               (suck_time + .1, crackles(.7, 22, 900, 6000) * np.exp(-t(.7) * 2.5), .5),
+               (suck_time, sine(glide(110, 55, .5), .5) * env(.5, .02, 6), .5))
+
+
+@own_rng(2407)
+def s_ogre_full(v):
+    """A round, happy burp, a tune of bells going up and a yawn sinking into a snore."""
+    d = .45
+    x = t(d)
+    f = glide(120, 82, d) * (1 + .05 * np.sin(2 * np.pi * 17 * x))
+    burp = np.tanh(sum(sine(f * k, d) / k for k in range(1, 10)) * 1.2) * (.7 + .3 * np.sin(2 * np.pi * 22 * x))
+    snore = noise(.8, 90, 500) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 26 * t(.8)))) * np.sin(np.pi * t(.8) / .8) ** 2
+    parts = [(0, fade(burp, .02, .1), .7)]
+    parts += [(.45 + i * .12, bell(f0, .7, 5), .35) for i, f0 in enumerate((523.3, 659.3, 784, 1046.5))]
+    parts += [(1.35, snore, .5)]
+    return mix(*parts)
+
+
+@own_rng(2408)
+def s_ogre_sad(v):
+    """A grumbling wail that sags, and an empty stomach."""
+    def sag(f, sec):
+        y = sum(sine(glide(f, f * .62, sec) * k, sec) / k for k in range(1, 8))
+        return fade(np.tanh(y * .9) * (.75 + .25 * np.sin(2 * np.pi * 6 * t(sec))), .06, .2)
+    tummy = fade(growl(70, 118, .5, 13), .1, .2)
+    return mix((0, sag(196, .55), .8), (.5, sag(165, .9), .9), (1.25, tummy, .45))
+
+
 SFX = {  # name: (function, variants, peak)
     "chop": (s_chop, 3, .7), "chop_done": (s_chop_done, 1, .6), "boil": (s_boil, 1, .45),
     "sizzle": (s_sizzle, 1, .4), "cook_done": (s_cook_done, 1, .65), "burn_warning": (s_burn_warning, 1, .55),
@@ -477,6 +581,9 @@ SFX = {  # name: (function, variants, peak)
     "fire_start": (s_fire_start, 2, .6), "fire_loop": (s_fire_loop, 3, .34), "spray": (s_spray, 3, .28),
     "fire_out": (s_fire_out, 2, .45),
     "combo_up": (s_combo_up, 1, .65), "combo_lost": (s_combo_lost, 1, .6), "switch": (s_switch, 3, .5),
+    "ogre_roar": (s_ogre_roar, 1, .8), "ogre_growl": (s_ogre_growl, 2, .65), "ogre_eat": (s_ogre_eat, 3, .6),
+    "ogre_angry": (s_ogre_angry, 1, .75), "slam": (s_slam, 2, .85), "ogre_breath": (s_ogre_breath, 1, .7),
+    "ogre_full": (s_ogre_full, 1, .7), "ogre_sad": (s_ogre_sad, 1, .7),
 }
 
 
@@ -528,6 +635,10 @@ def drum():
 
 def shaker():
     return noise(.07, 5000, 10000) * env(.07, .012, 60)
+
+
+def big_drum():
+    return mix((0, sine(glide(92, 47, .4), .4) * env(.4, .004, 9), 1), (0, noise(.07, 80, 700) * env(.07, .001, 45), .35))
 
 
 # Pentatonic scale C D F G A; degree 0 = C4, 5 = C5 ...
@@ -588,6 +699,8 @@ def song(bpm, bars, roots, phrases, lead_order, pluck_pattern, drums, flute_from
                 lp.add(b0 + beat, drum(), g)
             elif kind == "s":
                 lp.add(b0 + beat, shaker(), g, 0.5)
+            elif kind == "t":  # the big festival drum
+                lp.add(b0 + beat, big_drum(), g, -0.15)
             else:
                 lp.add(b0 + beat, wood(820 if kind == "w" else 610, .12), g, 0.3)
     for i in range(bars // 2):
@@ -640,6 +753,29 @@ def music():
     }
 
 
+def boss_music():
+    """Trống hội and a hurried đàn: the last feast. It draws on its own noise, so the other tracks
+    stay as they were."""
+    global rng
+    phrases = {
+        "a": [(0, 2, .5), (.5, 2, .5), (1, 4, .5), (1.5, 5, .5), (2, 4, 1), (3, 2, 1), (4, 5, .5), (4.5, 5, .5),
+              (5, 6, .5), (5.5, 5, .5), (6, 4, 2)],
+        "b": [(0, 7, 1), (1, 6, .5), (1.5, 5, .5), (2, 7, .5), (2.5, 8, .5), (3, 7, 1), (4, 5, .5), (4.5, 4, .5),
+              (5, 5, .5), (5.5, 6, .5), (6, 7, 2)],
+        "c": [(0, 9, 1.5), (1.5, 8, .5), (2, 7, 1), (3, 5, 1), (4, 6, .5), (4.5, 5, .5), (5, 4, .5), (5.5, 2, .5),
+              (6, 2, 2)],
+    }
+    shared, rng = rng, np.random.default_rng(2500)
+    try:
+        return song(132, 24, [2, 2, 3, 0, 2, 2, 4, 1], phrases, "aabaccbaabcb",
+                    [(0, 0), (.5, 0), (1, 3), (1.5, 0), (2, 5), (2.5, 0), (3, 3), (3.5, 5)],
+                    [(0, "t", .42), (.75, "d", .16), (1.5, "t", .26), (2, "d", .3), (2.75, "d", .14),
+                     (3, "t", .3), (3.5, "d", .2), (3.75, "d", .2), (1, "k", .15), (3, "w", .13),
+                     (.5, "s", .09), (1.5, "s", .09), (2.5, "s", .09), (3.5, "s", .09)], flute_from=8)
+    finally:
+        rng = shared
+
+
 def write_wav(path, y, channels=1):
     data = (np.clip(y, -1, 1) * 32767).astype("<i2")
     with wave.open(path, "wb") as w:
@@ -657,7 +793,7 @@ def main():
             y = fn(v)
             y = y / (np.max(np.abs(y)) + 1e-9) * peak
             write_wav(os.path.join(OUT, "sfx", "%s_%d.wav" % (name, v)), y)
-    for name, y in music().items():
+    for name, y in dict(music(), boss=boss_music()).items():
         with tempfile.TemporaryDirectory() as tmp:
             src = os.path.join(tmp, name + ".wav")
             write_wav(src, y, 2)

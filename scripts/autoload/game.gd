@@ -6,7 +6,7 @@ signal screen_changed(screen_name: StringName)
 const SESSION_PATH := "res://scripts/game/game_session.gd"
 const FAKE_SESSION_PATH := "res://tests/fakes/fake_session.gd"
 const HUD_PATH := "res://scenes/ui/hud.tscn"
-const FX_NAMES: Array[StringName] = [&"chop", &"steam", &"smoke", &"splash", &"dash", &"coins", &"poof"]
+const FX_NAMES: Array[StringName] = [&"chop", &"steam", &"smoke", &"splash", &"dash", &"coins", &"poof", &"slam"]
 const DAY_LEVELS: Array[String] = ["pho_sang", "xe_banh_mi", "ha_noi", "hue", "da_nang"]
 
 ## Seconds for each half of the screen wipe; tests set 0 for instant switches.
@@ -120,6 +120,8 @@ func _drop(node: Variant) -> void:
 
 
 func music_for(id: String) -> StringName:
+	if id == "chan_tinh":
+		return &"boss"
 	return &"day" if id in DAY_LEVELS else &"night"
 
 
