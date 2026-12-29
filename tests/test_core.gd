@@ -322,8 +322,11 @@ func test_star_table_for_two_players() -> void:
 		"hoi_an": [135, 255, 410],
 		"sai_gon": [150, 285, 455],
 	}
-	assert_eq(LevelConfig.all_ids().size(), 10)
+	assert_eq(LevelConfig.all_ids().size(), 11)
 	for id: String in LevelConfig.all_ids():
+		# A boss level has its stars from the clock.
+		if not LevelConfig.load_level(id).boss.is_empty():
+			continue
 		var expected: Array[int] = []
 		expected.assign(table[id])
 		assert_eq(ScoreKeeper.star_thresholds(LevelConfig.load_level(id), 2), expected, id)
