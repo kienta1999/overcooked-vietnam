@@ -5,14 +5,17 @@ class_name UiOgre extends RefCounted
 const SKIN := Color("8b9446")
 const SKIN_DARK := Color("6c7234")
 const ANGRY_SKIN := Color("b7683a")
+## In the last course the ogre itself is red.
+const HOT_SKIN := Color("d0552f")
 const HAIR := Color("221610")
 const GOLD := Color("f2bd2f")
 
 
 ## `full` goes from 0 (starving: mouth open, drooling) to 1 (stuffed: eyes shut, smiling).
 ## `r` is the half height of the head; the topknot reaches 1.4 r above `at`.
-static func face(ci: CanvasItem, at: Vector2, r: float, full: float = 0.0, angry: bool = false) -> void:
-	var skin := ANGRY_SKIN if angry else SKIN
+static func face(ci: CanvasItem, at: Vector2, r: float, full: float = 0.0, angry: bool = false,
+		course: int = 0) -> void:
+	var skin := ANGRY_SKIN if angry else SKIN.lerp(HOT_SKIN, clampf(course / 2.0, 0.0, 1.0))
 	var shade := skin.darkened(0.22)
 	var line := maxf(2.0, r * 0.07)
 	for side: float in [-1.0, 1.0]:

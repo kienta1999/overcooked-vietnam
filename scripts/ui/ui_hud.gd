@@ -548,7 +548,7 @@ func _paint_boss(c: UiCanvas) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, 0, UiStyle.INK, 126)
 	var shake := Vector2(sin(c.time * 47.0) * 5.0, cos(c.time * 61.0) * 3.0) if angry else Vector2.ZERO
 	UiOgre.face(c, Vector2(52, 46) + shake, 37.0 * (1.0 + sin(_boss_pop * PI) * 0.15),
-		_boss_share(fight, int(fight.get("fed"))), angry)
+		_boss_share(fight, int(fight.get("fed"))), angry, int(fight.get("course")))
 
 
 ## The events shown, top to bottom: a fire first, it is the one to act on.

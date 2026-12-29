@@ -200,6 +200,7 @@ func _aim_slams(seconds: float) -> void:
 		ring.reset_physics_interpolation()
 		_rings.append(ring)
 		var fist: Node3D = BossArt.fist()
+		fist.call(&"set_course", fight.course)
 		fist.position = at
 		add_child(fist)
 		fist.reset_physics_interpolation()

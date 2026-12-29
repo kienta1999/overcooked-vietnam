@@ -10,6 +10,7 @@ const RISE := 0.35
 const HEIGHT := 8.0
 
 var _fist: Node3D
+var _mat: ShaderMaterial
 var _shadow: MeshInstance3D
 var _warning: float = 1.0
 var _time: float = -1.0
@@ -19,15 +20,20 @@ var _down: bool = false
 func _init() -> void:
 	name = "OgreFist"
 	_fist = ArtLib.model("boss/fist")
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://assets/shaders/ogre_toon.gdshader") as Shader
+	_mat = ShaderMaterial.new()
+	_mat.shader = load("res://assets/shaders/ogre_toon.gdshader") as Shader
 	for mi: MeshInstance3D in ArtLib.meshes(_fist):
-		mi.material_override = mat
+		mi.material_override = _mat
 	_fist.scale = Vector3.ONE * 1.12
 	_fist.visible = false
 	add_child(_fist)
 	_shadow = _make_shadow()
 	add_child(_shadow)
+
+
+## The skin of the ogre in this course.
+func set_course(i: int) -> void:
+	_mat.set_shader_parameter(&"flush_amount", OgreVisual.FLUSH[clampi(i, 0, OgreVisual.FLUSH.size() - 1)])
 
 
 func strike(warning: float) -> void:

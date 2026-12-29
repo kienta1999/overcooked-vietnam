@@ -60,6 +60,9 @@ class FistStub extends Node3D:
 	var _warning: float = 0.0
 	var _time: float = 0.0
 
+	func set_course(_i: int) -> void:
+		pass
+
 	func strike(warning: float) -> void:
 		var box := BoxMesh.new()
 		box.size = Vector3(1.2, 0.9, 1.2)

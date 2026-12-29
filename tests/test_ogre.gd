@@ -122,3 +122,11 @@ func test_sounds_and_music() -> void:
 		assert_true(ResourceLoader.exists("res://assets/audio/sfx/%s.wav" % sound), sound)
 	assert_true(ResourceLoader.exists("res://assets/audio/music/boss.ogg"), "boss music")
 	assert_eq(Game.music_for("chan_tinh"), &"boss")
+
+
+func test_the_fist_has_the_skin_of_the_course() -> void:
+	var fist: OgreFist = Visuals.ogre_fist() as OgreFist
+	add_child_autofree(fist)
+	for i: int in 3:
+		fist.set_course(i)
+		assert_eq(fist._mat.get_shader_parameter(&"flush_amount"), OgreVisual.FLUSH[i])
