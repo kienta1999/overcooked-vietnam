@@ -11,6 +11,8 @@ const EPS: float = 0.0001
 var session: GameSession
 var stand: StandStation
 var extinguisher := Extinguisher.new()
+## Stations set on fire so far.
+var lit: int = 0
 
 ## Burning stations, oldest first.
 var _burning: Array[Fire] = []
@@ -67,11 +69,16 @@ func stations() -> Array[Station]:
 	return out
 
 
+func can_ignite(station: Station) -> bool:
+	return not station.burning and station.can_burn() and not _safe.has(station)
+
+
 ## Sets a station on fire, unless it cannot burn, was just put out or the kitchen is full
 ## of fire already.
 func ignite(station: Station) -> void:
-	if station == null or station.burning or not station.can_burn() or _safe.has(station) or _burning.size() >= _max:
+	if station == null or not can_ignite(station) or _burning.size() >= _max:
 		return
+	lit += 1
 	station.scorch()
 	station.set_burning(true)
 	var fire := Fire.new()

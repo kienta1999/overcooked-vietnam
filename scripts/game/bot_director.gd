@@ -17,6 +17,10 @@ var rng := RandomNumberGenerator.new()
 var only: String = ""
 ## Bots throw ingredients at far stations instead of carrying them.
 var throws: bool = true
+## For playtests only: a bot stands still this long after each finished step of its job.
+var pause: float = 0.0
+## For playtests only: false, and bots do not run from slam marks.
+var dodges: bool = true
 ## Longest time any job went without anything changing, in seconds.
 var longest_stall: float = 0.0
 ## Floor tiles over water, one tile wide, and the bank tiles at their ends. Bots
@@ -108,6 +112,15 @@ func path(from: Vector2i, to: Vector2i, who: Player) -> Array[Vector2i]:
 		if _grid.is_in_boundsv(t) and not _grid.is_point_solid(t):
 			_grid.set_point_weight_scale(t, 5.0)
 			taken.append(t)
+	# Around a slam ring rather than through it.
+	var boss: Boss = session.boss
+	if boss != null and dodges and not boss.marks.is_empty():
+		for row: int in session.level.size().y:
+			for col: int in session.level.size().x:
+				var t := Vector2i(col, row)
+				if not _grid.is_point_solid(t) and boss.danger(session.level.tile_position(col, row)):
+					_grid.set_point_weight_scale(t, 8.0)
+					taken.append(t)
 	var out: Array[Vector2i] = []
 	if _grid.is_in_boundsv(from) and not _grid.is_point_solid(from):
 		out = _grid.get_id_path(from, to)

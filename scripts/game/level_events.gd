@@ -32,6 +32,21 @@ func is_active(event_id: StringName) -> bool:
 	return false
 
 
+## One event out of turn, announced `warning_time` seconds ahead.
+func call_once(event_id: StringName, warning_time: float, duration: float) -> void:
+	_events.append({"id": event_id, "every": INF, "duration": duration, "warning": warning_time,
+			"next": elapsed + warning_time, "left": 0.0, "warned": false})
+
+
+## Ends whatever runs and forgets what was called.
+func cancel() -> void:
+	for e: Dictionary in _events:
+		if float(e.left) > 0.0:
+			e.left = 0.0
+			changed.emit(e.id, false)
+	_events.clear()
+
+
 func tick(delta: float) -> void:
 	elapsed += delta
 	for e: Dictionary in _events:

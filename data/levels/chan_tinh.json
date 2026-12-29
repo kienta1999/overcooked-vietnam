@@ -21,7 +21,7 @@
   "events": [],
   "hazard": {
     "id": "train",
-    "called": true, "first": 9999, "every": 9999, "warning": 3.0, "speed": 14, "length": 8,
+    "called": true,
     "passes": {
       "train": {"warning": 3.0, "speed": 14, "length": 8},
       "scooter": {"warning": 2.0, "speed": 9, "length": 1.8}
