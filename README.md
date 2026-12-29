@@ -1,8 +1,9 @@
 # Bếp Vỉa Hè
 
 Game nấu ăn co-op món Việt, 1–4 người chơi trên cùng một máy. Godot 4.8, GDScript.
-10 màn, 14 món với 33 phiên bản từ đơn giản đến đầy đủ, 8 đầu bếp để chọn. Tiếng Việt, Anh, Trung, Nhật, Hàn, Thái.
+11 màn (màn cuối là trùm), 14 món với 33 phiên bản từ đơn giản đến đầy đủ, 8 đầu bếp để chọn. Tiếng Việt, Anh, Trung, Nhật, Hàn, Thái.
 Hà Nội có tàu chạy giữa bếp, Hội An có thuyền chở đồ qua sông, Sài Gòn có xe máy cắt ngang. Bỏ quên đồ trên bếp thì cháy bếp, phải lấy bình đi dập.
+Màn cuối gặp Chằn Tinh: cho nó ăn đủ món trước khi hết giờ là thắng, vừa nấu vừa né nắm đấm và lửa.
 
 *Sidewalk Kitchen: a couch co-op game about cooking Vietnamese street food, for 1–4 players. In Vietnamese, English, Chinese, Japanese, Korean and Thai.*
 
@@ -32,6 +33,14 @@ Hà Nội có tàu chạy giữa bếp, Hội An có thuyền chở đồ qua s�
 | ![6. Phố cổ Hà Nội](docs/screenshots/ha_noi.jpg)<br>6. Phố cổ Hà Nội | ![7. Cố đô Huế](docs/screenshots/hue.jpg)<br>7. Cố đô Huế |
 | ![8. Biển Đà Nẵng](docs/screenshots/da_nang.jpg)<br>8. Biển Đà Nẵng | ![9. Bến sông Hội An](docs/screenshots/hoi_an.jpg)<br>9. Bến sông Hội An |
 | ![10. Hẻm Sài Gòn](docs/screenshots/sai_gon.jpg)<br>10. Hẻm Sài Gòn |  |
+
+### Màn trùm: Chằn Tinh đòi ăn (màn 11)
+
+![Chằn Tinh ngồi trước cửa bếp](docs/screenshots/chan_tinh.jpg)
+
+| | |
+|---|---|
+| ![Vòng đỏ báo chỗ nắm đấm sắp giáng](docs/screenshots/chan_tinh_dam.jpg)<br>Thấy vòng đỏ là chạy | ![Chằn Tinh phun lửa vào bếp](docs/screenshots/chan_tinh_lua.jpg)<br>Phun lửa vào bếp |
 
 ### Vật cản
 
@@ -82,6 +91,7 @@ Chơi một mình thì bấm lên / xuống ở sảnh để chọn 1 hay 2 đ�
 Giao đơn lần lượt từ trái sang (đơn có cờ sao) thì tiền tip tăng dần x2, x3, x4. Giao lệch thứ tự hoặc để đơn hết giờ thì tính lại từ đầu.
 Chỉ ném được nguyên liệu. Bạn đang rảnh tay thì tự bắt; ném trúng thớt, nồi, quầy thì vào luôn; trượt thì rơi xuống sàn, nhặt lại được. Rơi xuống sông là mất.
 Từ màn 2, đồ cháy khét để thêm 5 giây là bếp bốc lửa và lửa lan dần sang bên. Bình chữa cháy để trên giá sọc đỏ trắng, xịt không bao giờ hết. Dập xong cất bình về giá để rảnh tay.
+Màn trùm: cho Chằn Tinh ăn đủ món là thắng, càng no sớm càng nhiều sao. Nó đập tay (vòng đỏ báo trước), phun lửa, gọi tàu và xe máy, làm mất điện, làm sàn trơn; để đơn hết giờ là nó nổi giận.
 Màn sau mở khi màn trước được 1 sao; muốn mở hết thì bật trong Cài đặt.
 
 ## Phát triển

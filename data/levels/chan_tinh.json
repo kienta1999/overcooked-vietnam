@@ -28,16 +28,16 @@
     }
   },
   "boss": {
-    "need": [9, 14, 19, 22],
+    "need": [7, 12, 17, 20],
     "open": [2, 3, 4, 5],
-    "star_left": [[0, 65, 80], [0, 75, 100], [0, 75, 100], [0, 70, 95]],
-    "first_attack": 20,
+    "star_left": [[0, 90, 118], [0, 90, 115], [0, 80, 105], [0, 80, 105]],
+    "first_attack": 15,
     "solo_gap": 1.4,
     "courses": [
       {
         "share": 0.3,
         "dishes": {"pho_khong": 1, "banh_mi_pate": 1, "pho_bo_khong_rau": 2, "banh_mi_cha": 2},
-        "gap": 18,
+        "gap": 13,
         "slams": 1,
         "slam_warning": 2.0,
         "attacks": ["slam", "leak", "scooter", "slam"]
@@ -45,7 +45,7 @@
       {
         "share": 0.35,
         "dishes": {"pho_bo": 2, "bun_cha_khong_rau": 1, "bun_cha": 2, "banh_mi_cha": 1},
-        "gap": 17,
+        "gap": 10,
         "slams": 2,
         "slam_warning": 1.7,
         "attacks": ["train", "blackout", "slam", "leak", "slam"]
@@ -53,7 +53,7 @@
       {
         "share": 0.35,
         "dishes": {"com_tam_suon": 1, "com_tam_suon_trung": 2, "com_tam": 2, "pho_bo": 1, "bun_cha": 1},
-        "gap": 14,
+        "gap": 7,
         "slams": 3,
         "slam_warning": 1.4,
         "attacks": ["breath", "scooter", "slam", "train", "breath", "slam", "blackout"]
