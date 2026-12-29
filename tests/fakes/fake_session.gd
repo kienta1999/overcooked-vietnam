@@ -89,6 +89,19 @@ class FakeDuo extends RefCounted:
 		switched.emit(active)
 
 
+## The part of the boss the interface reads: `session.boss.fight`.
+class FakeFight extends RefCounted:
+	var need := 1
+	var fed := 0
+	var course := 0
+	var starts: Array[int] = [0]
+	var won := false
+
+
+class FakeBoss extends RefCounted:
+	var fight := FakeFight.new()
+
+
 class FakeItem extends RefCounted:
 	var k: String
 	func _init(p_key: String) -> void:
@@ -113,6 +126,8 @@ var stations: Array = []
 var duo: FakeDuo
 var slots: Array[PlayerSlot] = []
 var ticks := 0
+## Only on a boss level, as in the game.
+var boss: FakeBoss
 
 
 static func create(level_id: String, p_slots: Array[PlayerSlot], _rng_seed: int = 0) -> Node3D:
@@ -122,7 +137,30 @@ static func create(level_id: String, p_slots: Array[PlayerSlot], _rng_seed: int 
 	s.slots = p_slots
 	if p_slots.size() == 1 and p_slots[0].partner >= 0:
 		s.duo = FakeDuo.new()
+	if not s.level.boss.is_empty():
+		s._stage_boss(maxi(p_slots.size(), 1))
 	return s
+
+
+func _stage_boss(count: int) -> void:
+	boss = FakeBoss.new()
+	var fight := boss.fight
+	fight.need = int((level.boss.need as Array)[count - 1])
+	var share := 0.0
+	fight.starts.clear()
+	for course: Dictionary in level.boss.courses:
+		fight.starts.append(roundi(share * fight.need))
+		share += float(course.share)
+
+
+## Moves the staged fight on: dishes fed, and with them the course and the win.
+func feed(fed: int) -> void:
+	var fight := boss.fight
+	fight.fed = mini(fed, fight.need)
+	fight.won = fight.fed >= fight.need
+	for i in fight.starts.size():
+		if fight.fed >= fight.starts[i]:
+			fight.course = i
 
 
 func _ready() -> void:
@@ -170,8 +208,15 @@ func _physics_process(delta: float) -> void:
 
 
 func result(stars: int = 2) -> Dictionary:
-	return {"level_id": level.id, "money": 245, "stars": stars, "thresholds": [120, 210, 330], "served": 5,
+	var out := {"level_id": level.id, "money": 245, "stars": stars, "thresholds": [120, 210, 330], "served": 5,
 		"expired": 1, "tips": 36, "players": maxi(slots.size(), 1), "in_order": queue.in_order}
+	if boss != null:
+		# won with any time left is one star; none means the clock ran out first
+		var left: Array = level.boss.star_left[maxi(slots.size(), 1) - 1]
+		out.thresholds = left.duplicate()
+		out["boss"] = {"fed": boss.fight.need if stars > 0 else boss.fight.fed, "need": boss.fight.need,
+			"left": float([0.0, 4.0, 31.6, 62.0][stars]), "star_left": left.duplicate(), "won": stars > 0}
+	return out
 
 
 func finish(stars: int = 2) -> void:

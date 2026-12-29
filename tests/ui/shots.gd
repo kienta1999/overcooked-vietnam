@@ -1,9 +1,10 @@
 extends Node
 ## Screenshot tour of every screen:
-## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang] [menus|play|hud|cooks|combo|texts]
+## gd_render --resolution 1920x1080 res://tests/ui/shots.tscn -- <out_dir> [lang] [menus|play|hud|cooks|combo|texts|boss|bosshud]
 ## Software rendering is slow: "menus" and "play" are each half of the tour, "hud" is "play" without the staged tickets.
 ## "cooks" is the lobby, "combo" the HUD and results with a combo and two cooks, "texts" a few of both
-## for checking a language.
+## for checking a language. "boss" is everything of the boss level with a staged fight, "bosshud" only
+## its HUD, for other window shapes.
 
 const FakeSession := preload("res://tests/fakes/fake_session.gd")
 
@@ -60,6 +61,10 @@ func shot(name_: String) -> void:
 
 func _run() -> void:
 	var part: String = OS.get_cmdline_user_args()[2] if OS.get_cmdline_user_args().size() > 2 else ""
+	if part in ["boss", "bosshud"]:
+		await _boss(part == "boss")
+		get_tree().quit()
+		return
 	if part in ["cooks", "combo", "texts"]:
 		if part != "combo":
 			await _cooks(part == "texts")
@@ -342,4 +347,103 @@ func _combo(brief: bool) -> void:
 		add_child(loading)
 		await wait(0.4)
 		await shot("loading_tip6")
+	loading.queue_free()
+
+
+## A ball where the ogre's head will be, so that a banner lying over it is seen. A real boss brings its own.
+func _stand_in(real: GameSession) -> void:
+	if real.get("boss") != null:
+		return
+	var head := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 1.5
+	ball.height = 3.0
+	head.mesh = ball
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = UiOgre.SKIN
+	head.material_override = skin
+	head.position = real.level.boss_seat() + Vector3(0, 2.0, 0)
+	real.add_child(head)
+
+
+func _boss(all: bool) -> void:
+	get_viewport().disable_3d = true
+	for id: String in LevelConfig.all_ids():
+		if not UiData.is_boss(id):
+			SaveManager.record({"level_id": id, "stars": 2, "money": 300})
+	Game._clear()
+	PlayerManager.clear()
+	for device in 4:
+		PlayerManager.join(device)
+	var bots: Array[PlayerSlot] = [PlayerSlot.new(0, -2), PlayerSlot.new(1, -2)]
+	var real := GameSession.create("chan_tinh", bots, 3)
+	add_child(real)
+	real.process_mode = Node.PROCESS_MODE_DISABLED
+	_stand_in(real)
+	var fake := FakeSession.create("chan_tinh", PlayerManager.slots.duplicate()) as FakeSession
+	var hud := UiHud.new()
+	hud.setup(fake)
+	add_child(hud)
+	for id: String in ["pho_bo", "bun_cha", "com_tam", "pho_bo_khong_rau", "com_tam_suon_trung"]:
+		fake.queue.add(id, 90, 70)
+	fake.score.money = 182
+	fake.event_warning.emit(&"slam")
+	await wait(1.0)
+	await freeze_shot("boss_course1")
+	fake.feed(fake.boss.fight.starts[1])
+	fake.event_changed.emit(&"slam", false)
+	fake.event_changed.emit(&"course", true)
+	fake.event_warning.emit(&"train")
+	await wait(1.0)
+	await freeze_shot("boss_course2")
+	fake.event_changed.emit(&"course", false)
+	fake.event_changed.emit(&"train", false)
+	fake.feed(fake.boss.fight.starts[2] + 2)
+	fake.event_changed.emit(&"fire", true)
+	fake.event_changed.emit(&"angry", true)
+	fake.event_warning.emit(&"breath")
+	await wait(1.0)
+	await freeze_shot("boss_course3")
+	if all:
+		for id: StringName in [&"fire", &"angry", &"breath"]:
+			fake.event_changed.emit(id, false)
+		fake.event_warning.emit(&"leak")
+		fake.event_warning.emit(&"blackout")
+		fake.feed(fake.boss.fight.need)
+		fake.boss.fight.won = false  # the banners of a running fight with a full ogre
+		await wait(1.0)
+		await freeze_shot("boss_full")
+	await _close([real, hud])
+	if not all:
+		return
+	for stars: int in [2, 0]:
+		var results := UiResults.new()
+		if stars == 0:
+			fake.feed(fake.boss.fight.need - 3)
+		results.result = fake.result(stars)
+		add_child(results)
+		await wait(0.3)
+		results._finish_animation()
+		await wait(0.3)
+		await freeze_shot("boss_results_won" if stars > 0 else "boss_results_lost")
+		results.queue_free()
+	fake.free()
+	Game.goto_level_select()
+	await wait(1.0)
+	await shot("boss_map")
+	SaveManager.record({"level_id": "sai_gon", "stars": 0, "money": 0})
+	SaveManager.record({"level_id": "chan_tinh", "stars": 3, "money": 420})
+	Game.goto_level_select()
+	await wait(0.4)
+	var select := Game.screen as UiLevelSelect
+	select._centre = true
+	select.focus_item(select.cards[-2], true)
+	await wait(1.2)
+	await shot("boss_map_beaten")
+	Game._clear()
+	var loading := UiLoading.new()
+	loading.level_id = "chan_tinh"
+	add_child(loading)
+	await wait(0.4)
+	await shot("boss_loading")
 	loading.queue_free()

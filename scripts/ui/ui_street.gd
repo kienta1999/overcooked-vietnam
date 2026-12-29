@@ -44,15 +44,17 @@ func _draw() -> void:
 
 ## Ground colours: [zone start x, ground, block, block edge]
 func _zones() -> Array:
-	var out: Array = [[-INF, Color("f3e0b5"), Color("ead29d"), Color("dcbc80")]]
+	var out: Array = [[-INF, Color("f3e0b5"), Color("ead29d"), Color("dcbc80"), Color("bcd39a")]]
 	var looks := {"REGION_NORTH": [Color("dde6d3"), Color("c6d6c0"), Color("a9bea6")],
 		"REGION_CENTRAL": [Color("f8dca6"), Color("f0c57c"), Color("d9a75c")],
-		"REGION_SOUTH": [Color("e4d0dc"), Color("d3b4cc"), Color("b692b0")]}
+		"REGION_SOUTH": [Color("e4d0dc"), Color("d3b4cc"), Color("b692b0")],
+		# night has fallen where the street ends
+		"SELECT_FINALE": [Color("4b3d63"), Color("5a4a73"), Color("382c4d"), Color("46604f")]}
 	for info: Dictionary in _signs:
 		for board: Array in info.boards:
 			if looks.has(board[0]):
 				var look: Array = looks[board[0]]
-				out.append([info.x, look[0], look[1], look[2]])
+				out.append([info.x, look[0], look[1], look[2], look[3] if look.size() > 3 else Color("bcd39a")])
 	return out
 
 
@@ -80,7 +82,7 @@ func _blocks() -> void:
 			var w := 150.0 + float((i * 53 + row * 31) % 110)
 			var look := _zone(zones, x + w / 2.0)
 			var green := (i * 7 + row * 3) % 9 == 0
-			draw_style_box(UiStyle.box(Color("bcd39a") if green else look[2], look[3], 3, 18), Rect2(x, y, w, 132))
+			draw_style_box(UiStyle.box(look[4] if green else look[2], look[3], 3, 18), Rect2(x, y, w, 132))
 			x += w + 26.0
 			i += 1
 		y += 158.0
@@ -146,6 +148,7 @@ func _landmark(id: String, at: Vector2) -> void:
 		"da_nang": _beach(at)
 		"hoi_an": _boat(at)
 		"sai_gon": _skyline(at)
+		"chan_tinh": _feast(at)
 
 
 func _outline(points: PackedVector2Array, fill: Color, width: float = 4.0) -> void:
@@ -292,6 +295,19 @@ func _boat(at: Vector2) -> void:
 	for x: float in [-92.0, 88.0]:
 		_disc(at + Vector2(x, 42), 10, Color("ffc3c8"))
 		draw_circle(at + Vector2(x, 38), 4, UiStyle.MUSTARD, true, -1.0, true)
+
+
+## The ogre himself, between two torches under a full moon.
+func _feast(at: Vector2) -> void:
+	_disc(at + Vector2(122, -62), 24, Color("fff0c2"))
+	for side: float in [-1.0, 1.0]:
+		var foot := at + Vector2(side * 112.0, 58)
+		_rect(Rect2(foot + Vector2(-7, -62), Vector2(14, 66)), Color("8d5f47"), 4)
+		_outline(PackedVector2Array([foot + Vector2(0, -108), foot + Vector2(15, -76), foot + Vector2(10, -60),
+			foot + Vector2(-10, -60), foot + Vector2(-15, -76)]), UiStyle.CHILI)
+		draw_colored_polygon(PackedVector2Array([foot + Vector2(0, -88), foot + Vector2(7, -72),
+			foot + Vector2(0, -63), foot + Vector2(-7, -72)]), UiStyle.MUSTARD)
+	UiOgre.face(self, at + Vector2(0, 8), 56.0)
 
 
 func _skyline(at: Vector2) -> void:

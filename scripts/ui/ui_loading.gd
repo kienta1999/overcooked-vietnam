@@ -54,6 +54,8 @@ func _paint(c: UiCanvas) -> void:
 
 ## The tip a level's loading screen shows, the same every time.
 static func tip_key(id: String) -> String:
+	if UiData.is_boss(id):
+		return "TIP_BOSS"
 	return "TIP_%d" % (1 + absi(id.hash()) % TIPS)
 
 
