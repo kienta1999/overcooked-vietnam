@@ -36,7 +36,7 @@ Màn cuối gặp Chằn Tinh: cho nó ăn đủ món trước khi hết giờ l
 
 ### Màn trùm: Chằn Tinh đòi ăn (màn 11)
 
-![Chằn Tinh ngồi trước cửa bếp](docs/screenshots/chan_tinh.jpg)
+![Chằn Tinh đập tay, ba đầu bếp né không kịp](docs/screenshots/chan_tinh.jpg)
 
 | | |
 |---|---|

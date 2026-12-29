@@ -149,3 +149,4 @@ Serving in order, characters, two cooks (details beyond `PLAN_BA_MON.md`):
 - The blows (which cook, which station) use the session's seed; only the kind of attack is never random.
 - A scooter pass is two abreast, its direction alternating from one scooter pass to the next.
 - Playtest options: `tools/money.tscn -- chan_tinh <players> <seeds> [pause=0.7] [nododge]`.
+- Tuned after two rounds of bot playtests (seeds 11, 23, 37, 41, 53): first attack at 15 s, gaps 13 / 10 / 7 s, slam warning 2.0 / 1.7 / 1.4 s, `need` [7, 12, 17, 20]. Normal bots win 20 of 20 runs, slow bots that do not dodge 11 of 20. Stars: 2 is about the middle of the normal bots, 3 is above every one of them.
